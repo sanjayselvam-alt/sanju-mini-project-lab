@@ -46,6 +46,8 @@ export function parseJwt(input) {
   };
 }
 
+function validNumericDate(value) { return typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= 8.64e12; }
+
 function add(findings, id, severity, title, detail) {
   findings.push({ id: id, severity: severity, title: title, detail: detail });
 }
@@ -71,13 +73,13 @@ export function analyzeJwt(decoded, nowMs) {
   if (!decoded.signaturePresent && alg !== "none") add(findings, "empty-signature", "critical", "Empty signature segment", "A token using a signing algorithm must have a signature.");
   else if (decoded.signaturePresent) add(findings, "signature-unverified", "info", "Signature not verified", "A signature is present, but this tool does not verify its cryptographic validity.");
   if (!Object.hasOwn(p, "exp")) add(findings, "missing-exp", "warning", "No expiration claim", "Define a short, explicit token lifetime.");
-  else if (typeof p.exp !== "number" || !Number.isFinite(p.exp)) add(findings, "invalid-exp", "warning", "Invalid expiration claim", "The exp claim should be a finite NumericDate in seconds.");
+  else if (!validNumericDate(p.exp)) add(findings, "invalid-exp", "warning", "Invalid expiration claim", "The exp claim should be a finite NumericDate in seconds.");
   else if (p.exp <= now) add(findings, "expired", "critical", "Token is expired", "The exp time has passed.");
   else if (p.exp - now <= 300) add(findings, "expiring", "warning", "Token expires soon", "The token expires within five minutes.");
-  if (Object.hasOwn(p, "nbf") && (typeof p.nbf !== "number" || !Number.isFinite(p.nbf))) add(findings, "invalid-nbf", "warning", "Invalid not-before claim", "The nbf value should be a finite NumericDate.");
-  else if (typeof p.nbf === "number" && p.nbf > now) add(findings, "not-yet-valid", "warning", "Token is not active yet", "The nbf time is in the future.");
-  if (typeof p.iat === "number" && p.iat > now + 60) add(findings, "future-iat", "warning", "Issued-at time is in the future", "Check clock synchronization and issuer logic.");
-  if (typeof p.exp === "number" && typeof p.iat === "number" && p.exp - p.iat > 86400) add(findings, "long-life", "warning", "Long token lifetime", "The exp-to-iat interval exceeds 24 hours.");
+  if (Object.hasOwn(p, "nbf") && (!validNumericDate(p.nbf))) add(findings, "invalid-nbf", "warning", "Invalid not-before claim", "The nbf value should be a finite NumericDate.");
+  else if (validNumericDate(p.nbf) && p.nbf > now) add(findings, "not-yet-valid", "warning", "Token is not active yet", "The nbf time is in the future.");
+  if (validNumericDate(p.iat) && p.iat > now + 60) add(findings, "future-iat", "warning", "Issued-at time is in the future", "Check clock synchronization and issuer logic.");
+  if (validNumericDate(p.exp) && validNumericDate(p.iat) && p.exp - p.iat > 86400) add(findings, "long-life", "warning", "Long token lifetime", "The exp-to-iat interval exceeds 24 hours.");
   if (h.jku || h.x5u) add(findings, "remote-key-url", "warning", "Remote key URL supplied", "Treat jku and x5u as untrusted. Do not fetch token-provided URLs blindly.");
   if (Object.hasOwn(h, "crit")) add(findings, "critical-header", "warning", "Critical JOSE header present", "Reject unsupported critical extensions.");
   if (Object.hasOwn(h, "kid")) add(findings, "kid", "info", "Key ID is untrusted input", "Use kid only to select from a fixed trusted key set.");
@@ -96,6 +98,6 @@ export function analyzeJwt(decoded, nowMs) {
 }
 
 export function formatNumericDate(value) {
-  if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+  if (!validNumericDate(value)) return "—";
   return new Date(value * 1000).toISOString();
 }
