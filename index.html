@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Three small Python developer utilities by Sanju: API Pulse, CSV Sentinel and LogLens.">
+  <title>Sanju — Mini Project Lab</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--panel2:#0d1625;--line:#24344b;--text:#eef4ff;--muted:#9babc2;--cyan:#79e1dc;--violet:#bba7ff;--lime:#c4ed9b}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(ellipse at 80% -10%,#1a3150 0,transparent 38%),radial-gradient(ellipse at -15% 35%,#172546 0,transparent 30%),var(--bg);color:var(--text);font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    a{color:inherit}
+    .wrap{width:min(1120px,calc(100% - 40px));margin:auto}
+    header{padding:26px 0;border-bottom:1px solid rgba(155,171,194,.14)}
+    .nav{display:flex;justify-content:space-between;align-items:center;gap:18px}
+    .brand{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+    .brand span{color:var(--cyan)}
+    .nav a{font-size:13px;color:var(--muted);text-decoration:none}
+    .hero{padding:88px 0 56px;max-width:850px}
+    .eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+    h1{font-size:clamp(42px,8vw,82px);line-height:.99;letter-spacing:-.055em;margin:18px 0 22px}
+    h1 em{font-style:normal;color:var(--cyan)}
+    .lead{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:730px;margin:0}
+    .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+    .pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:#c4d1e4;font-size:12px;background:rgba(16,26,43,.6)}
+    .section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin:36px 0 18px}
+    h2{font-size:26px;letter-spacing:-.03em;margin:0}
+    .section-head p{max-width:470px;color:var(--muted);margin:0;font-size:13px}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .card{position:relative;overflow:hidden;min-height:390px;padding:24px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(150deg,rgba(20,34,55,.96),rgba(11,19,32,.96));display:flex;flex-direction:column;box-shadow:0 16px 50px rgba(0,0,0,.12)}
+    .card:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,var(--accent),transparent 75%)}
+    .card-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .number{font-size:12px;color:var(--muted);letter-spacing:.13em}
+    .symbol{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent);font-size:20px;font-weight:800}
+    h3{font-size:24px;letter-spacing:-.035em;margin:24px 0 8px}
+    .sub{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);font-weight:800}
+    .desc{color:var(--muted);font-size:14px;min-height:70px;margin:10px 0 18px}
+    .features{padding:0 0 0 18px;margin:0 0 18px;color:#d2dced;font-size:13px}
+    .features li{margin:5px 0}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:auto 0 16px;padding:13px;border:1px solid rgba(155,171,194,.16);border-radius:12px;background:#080f1b;color:#d9e8fa;font-size:12px;line-height:1.55}
+    .links{display:flex;gap:10px;flex-wrap:wrap}
+    .link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:12px;font-weight:750;padding:10px 13px;border-radius:10px;border:1px solid #3c536f}
+    .link.primary{border-color:transparent;background:var(--accent);color:#08111b}
+    .about{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin:18px 0 70px}
+    .panel{border:1px solid var(--line);border-radius:18px;padding:23px;background:rgba(13,22,37,.8)}
+    .panel h2{font-size:19px;margin-bottom:10px}
+    .panel p{color:var(--muted);font-size:14px;margin:8px 0}
+    .panel strong{color:var(--text)}
+    .status{display:inline-flex;align-items:center;gap:8px;color:var(--lime);font-size:12px;font-weight:800}
+    .dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+    footer{border-top:1px solid rgba(155,171,194,.14);padding:22px 0 34px;color:var(--muted);font-size:12px}
+    footer .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    @media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.about{grid-template-columns:1fr}.hero{padding-top:66px}}
+    @media(max-width:620px){.wrap{width:min(100% - 28px,540px)}.grid{grid-template-columns:1fr}.card{min-height:0}.desc{min-height:0}.section-head{display:block}.section-head p{margin-top:8px}.hero{padding:58px 0 36px}.nav a{font-size:11px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">SANJU <span>/</span> MINI PROJECT LAB</div>
+      <a href="https://github.com/sanjayselvam-alt" target="_blank" rel="noreferrer">GitHub profile ↗</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Python · Developer utilities · 2026</div>
+      <h1>Small tools.<br><em>Clear signals.</em></h1>
+      <p class="lead">A collection of focused command-line utilities built to solve practical engineering problems: check an endpoint, validate a dataset, and make sense of application logs.</p>
+      <div class="meta">
+        <span class="pill">Built by Sanju</span>
+        <span class="pill">Python standard library</span>
+        <span class="pill">No third-party dependencies</span>
+        <span class="pill">17 automated tests passing</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="projects-heading">
+      <div class="section-head">
+        <h2 id="projects-heading">Three tools, three jobs.</h2>
+        <p>Each project is intentionally lightweight, readable, and designed to run locally from a terminal.</p>
+      </div>
+      <div class="grid">
+        <article class="card" style="--accent:var(--cyan)">
+          <div class="card-top"><span class="number">01 / NETWORK</span><div class="symbol" aria-hidden="true">↗</div></div>
+          <div class="sub">API health monitor</div>
+          <h3>API Pulse</h3>
+          <p class="desc">A fast HTTP/HTTPS smoke checker that reports response status and latency across one or more endpoints.</p>
+          <ul class="features">
+            <li>HTTP status and response-time reporting</li>
+            <li>Timeout controls and JSON output</li>
+            <li>URL validation; response bodies are not stored</li>
+          </ul>
+          <pre><code>python api_pulse.py https://example.com/health
+python api_pulse.py https://example.com/health --json</code></pre>
+          <div class="links">
+            <a class="link primary" href="https://github.com/sanjayselvam-alt/Sanju-s-GitHub-Developer-Portfolio/tree/main/projects/mini-api-health-monitor" target="_blank" rel="noreferrer">Project source ↗</a>
+          </div>
+        </article>
+
+        <article class="card" style="--accent:var(--violet)">
+          <div class="card-top"><span class="number">02 / DATA QUALITY</span><div class="symbol" aria-hidden="true">▦</div></div>
+          <div class="sub">CSV data auditor</div>
+          <h3>CSV Sentinel</h3>
+          <p class="desc">A read-only CSV auditor that catches common data-quality issues before a dataset enters another system.</p>
+          <ul class="features">
+            <li>Missing required columns and blank cells</li>
+            <li>Duplicate rows and malformed records</li>
+            <li>UTF-8 and UTF-8-BOM support</li>
+          </ul>
+          <pre><code>python csv_sentinel.py sample.csv --required-column id --required-column email
+python csv_sentinel.py sample.csv --json</code></pre>
+          <div class="links">
+            <a class="link primary" href="https://github.com/sanjayselvam-alt/Sanju-s-GitHub-Developer-Portfolio/tree/main/projects/mini-csv-auditor" target="_blank" rel="noreferrer">Project source ↗</a>
+          </div>
+        </article>
+
+        <article class="card" style="--accent:var(--lime)">
+          <div class="card-top"><span class="number">03 / OBSERVABILITY</span><div class="symbol" aria-hidden="true">⌁</div></div>
+          <div class="sub">Log analyzer</div>
+          <h3>LogLens</h3>
+          <p class="desc">A compact log analysis tool that summarizes severity levels, surfaces recurring errors, and flags unparsed lines.</p>
+          <ul class="features">
+            <li>Timestamped text and JSON Lines formats</li>
+            <li>Severity counts and frequent error messages</li>
+            <li>Top-error and JSON summary output</li>
+          </ul>
+          <pre><code>python loglens.py sample.log
+python loglens.py sample.log --top 10 --json</code></pre>
+          <div class="links">
+            <a class="link primary" href="https://github.com/sanjayselvam-alt/Sanju-s-GitHub-Developer-Portfolio/tree/main/projects/mini-loglens" target="_blank" rel="noreferrer">Project source ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="about" aria-label="Build and repository details">
+      <div class="panel">
+        <h2>Engineering approach</h2>
+        <p><strong>Simple dependencies.</strong> All three utilities use Python's standard library, keeping setup small and transparent.</p>
+        <p><strong>Safe defaults.</strong> The CSV auditor is read-only, API Pulse avoids storing response bodies, and LogLens processes local files only.</p>
+        <p><strong>Tested changes.</strong> GitHub Actions compiles the projects and runs the unit-test suites on pushes and pull requests.</p>
+      </div>
+      <div class="panel">
+        <div class="status"><span class="dot"></span> CI checks passed</div>
+        <h2 style="margin-top:13px">Source access</h2>
+        <p>The source repository is private. The project links above require repository access; this public page is a showcase, not a browser-based runtime for the Python tools.</p>
+        <p><a href="https://github.com/sanjayselvam-alt/Sanju-s-GitHub-Developer-Portfolio/actions" target="_blank" rel="noreferrer">View GitHub Actions history ↗</a></p>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap foot"><span>© 2026 Sanju · Mini Project Lab</span><span>Built with HTML + CSS · Published with GitHub Pages</span></div></footer>
+</body>
+</html>
