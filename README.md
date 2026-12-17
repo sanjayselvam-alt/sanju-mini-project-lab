@@ -2,7 +2,7 @@
 
 Live website: **https://sanjayselvam-alt.github.io/sanju-mini-project-lab/**
 
-A public showcase for five practical developer utilities and browser demos built by **Sanju**.
+A public showcase for six practical developer utilities and browser demos built by **Sanju**.
 
 ## Projects
 
@@ -13,12 +13,17 @@ A public showcase for five practical developer utilities and browser demos built
 | **LogLens** | Application log analyzer | Summarizes severity levels, finds recurring errors and reports unparsed lines |
 | **Repo Doctor** | Repository health auditor | Checks documentation, CI, dependency hygiene, generated artifacts and possible secret exposure; includes a local browser demo |
 | **API Workbench** | Browser API test client | Builds HTTP requests, runs collections, interpolates environment variables, validates assertions and exports JSON/CSV reports |
+| **JWT Security Workbench** | JWT decoder and security inspector | Decodes token header/payload, inspects claims and expiry, and flags selected JWT risks without validating signatures |
 
-API Pulse, CSV Sentinel, LogLens and the Repo Doctor CLI use Python's standard library and run locally. Repo Doctor and API Workbench also have static browser demos. The API Workbench sends requests directly from the browser; the API being tested must allow CORS.
+API Pulse, CSV Sentinel, LogLens and the Repo Doctor CLI use Python's standard library and run locally. Repo Doctor, API Workbench and JWT Security Workbench also have static browser demos. The API Workbench sends requests directly from the browser; the API being tested must allow CORS.
 
 ## API Workbench live demo
 
 Open the [API Workbench](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/api-workbench/) to compose GET/POST/PUT/PATCH/DELETE and other HTTP requests, manage a collection, use session-only environment variables, add response assertions, inspect headers/body/timing, and export JSON/CSV reports. The demo has no backend or proxy. CORS restrictions still apply, and only test APIs you are authorized to access.
+
+## JWT Security Workbench live demo
+
+Open the [JWT Security Workbench](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/jwt-workbench/) to decode a compact JWT, inspect registered claims, review expiry and algorithm warnings, and copy a token-free inspection report. The demo runs locally in your browser and makes no network requests. **It does not verify signatures or authenticate users. Never paste production tokens or secrets.**
 
 ## Repo Doctor live demo
 
@@ -57,7 +62,7 @@ Each project includes unit tests. Run them from the individual project folder:
 python -m unittest discover -s tests -v
 ```
 
-The private source repository uses GitHub Actions for the four Python project test suites (**30 tests passed**) and a separate Node.js workflow for API Workbench (**12 engine tests passed**). That is **42 automated tests** across these project tools.
+The private source repository uses GitHub Actions for the four Python project test suites (**30 tests passed**) and a separate Node.js workflow for API Workbench (**12 engine tests passed**) and JWT Security Workbench (**14 engine tests passed**). That is **56 automated tests** across these project tools.
 
 ## Deployment
 
@@ -67,10 +72,11 @@ The showcase is published using GitHub Pages with a GitHub Actions deployment wo
 - Deployment workflow: `.github/workflows/pages.yml`
 - Published URL: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/
 - API Workbench: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/api-workbench/
+- JWT Security Workbench: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/jwt-workbench/
 
 ## Source availability
 
-This repository contains the public showcase site and browser-demo frontends. The Python CLI source and API Workbench engine/tests remain in a separate **private** repository. The browser frontends are public so they can be hosted by GitHub Pages.
+This repository contains the public showcase site and browser-demo frontends. The Python CLI source, API Workbench engine/tests and JWT Security Workbench source/tests remain in a separate **private** repository. The browser frontends are public so they can be hosted by GitHub Pages.
 
 ## Author
 

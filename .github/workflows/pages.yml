@@ -8,6 +8,7 @@ on:
       - "index.html"
       - "repo-doctor/**"
       - "api-workbench/**"
+      - "jwt-workbench/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -43,6 +44,11 @@ jobs:
           test -s api-workbench/styles.css
           node --check api-workbench/app.js
           node --check api-workbench/engine.mjs
+          test -s jwt-workbench/index.html
+          test -s jwt-workbench/app.js
+          test -s jwt-workbench/engine.mjs
+          node --check jwt-workbench/app.js
+          node --check jwt-workbench/engine.mjs
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
@@ -66,12 +72,14 @@ jobs:
           parser = TitleParser()
           parser.feed(html)
           assert "Mini Project Lab" in "".join(parser.title)
-          for name in ("API Pulse", "CSV Sentinel", "LogLens", "Repo Doctor", "API Workbench"):
+          for name in ("API Pulse", "CSV Sentinel", "LogLens", "Repo Doctor", "API Workbench", "JWT Security Workbench"):
               assert name in html, f"Missing project card: {name}"
           demo = Path("repo-doctor/index.html").read_text(encoding="utf-8")
           assert "folder-input" in demo
           api = Path("api-workbench/index.html").read_text(encoding="utf-8")
           assert "request-url" in api and "import" in api
+          jwt = Path("jwt-workbench/index.html").read_text(encoding="utf-8")
+          assert "token-input" in jwt and "Decoding is not validation" in jwt
           print("Showcase and browser demo validation passed.")
           PY
 
@@ -88,6 +96,8 @@ jobs:
           cp repo-doctor/index.html repo-doctor/app.js repo-doctor/styles.css _site/repo-doctor/
           mkdir -p _site/api-workbench
           cp api-workbench/index.html api-workbench/app.js api-workbench/engine.mjs api-workbench/styles.css _site/api-workbench/
+          mkdir -p _site/jwt-workbench
+          cp jwt-workbench/index.html jwt-workbench/app.js jwt-workbench/engine.mjs _site/jwt-workbench/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
