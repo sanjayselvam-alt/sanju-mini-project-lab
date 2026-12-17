@@ -1,0 +1,68 @@
+# Sanju — Mini Project Lab
+
+Live website: **https://sanjayselvam-alt.github.io/sanju-mini-project-lab/**
+
+A small portfolio showcase for three practical Python command-line utilities built by **Sanju**.
+
+## Projects
+
+| Project | Purpose | Main capabilities |
+|---|---|---|
+| **API Pulse** | HTTP API health monitor | Checks HTTP/HTTPS endpoints, reports status and latency, supports timeouts and JSON output |
+| **CSV Sentinel** | CSV data-quality auditor | Detects missing columns, blank cells, duplicate rows and malformed records |
+| **LogLens** | Application log analyzer | Summarizes severity levels, finds recurring errors and reports unparsed lines |
+
+All three tools use Python's standard library and are designed to run locally from a terminal.
+
+## Run the tools
+
+The source code is maintained in a separate private repository. Once you have access to that repository, use the relevant project directory:
+
+### API Pulse
+
+```bash
+python api_pulse.py https://example.com/health
+python api_pulse.py https://example.com/health --json
+```
+
+### CSV Sentinel
+
+```bash
+python csv_sentinel.py sample.csv --required-column id --required-column email
+python csv_sentinel.py sample.csv --json
+```
+
+### LogLens
+
+```bash
+python loglens.py sample.log
+python loglens.py sample.log --top 10 --json
+```
+
+## Tests
+
+Each project includes unit tests. Run them from the individual project folder:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The private source repository also has a GitHub Actions workflow that compiles the three projects and runs their test suites on pushes and pull requests. The latest confirmed run passed **17 tests** across the three projects.
+
+## Deployment
+
+The showcase is published using GitHub Pages with a GitHub Actions deployment workflow.
+
+- Site source: `index.html`
+- Deployment workflow: `.github/workflows/pages.yml`
+- Published URL: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/
+
+## Source availability
+
+This repository contains the public showcase site. The Python source directories remain in a separate **private** repository and are not copied into this public repository.
+
+## Author
+
+**Sanju**
+
+- GitHub: https://github.com/sanjayselvam-alt
