@@ -23,7 +23,7 @@ Open the [API Workbench](https://sanjayselvam-alt.github.io/sanju-mini-project-l
 
 ## JWT Security Workbench live demo
 
-Open the [JWT Security Workbench](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/jwt-workbench/) to decode a compact JWT, inspect registered claims, review expiry and algorithm warnings, and copy a token-free inspection report. The demo runs locally in your browser and makes no network requests. **It does not verify signatures or authenticate users. Never paste production tokens or secrets.**
+Open the [JWT Security Workbench](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/jwt-workbench/) to decode a compact JWT, inspect registered claims, review expiry and algorithm warnings, and copy a redacted inspection report. The demo runs locally in your browser and makes no network requests. **It does not verify signatures or authenticate users. Never paste production tokens or secrets.**
 
 ## Repo Doctor live demo
 

@@ -15,6 +15,19 @@ function make(tag, className, text) {
 
 function safeJson(value) { return JSON.stringify(value, null, 2); }
 
+function redactSensitive(value) {
+  const sensitive = new Set(["password","passwd","secret","client_secret","api_key","access_token","refresh_token","private_key"]);
+  if (Array.isArray(value)) return value.map(redactSensitive);
+  if (value && typeof value === "object") {
+    const clean = {};
+    Object.entries(value).forEach(function (entry) {
+      clean[entry[0]] = sensitive.has(entry[0].toLowerCase()) ? "[REDACTED]" : redactSensitive(entry[1]);
+    });
+    return clean;
+  }
+  return value;
+}
+
 function render(decoded, analysis) {
   output.replaceChildren();
   const summary = make("div", "summary");
@@ -133,9 +146,9 @@ $("copy-report").addEventListener("click", async function () {
   if (!latest) { status.textContent = "Inspect a token first."; return; }
   const report = JSON.stringify({
     tool: "JWT Security Workbench",
-    note: "Decoded inspection only; signature not verified.",
-    header: latest.header,
-    payload: latest.payload,
+    note: "Raw compact JWT omitted; sensitive-looking claim values redacted; signature not verified.",
+    header: redactSensitive(latest.header),
+    payload: redactSensitive(latest.payload),
     analysis: latest.analysis
   }, null, 2);
   try {
