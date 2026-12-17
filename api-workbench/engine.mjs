@@ -77,6 +77,19 @@ export function evaluateAssertions(assertions = [], response = {}) {
   });
 }
 
+export function prepareRequest(request, environment = {}) {
+  const raw = interpolate(request.url, environment);
+  let url;
+  try { url = new URL(raw); }
+  catch { throw new Error("Enter a valid absolute HTTP or HTTPS URL after resolving variables."); }
+  (request.params || []).filter((item) => item.key).forEach((item) => {
+    url.searchParams.set(interpolate(item.key, environment), interpolate(item.value, environment));
+  });
+  const resolved = { ...request, url: url.toString(), body: interpolate(request.body || "", environment) };
+  const validated = validateRequest(resolved);
+  return { ...resolved, method: validated.method, url: validated.url };
+}
+
 export function validateRequest(request) {
   const method = String(request.method || "GET").toUpperCase();
   const allowed = new Set(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]);
@@ -137,7 +150,11 @@ export function validateCollection(collection) {
   if (collection.requests.length > 100) throw new Error("A collection can contain at most 100 requests.");
   for (const [index, request] of collection.requests.entries()) {
     if (!request || typeof request !== "object" || typeof request.url !== "string") throw new Error("Request " + (index + 1) + " must have a URL.");
-    validateRequest({ ...request, body: request.body || "" });
+    const candidateUrl = request.url.replace(/\{\{\s*[A-Za-z0-9_.-]+\s*\}\}/g, "PLACEHOLDER");
+    const validationUrl = candidateUrl.startsWith("PLACEHOLDER")
+      ? candidateUrl.replace(/^PLACEHOLDER/, "https://placeholder.example")
+      : candidateUrl;
+    validateRequest({ ...request, url: validationUrl, body: request.body || "" });
   }
   return true;
 }
