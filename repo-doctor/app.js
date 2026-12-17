@@ -38,6 +38,15 @@ async function scanFiles(fileList, label) {
     file,
     path: (file.webkitRelativePath || file.name).replace(/\\/g, "/").replace(/^\.\//, "")
   })).filter((item) => !ignored(item.path));
+  // Folder pickers include the selected directory name in webkitRelativePath.
+  // Strip that one shared prefix so root README/.gitignore and .github paths match.
+  if (all.length && all.every((item) => item.path.includes("/"))) {
+    const firstParts = new Set(all.map((item) => item.path.split("/")[0]));
+    if (firstParts.size === 1) {
+      const prefix = [...firstParts][0] + "/";
+      all.forEach((item) => { item.path = item.path.slice(prefix.length); });
+    }
+  }
   if (!all.length) throw new Error("No files remained after excluding common generated folders.");
   if (all.length > 20000) throw new Error("This demo scans at most 20,000 files at a time. Choose a smaller project folder.");
   const paths = all.map((item) => item.path);
