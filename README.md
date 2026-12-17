@@ -2,7 +2,7 @@
 
 Live website: **https://sanjayselvam-alt.github.io/sanju-mini-project-lab/**
 
-A small portfolio showcase for three practical Python command-line utilities built by **Sanju**.
+A small portfolio showcase for four practical developer utilities built by **Sanju**.
 
 ## Projects
 
@@ -11,8 +11,13 @@ A small portfolio showcase for three practical Python command-line utilities bui
 | **API Pulse** | HTTP API health monitor | Checks HTTP/HTTPS endpoints, reports status and latency, supports timeouts and JSON output |
 | **CSV Sentinel** | CSV data-quality auditor | Detects missing columns, blank cells, duplicate rows and malformed records |
 | **LogLens** | Application log analyzer | Summarizes severity levels, finds recurring errors and reports unparsed lines |
+| **Repo Doctor** | Repository health auditor | Checks documentation, CI, dependency hygiene, generated artifacts and possible secret exposure; includes a local browser demo |
 
-All three tools use Python's standard library and are designed to run locally from a terminal.
+API Pulse, CSV Sentinel, LogLens and the Repo Doctor CLI use Python's standard library and run locally. The Repo Doctor browser demo is a complementary static implementation that scans a user-selected folder in the browser without uploading files.
+
+## Repo Doctor live demo
+
+Open the [Repo Doctor browser demo](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/repo-doctor/). Choose a project folder (or select files), view findings by severity, and export the report as JSON. The demo runs locally in your browser; it does not upload the selected files or execute repository code.
 
 ## Run the tools
 
@@ -47,7 +52,7 @@ Each project includes unit tests. Run them from the individual project folder:
 python -m unittest discover -s tests -v
 ```
 
-The private source repository also has a GitHub Actions workflow that compiles the three projects and runs their test suites on pushes and pull requests. The latest confirmed run passed **17 tests** across the three projects.
+The private source repository also has a GitHub Actions workflow that compiles all four Python projects and runs their test suites on pushes and pull requests. The latest confirmed run passed **30 tests** across the four projects.
 
 ## Deployment
 
