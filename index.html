@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d18">
-  <meta name="description" content="Four developer utilities by Sanju: API Pulse, CSV Sentinel, LogLens and Repo Doctor.">
+  <meta name="description" content="Five developer utilities by Sanju: API Pulse, CSV Sentinel, LogLens, Repo Doctor and API Workbench.">
   <meta property="og:title" content="Sanju — Mini Project Lab">
-  <meta property="og:description" content="API Pulse, CSV Sentinel, LogLens and Repo Doctor — practical developer tools with a privacy-first browser demo.">
+  <meta property="og:description" content="API Pulse, CSV Sentinel, LogLens, Repo Doctor and API Workbench — practical developer tools.">
   <title>Sanju — Mini Project Lab</title>
   <style>
     :root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--panel2:#0d1625;--line:#24344b;--text:#eef4ff;--muted:#9babc2;--cyan:#79e1dc;--violet:#bba7ff;--lime:#c4ed9b}
@@ -67,21 +67,21 @@
   </header>
   <main class="wrap">
     <section class="hero">
-      <div class="eyebrow">Python · Developer utilities · 2026</div>
+      <div class="eyebrow">Python · Developer utilities · API quality · 2026</div>
       <h1>Small tools.<br><em>Clear signals.</em></h1>
       <p class="lead">A collection of focused developer utilities built to solve practical engineering problems: check an endpoint, validate a dataset, understand application logs and audit repository readiness.</p>
       <div class="meta">
         <span class="pill">Built by Sanju</span>
         <span class="pill">Python standard library</span>
         <span class="pill">No third-party dependencies</span>
-        <span class="pill">30 automated tests passing</span>
+        <span class="pill">40 automated tests passing</span>
       </div>
     </section>
 
     <section aria-labelledby="projects-heading">
       <div class="section-head">
-        <h2 id="projects-heading">Four tools, one practical toolkit.</h2>
-        <p>Each project is intentionally lightweight, readable, and designed to run locally from a terminal.</p>
+        <h2 id="projects-heading">Five tools, one practical toolkit.</h2>
+        <p>Small utilities run locally; the Repo Doctor and API Workbench browser demos run directly in your browser.</p>
       </div>
       <div class="grid">
         <article class="card" style="--accent:var(--cyan)">
@@ -151,6 +151,25 @@ python repo_doctor.py . --json</code></pre>
             <a class="link primary" href="./repo-doctor/">Open live demo ↗</a>
             <a class="link" href="https://github.com/sanjayselvam-alt/Sanju-s-GitHub-Developer-Portfolio/tree/main/projects/repo-doctor" target="_blank" rel="noreferrer">Python source ↗</a>
           </div>
+
+        <article class="card" style="--accent:var(--cyan)">
+          <div class="card-top"><span class="number">05 / API TESTING</span><div class="symbol" aria-hidden="true">⌁</div></div>
+          <div class="sub">HTTP API test workbench</div>
+          <h3>API Workbench</h3>
+          <p class="desc">A browser-native API client for composing requests, reusing collections, injecting environment variables and checking response behavior.</p>
+          <ul class="features">
+            <li>GET, POST, PUT, PATCH, DELETE and more</li>
+            <li>Assertions, response inspection and latency metrics</li>
+            <li>Collection import/export and JSON/CSV reports</li>
+          </ul>
+          <pre><code>Load the sample collection
+Send request · Run collection
+Export a test report</code></pre>
+          <div class="links">
+            <a class="link primary" href="./api-workbench/">Open live workbench ↗</a>
+            <a class="link" href="https://github.com/sanjayselvam-alt/Sanju-s-GitHub-Developer-Portfolio/tree/main/projects/api-testing-workbench" target="_blank" rel="noreferrer">Project source ↗</a>
+          </div>
+        </article>
         </article>
       </div>
     </section>
@@ -158,9 +177,9 @@ python repo_doctor.py . --json</code></pre>
     <section class="about" aria-label="Build and repository details">
       <div class="panel">
         <h2>Engineering approach</h2>
-        <p><strong>Simple dependencies.</strong> All three utilities use Python's standard library, keeping setup small and transparent.</p>
-        <p><strong>Safe defaults.</strong> The CSV auditor is read-only, API Pulse avoids storing response bodies, and LogLens processes local files only.</p>
-        <p><strong>Tested changes.</strong> GitHub Actions compiles the projects and runs the unit-test suites on pushes and pull requests.</p>
+        <p><strong>Simple dependencies.</strong> The Python CLI projects use the standard library, keeping setup small and transparent.</p>
+        <p><strong>Safe defaults.</strong> The CSV auditor is read-only, API Pulse avoids storing response bodies, Repo Doctor scans selected files locally, and API Workbench sends requests directly to the API you choose.</p>
+        <p><strong>Tested changes.</strong> GitHub Actions runs Python unit tests and the API Workbench Node.js engine tests on pushes and pull requests.</p>
       </div>
       <div class="panel">
         <div class="status"><span class="dot"></span> CI checks passed</div>
