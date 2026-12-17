@@ -62,7 +62,7 @@ Each project includes unit tests. Run them from the individual project folder:
 python -m unittest discover -s tests -v
 ```
 
-The private source repository uses GitHub Actions for the four Python project test suites (**30 tests passed**) and a separate Node.js workflow for API Workbench (**12 engine tests passed**) and JWT Security Workbench (**14 engine tests passed**). That is **56 automated tests** across these project tools.
+The private source repository uses GitHub Actions for the four Python project test suites (**30 tests passed**) and a separate Node.js workflow for API Workbench (**12 engine tests passed**) and JWT Security Workbench (**19 engine tests passed**). That is **61 automated tests** across these project tools.
 
 ## Deployment
 
