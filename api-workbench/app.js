@@ -1,5 +1,5 @@
 import {
-  interpolate, evaluateAssertions, validateRequest, sanitizeUrl,
+  interpolate, evaluateAssertions, prepareRequest, sanitizeUrl,
   createReportEntry, validateCollection
 } from "./engine.mjs";
 
@@ -126,20 +126,20 @@ async function readBody(response,limit=2*1024*1024){
   text+=decoder.decode();return {text,truncated};
 }
 function buildUrl(request){
-  const raw=interpolate(request.url,state.environment);let url;
-  try{url=new URL(raw);}catch{throw new Error("Enter a valid absolute HTTP or HTTPS URL.");}
-  (request.params||[]).filter((p)=>p.key).forEach((item)=>url.searchParams.set(interpolate(item.key,state.environment),interpolate(item.value,state.environment)));
-  return url;
+  return new URL(prepareRequest(request,state.environment).url);
 }
 async function executeRequest(request){
   const started=performance.now();
+  let reportRequest=request;
   let data={status:null,statusText:"",ok:false,responseTimeMs:0,headers:{},bodyText:"",bodyJsonAvailable:false,bodyJson:null};
   try{
-    const validated=validateRequest({...request,body:request.body||""});const url=buildUrl(request);const headers=new Headers();
+    const prepared=prepareRequest(request,state.environment);
+    reportRequest={...request,url:prepared.url};
+    const validated=prepared;const url=new URL(prepared.url);const headers=new Headers();
     (request.headers||[]).filter((h)=>h.key&&h.enabled!==false).forEach((item)=>headers.set(interpolate(item.key,state.environment),interpolate(item.value,state.environment)));
     let body;
-    if(!["GET","HEAD"].includes(validated.method)&&request.body){
-      body=interpolate(request.body,state.environment);
+    if(!["GET","HEAD"].includes(validated.method)&&prepared.body){
+      body=prepared.body;
       if(request.bodyType==="json"&&!headers.has("content-type"))headers.set("Content-Type","application/json");
       if(request.bodyType==="json"&&body.trim()){try{JSON.parse(body);}catch{throw new Error("Request body is not valid JSON. Fix the JSON or switch the body type to Text.");}}
     }
@@ -162,7 +162,7 @@ async function executeRequest(request){
   const assertions=evaluateAssertions(request.assertions||[],data);
   const result={request:clone(request),...data,assertions,passed:assertions.every((item)=>item.passed)&&data.status!==null};
   state.history.push({responseTimeMs:result.responseTimeMs,passed:result.passed,status:result.status});if(state.history.length>20)state.history.shift();
-  state.reportEntries.push(createReportEntry(request,data,assertions));return result;
+  state.reportEntries.push(createReportEntry(reportRequest,data,assertions));return result;
 }
 function displayResponse(result){
   state.currentResult=result;$("#response-empty").classList.add("hidden");$("#response-content").classList.remove("hidden");
@@ -269,7 +269,7 @@ $("#add-env").addEventListener("click",()=>addEnvRow("",""));
 $("#send-request").addEventListener("click",sendCurrent);
 $("#save-request").addEventListener("click",()=>{
   const request=readCurrentRequest();if(!request.url){toast("Enter a URL before adding the request");return;}
-  try{validateRequest(request);}catch(error){toast(error.message);return;}
+  try{prepareRequest(request,state.environment);}catch(error){toast(error.message);return;}
   state.collection.push(clone(request));renderCollection();toast("Request added to collection");
 });
 $("#new-request").addEventListener("click",newRequest);
