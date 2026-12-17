@@ -2,7 +2,7 @@
 
 Live website: **https://sanjayselvam-alt.github.io/sanju-mini-project-lab/**
 
-A small portfolio showcase for four practical developer utilities built by **Sanju**.
+A public showcase for five practical developer utilities and browser demos built by **Sanju**.
 
 ## Projects
 
@@ -12,8 +12,13 @@ A small portfolio showcase for four practical developer utilities built by **San
 | **CSV Sentinel** | CSV data-quality auditor | Detects missing columns, blank cells, duplicate rows and malformed records |
 | **LogLens** | Application log analyzer | Summarizes severity levels, finds recurring errors and reports unparsed lines |
 | **Repo Doctor** | Repository health auditor | Checks documentation, CI, dependency hygiene, generated artifacts and possible secret exposure; includes a local browser demo |
+| **API Workbench** | Browser API test client | Builds HTTP requests, runs collections, interpolates environment variables, validates assertions and exports JSON/CSV reports |
 
-API Pulse, CSV Sentinel, LogLens and the Repo Doctor CLI use Python's standard library and run locally. The Repo Doctor browser demo is a complementary static implementation that scans a user-selected folder in the browser without uploading files.
+API Pulse, CSV Sentinel, LogLens and the Repo Doctor CLI use Python's standard library and run locally. Repo Doctor and API Workbench also have static browser demos. The API Workbench sends requests directly from the browser; the API being tested must allow CORS.
+
+## API Workbench live demo
+
+Open the [API Workbench](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/api-workbench/) to compose GET/POST/PUT/PATCH/DELETE and other HTTP requests, manage a collection, use session-only environment variables, add response assertions, inspect headers/body/timing, and export JSON/CSV reports. The demo has no backend or proxy. CORS restrictions still apply, and only test APIs you are authorized to access.
 
 ## Repo Doctor live demo
 
@@ -52,7 +57,7 @@ Each project includes unit tests. Run them from the individual project folder:
 python -m unittest discover -s tests -v
 ```
 
-The private source repository also has a GitHub Actions workflow that compiles all four Python projects and runs their test suites on pushes and pull requests. The latest confirmed run passed **30 tests** across the four projects.
+The private source repository uses GitHub Actions for the four Python project test suites (**30 tests passed**) and a separate Node.js workflow for API Workbench (**10 engine tests passed**). That is **40 automated tests** across these project tools.
 
 ## Deployment
 
@@ -61,10 +66,11 @@ The showcase is published using GitHub Pages with a GitHub Actions deployment wo
 - Site source: `index.html`
 - Deployment workflow: `.github/workflows/pages.yml`
 - Published URL: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/
+- API Workbench: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/api-workbench/
 
 ## Source availability
 
-This repository contains the public showcase site. The Python source directories remain in a separate **private** repository and are not copied into this public repository.
+This repository contains the public showcase site and browser-demo frontends. The Python CLI source and API Workbench engine/tests remain in a separate **private** repository. The browser frontends are public so they can be hosted by GitHub Pages.
 
 ## Author
 
