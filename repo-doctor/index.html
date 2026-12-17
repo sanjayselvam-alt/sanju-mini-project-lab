@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="Repo Doctor scans a repository folder locally in your browser for maintainability, dependency, CI and secret-handling risks.">
+  <meta property="og:title" content="Repo Doctor — Local Repository Health Check">
+  <meta property="og:description" content="A privacy-first repository checklist by Sanju. Your files stay in your browser.">
+  <title>Repo Doctor — Local Repository Health Check</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../"><span class="brand-mark">RD</span><span>SANJU <small>DEVELOPER TOOLS</small></span></a>
+    <a class="back-link" href="../">← Mini Project Lab</a>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">LOCAL-FIRST · READ-ONLY · NO UPLOADS</p>
+      <h1>Give your repository<br><em>a health check.</em></h1>
+      <p class="intro">Repo Doctor reviews the structure of a project folder for common engineering hygiene gaps: missing documentation, weak CI signals, dependency risks, generated files and possible secrets.</p>
+      <div class="trust-row"><span>● Files stay on your device</span><span>● No backend or sign-in</span><span>● No files are changed</span></div>
+    </section>
+
+    <section class="scan-panel" aria-labelledby="scan-title">
+      <div class="panel-heading">
+        <div><p class="eyebrow">01 / SELECT A PROJECT</p><h2 id="scan-title">Choose your repository</h2></div>
+        <span class="local-chip">BROWSER SCAN</span>
+      </div>
+      <p class="muted">Select the project folder itself. On GitHub, download the repository ZIP, extract it, then choose the extracted folder. You can also choose multiple files manually.</p>
+      <div class="controls">
+        <label class="choose-btn" for="folder-input">Choose project folder</label>
+        <input id="folder-input" type="file" webkitdirectory directory multiple>
+        <label class="choose-btn secondary" for="files-input">Choose files</label>
+        <input id="files-input" type="file" multiple>
+        <button id="sample-btn" class="text-btn" type="button">Load sample repository</button>
+      </div>
+      <div class="privacy-note"><span class="lock">⌑</span><span><strong>Private by design.</strong> File names and selected text are processed only in this browser tab. Nothing is sent to a server.</span></div>
+      <div id="selection" class="selection" aria-live="polite">No repository selected yet.</div>
+    </section>
+
+    <section id="results" class="results hidden" aria-live="polite">
+      <div class="results-head">
+        <div><p class="eyebrow">02 / AUDIT REPORT</p><h2>Repository health</h2><p id="scan-meta" class="muted"></p></div>
+        <div class="actions"><button id="copy-btn" class="outline-btn" type="button">Copy JSON</button><button id="download-btn" class="outline-btn" type="button">Download report</button></div>
+      </div>
+      <div class="score-grid">
+        <article class="score-card score-main"><span class="label">HEALTH SCORE</span><div class="score-line"><strong id="score">—</strong><span>/ 100</span></div><div class="score-track"><i id="score-fill"></i></div><span id="grade" class="grade"></span></article>
+        <article class="score-card"><span class="label">FILES SCANNED</span><strong id="files-count" class="metric">0</strong><small>Excluded generated folders</small></article>
+        <article class="score-card"><span class="label">FINDINGS</span><strong id="findings-count" class="metric">0</strong><small>Actionable review hints</small></article>
+      </div>
+      <div class="severity-grid" id="severity-grid"></div>
+      <div class="findings-heading"><h3>Findings & recommendations</h3><label class="filter-label">Filter <select id="severity-filter"><option value="all">All severities</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label></div>
+      <div id="findings-list" class="findings-list"></div>
+      <p class="disclaimer">This is a heuristic checklist, not a security certification. Secret matching can produce false positives and may miss real credentials. Verify findings manually. The browser edition checks file names, directory layout and selected text; it does not run builds, tests or Git history scans.</p>
+    </section>
+
+    <section class="method">
+      <div><p class="eyebrow">03 / WHAT IT CHECKS</p><h2>Engineering signals that matter.</h2></div>
+      <div class="method-grid">
+        <article><b>01</b><h3>Project basics</h3><p>README, license, ignore rules and generated artifacts.</p></article>
+        <article><b>02</b><h3>Delivery readiness</h3><p>GitHub Actions workflow presence and automated-test signals.</p></article>
+        <article><b>03</b><h3>Dependencies</h3><p>Common manifests, lockfiles and unpinned Python requirements.</p></article>
+        <article><b>04</b><h3>Secret hygiene</h3><p>Credential-looking file names and suspicious assignments in readable text files.</p></article>
+      </div>
+    </section>
+    <section class="footer-cta"><div><p class="eyebrow">PYTHON CLI VERSION</p><h2>Need a local command-line audit?</h2><p class="muted">The companion Python project supports JSON output, configurable file limits and automated unit tests.</p></div><a href="https://github.com/sanjayselvam-alt/Sanju-s-GitHub-Developer-Portfolio/tree/main/projects/repo-doctor" target="_blank" rel="noreferrer">View private source ↗</a></section>
+  </main>
+  <footer><span>© 2026 Sanju · Repo Doctor</span><span>Static browser tool · No telemetry · No upload endpoint</span></footer>
+</body>
+</html>
