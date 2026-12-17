@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="A privacy-first browser API testing workbench with collections, environment variables, assertions, response-time analytics and exportable reports.">
+  <meta property="og:title" content="API Workbench — Sanju Developer Tools">
+  <meta property="og:description" content="Build requests, test API responses, run collections and export results. Requests run directly in your browser.">
+  <title>API Workbench — Sanju Developer Tools</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../"><span class="brand-mark">API</span><span>SANJU <small>DEVELOPER TOOLS</small></span></a>
+    <div class="top-links"><span class="privacy-chip">LOCAL SESSION · NO BACKEND</span><a href="../">Mini Project Lab ↗</a></div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">API QUALITY · REQUESTS · ASSERTIONS</p>
+      <h1>Test your APIs.<br><em>Know what changed.</em></h1>
+      <p class="lead">Compose HTTP requests, manage reusable collections, inject environment variables, assert response behavior and export a clean test report — right from your browser.</p>
+      <div class="hero-actions">
+        <button id="load-demo" class="primary-btn" type="button">Load demo collection</button>
+        <button id="new-request" class="ghost-btn" type="button">＋ New request</button>
+        <span class="tiny-note">No sign-in · No API key stored by this site</span>
+      </div>
+    </section>
+
+    <section class="notice" role="note">
+      <strong>Browser networking limitation:</strong> requests are sent directly from your browser. An API must allow your site through CORS; otherwise the browser blocks access even when the endpoint works in Postman or curl. Use only APIs you are authorized to test. Do not place production secrets in a public/shared browser session.
+    </section>
+
+    <section class="workbench">
+      <div class="main-column">
+        <section class="panel request-panel">
+          <div class="panel-top">
+            <div><p class="eyebrow">01 / REQUEST BUILDER</p><h2>Compose request</h2></div>
+            <span id="request-state" class="state-pill">READY</span>
+          </div>
+          <div class="request-line">
+            <label class="sr-only" for="method">HTTP method</label>
+            <select id="method" class="method-select">
+              <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option><option>HEAD</option><option>OPTIONS</option>
+            </select>
+            <label class="sr-only" for="request-url">Request URL</label>
+            <input id="request-url" class="url-input" type="url" spellcheck="false" placeholder="https://api.example.com/v1/users">
+            <button id="send-request" class="send-btn" type="button">Send request <span>↗</span></button>
+          </div>
+          <div class="timeout-line">
+            <label for="timeout">Request timeout</label>
+            <select id="timeout" class="small-select"><option value="5000">5 seconds</option><option value="15000" selected>15 seconds</option><option value="30000">30 seconds</option><option value="60000">60 seconds</option><option value="120000">120 seconds</option></select>
+          </div>
+          <label class="field-label" for="request-name">Request name</label>
+          <input id="request-name" class="text-input" type="text" placeholder="e.g. Get user profile">
+
+          <div class="section-heading"><div><p class="eyebrow">REQUEST CONFIGURATION</p><h3>Query parameters</h3></div><button id="add-param" class="mini-btn" type="button">＋ Add param</button></div>
+          <div id="param-rows" class="data-rows"></div>
+
+          <div class="section-heading"><div><p class="eyebrow">HEADERS</p><h3>Request headers</h3></div><button id="add-header" class="mini-btn" type="button">＋ Add header</button></div>
+          <div id="header-rows" class="data-rows"></div>
+
+          <div class="section-heading body-heading"><div><p class="eyebrow">PAYLOAD</p><h3>Request body</h3></div><select id="body-type" class="small-select"><option value="json">JSON</option><option value="text">Text</option></select></div>
+          <label class="sr-only" for="request-body">Request body</label>
+          <textarea id="request-body" class="body-editor" spellcheck="false" placeholder="{&#10;  &quot;title&quot;: &quot;hello&quot;,&#10;  &quot;body&quot;: &quot;world&quot;,&#10;  &quot;userId&quot;: 1&#10;}"></textarea>
+
+          <div class="section-heading"><div><p class="eyebrow">VALIDATION</p><h3>Assertions</h3></div><button id="add-assertion" class="mini-btn" type="button">＋ Add assertion</button></div>
+          <div id="assertion-rows" class="assertion-rows"></div>
+
+          <div class="request-footer">
+            <button id="save-request" class="primary-btn" type="button">＋ Add to collection</button>
+            <button id="copy-curl" class="ghost-btn" type="button">Copy cURL</button>
+            <span id="request-hint" class="tiny-note">Variables use double braces, for example {{BASE_URL}}.</span>
+          </div>
+        </section>
+
+        <section class="panel response-panel">
+          <div class="panel-top response-top">
+            <div><p class="eyebrow">02 / RESPONSE INSPECTOR</p><h2>Response</h2></div>
+            <div class="response-stats">
+              <span id="response-status" class="status-value">—</span>
+              <span id="response-time" class="metric-pill">— ms</span>
+              <span id="response-size" class="metric-pill">— B</span>
+            </div>
+          </div>
+          <div id="response-empty" class="empty-response">
+            <div class="empty-icon">↳</div><strong>Ready when you are.</strong>
+            <span>Send a request or run the demo collection to inspect the response.</span>
+          </div>
+          <div id="response-content" class="hidden">
+            <div class="response-tabs">
+              <button class="tab active" data-response-tab="body" type="button">Body</button>
+              <button class="tab" data-response-tab="headers" type="button">Headers</button>
+              <button class="tab" data-response-tab="tests" type="button">Assertions <span id="assertion-badge">0</span></button>
+            </div>
+            <div id="response-body-pane" class="response-pane"><pre id="response-body" class="code-view"></pre></div>
+            <div id="response-headers-pane" class="response-pane hidden"><div id="response-headers" class="header-list"></div></div>
+            <div id="response-tests-pane" class="response-pane hidden"><div id="response-tests" class="test-list"></div></div>
+            <div class="response-foot"><span id="response-url" class="response-url"></span><button id="copy-response" class="mini-btn" type="button">Copy body</button></div>
+          </div>
+          <div id="response-error" class="error-box hidden"></div>
+        </section>
+      </div>
+
+      <aside class="side-column">
+        <section class="panel side-panel">
+          <div class="panel-top"><div><p class="eyebrow">03 / ENVIRONMENT</p><h2>Variables</h2></div><span class="count-pill" id="env-count">1</span></div>
+          <p class="side-copy">Use {{BASE_URL}} in URLs and {{API_TOKEN}} in header values. Variables stay in this page session and are not automatically saved.</p>
+          <div id="environment-rows" class="environment-rows"></div>
+          <button id="add-env" class="mini-btn full-btn" type="button">＋ Add variable</button>
+          <div class="security-hint">Sensitive values are not included in collection exports. Review any request body before sharing an exported collection.</div>
+        </section>
+
+        <section class="panel side-panel collection-panel">
+          <div class="panel-top"><div><p class="eyebrow">04 / COLLECTION</p><h2>Request suite</h2></div><span class="count-pill" id="collection-count">0</span></div>
+          <div class="collection-actions">
+            <button id="run-collection" class="primary-btn full-btn" type="button">▶ Run collection</button>
+            <button id="export-collection" class="ghost-btn full-btn" type="button">Export collection JSON</button>
+            <label class="import-btn full-btn" for="import-collection">Import collection JSON</label>
+            <input id="import-collection" class="sr-only" type="file" accept="application/json,.json">
+          </div>
+          <div id="collection-list" class="collection-list"><div class="collection-empty">No requests yet. Add the current request or load the demo collection.</div></div>
+        </section>
+
+        <section class="panel side-panel analytics-panel">
+          <div class="panel-top"><div><p class="eyebrow">05 / ANALYTICS</p><h2>Run metrics</h2></div><span class="live-dot">SESSION</span></div>
+          <div class="analytics-grid">
+            <div><span>Runs</span><strong id="metric-runs">0</strong></div>
+            <div><span>Pass rate</span><strong id="metric-pass">—</strong></div>
+            <div><span>Average</span><strong id="metric-average">—</strong></div>
+            <div><span>Fastest</span><strong id="metric-fastest">—</strong></div>
+          </div>
+          <div class="chart-label">Recent response times <span>ms</span></div>
+          <div id="latency-chart" class="latency-chart"><span class="chart-empty">No runs yet</span></div>
+          <button id="export-report" class="outline-btn full-btn" type="button">Download test report JSON</button>
+          <button id="export-csv" class="outline-btn full-btn" type="button">Download results CSV</button>
+          <p class="security-hint">Reports include request summaries, status, timings and assertion outcomes. Response bodies and authorization header values are excluded.</p>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <footer><span>© 2026 Sanju · API Workbench</span><span>Browser-native fetch · No proxy · No telemetry</span></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
