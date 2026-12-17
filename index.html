@@ -69,18 +69,18 @@
     <section class="hero">
       <div class="eyebrow">Python · Developer utilities · 2026</div>
       <h1>Small tools.<br><em>Clear signals.</em></h1>
-      <p class="lead">A collection of focused command-line utilities built to solve practical engineering problems: check an endpoint, validate a dataset, and make sense of application logs.</p>
+      <p class="lead">A collection of focused developer utilities built to solve practical engineering problems: check an endpoint, validate a dataset, understand application logs and audit repository readiness.</p>
       <div class="meta">
         <span class="pill">Built by Sanju</span>
         <span class="pill">Python standard library</span>
         <span class="pill">No third-party dependencies</span>
-        <span class="pill">17 automated tests passing</span>
+        <span class="pill">30 automated tests passing</span>
       </div>
     </section>
 
     <section aria-labelledby="projects-heading">
       <div class="section-head">
-        <h2 id="projects-heading">Three tools, three jobs.</h2>
+        <h2 id="projects-heading">Four tools, one practical toolkit.</h2>
         <p>Each project is intentionally lightweight, readable, and designed to run locally from a terminal.</p>
       </div>
       <div class="grid">
@@ -132,6 +132,24 @@ python csv_sentinel.py sample.csv --json</code></pre>
 python loglens.py sample.log --top 10 --json</code></pre>
           <div class="links">
             <a class="link primary" href="https://github.com/sanjayselvam-alt/Sanju-s-GitHub-Developer-Portfolio/tree/main/projects/mini-loglens" target="_blank" rel="noreferrer">Project source ↗</a>
+          </div>
+        </article>
+
+        <article class="card" style="--accent:var(--cyan)">
+          <div class="card-top"><span class="number">04 / REPOSITORY HEALTH</span><div class="symbol" aria-hidden="true">⌕</div></div>
+          <div class="sub">Repository health auditor</div>
+          <h3>Repo Doctor</h3>
+          <p class="desc">A read-only repository audit that checks project hygiene, CI signals, dependencies, generated files and likely secret exposure.</p>
+          <ul class="features">
+            <li>README, ignore rules, tests and CI checks</li>
+            <li>Dependency pinning and lockfile hints</li>
+            <li>Local folder scan; selected files stay in your browser</li>
+          </ul>
+          <pre><code>python repo_doctor.py /path/to/repository
+python repo_doctor.py . --json</code></pre>
+          <div class="links">
+            <a class="link primary" href="./repo-doctor/">Open live demo ↗</a>
+            <a class="link" href="https://github.com/sanjayselvam-alt/Sanju-s-GitHub-Developer-Portfolio/tree/main/projects/repo-doctor" target="_blank" rel="noreferrer">Python source ↗</a>
           </div>
         </article>
       </div>
