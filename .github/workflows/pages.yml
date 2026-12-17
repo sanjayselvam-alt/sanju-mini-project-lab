@@ -7,6 +7,7 @@ on:
     paths:
       - "index.html"
       - "repo-doctor/**"
+      - "api-workbench/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -36,6 +37,12 @@ jobs:
           test -s repo-doctor/app.js
           test -s repo-doctor/styles.css
           node --check repo-doctor/app.js
+          test -s api-workbench/index.html
+          test -s api-workbench/app.js
+          test -s api-workbench/engine.mjs
+          test -s api-workbench/styles.css
+          node --check api-workbench/app.js
+          node --check api-workbench/engine.mjs
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
@@ -59,10 +66,12 @@ jobs:
           parser = TitleParser()
           parser.feed(html)
           assert "Mini Project Lab" in "".join(parser.title)
-          for name in ("API Pulse", "CSV Sentinel", "LogLens", "Repo Doctor"):
+          for name in ("API Pulse", "CSV Sentinel", "LogLens", "Repo Doctor", "API Workbench"):
               assert name in html, f"Missing project card: {name}"
           demo = Path("repo-doctor/index.html").read_text(encoding="utf-8")
           assert "folder-input" in demo
+          api = Path("api-workbench/index.html").read_text(encoding="utf-8")
+          assert "request-url" in api and "import" in api
           print("Showcase and browser demo validation passed.")
           PY
 
@@ -77,6 +86,8 @@ jobs:
           cp index.html _site/index.html
           mkdir -p _site/repo-doctor
           cp repo-doctor/index.html repo-doctor/app.js repo-doctor/styles.css _site/repo-doctor/
+          mkdir -p _site/api-workbench
+          cp api-workbench/index.html api-workbench/app.js api-workbench/engine.mjs api-workbench/styles.css _site/api-workbench/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
