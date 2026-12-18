@@ -6,8 +6,16 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use wasm_bindgen::prelude::*;
 use url::Url;
 
+#[cfg(target_arch = "wasm32")]
 fn js_error(message: impl AsRef<str>) -> JsValue {
     JsValue::from_str(message.as_ref())
+}
+
+// Native unit tests cannot create JavaScript exception values. They only need
+// to observe the error branch; production WASM builds keep the readable message.
+#[cfg(not(target_arch = "wasm32"))]
+fn js_error(_message: impl AsRef<str>) -> JsValue {
+    JsValue::NULL
 }
 
 fn safe_http_url(raw: &str) -> Result<Url, String> {
@@ -431,7 +439,6 @@ pub fn audit_repository(manifest_json: &str) -> Result<String, JsValue> {
         add_finding(&mut findings, "CI_WORKFLOW_MISSING", "high", ".github/workflows/", "No GitHub Actions workflow was detected.", "Add CI to install dependencies, run tests and perform a lightweight build or syntax check.", 15);
     }
 
-    let names: HashSet<String> = paths.iter().map(|path| path.rsplit('/').next().unwrap_or(path).to_string()).collect();
     let manifests: Vec<String> = paths.iter().map(|path| path.rsplit('/').next().unwrap_or(path).to_string()).filter(|name| is_manifest(name)).collect();
     let has_lock = paths.iter().any(|path| is_lock(path.rsplit('/').next().unwrap_or(path)));
     if !manifests.is_empty() && !has_lock {
@@ -444,7 +451,6 @@ pub fn audit_repository(manifest_json: &str) -> Result<String, JsValue> {
         let name = file.path.rsplit('/').next().unwrap_or(&file.path);
         if name == "requirements.txt" {
             if let Some(content) = &file.content {
-                content_scanned += 1;
                 for (index, line) in content.lines().enumerate() {
                     let value = line.trim();
                     if value.is_empty() || value.starts_with('#') || value.starts_with('-') || value.starts_with("git+") ||
@@ -492,7 +498,7 @@ pub fn audit_repository(manifest_json: &str) -> Result<String, JsValue> {
         for (index, line) in content.lines().enumerate() {
             if let Some(captures) = assignment.captures(line) {
                 let key = captures.get(1).map(|m| m.as_str()).unwrap_or_default();
-                let value = captures.get(2).map(|m| m.as_str()).unwrap_or_default().trim_matches(['\'', '"']).to_lowercase();
+                let value = captures.get(2).map(|m| m.as_str()).unwrap_or_default().trim_matches(|ch| ch == '\'' || ch == '"').to_lowercase();
                 let placeholder = placeholders.contains(value.as_str()) || value.starts_with("your_") ||
                     value.starts_with("example_") || value.starts_with("dummy_") || value.chars().all(|ch| matches!(ch, 'x' | '*' | '_' | '-'));
                 if !placeholder {
