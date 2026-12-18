@@ -254,6 +254,9 @@ class SanjuCompanion:
 
     def refresh_folder_contents(self) -> None:
         self.folder_contents.delete(0, "end")
+        if self.paused:
+            self.folder_contents.insert("end", "Paused. Resume local actions to list folder contents.")
+            return
         selected = self.folder_tree.selection()
         if not selected:
             return
