@@ -1,5 +1,6 @@
 import io, json, sys, tempfile, unittest
 from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
