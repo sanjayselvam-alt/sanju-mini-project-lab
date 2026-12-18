@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d18">
-  <meta name="description" content="Eight developer projects by Sanju: developer utilities, Python workflow automation and a local AI chatbot.">
+  <meta name="description" content="Nine developer projects by Sanju: developer utilities, Python automation, Rust engineering and applied AI.">
   <meta property="og:title" content="Sanju — Mini Project Lab">
   <meta property="og:description" content="API Pulse, CSV Sentinel, LogLens, Repo Doctor, API Workbench and JWT Security Workbench — practical developer tools.">
   <title>Sanju — Mini Project Lab</title>
@@ -81,7 +81,7 @@
     <section aria-labelledby="projects-heading">
       <div class="section-head">
         <h2 id="projects-heading">Nine projects, one practical toolkit.</h2>
-        <p>API Pulse, CSV Sentinel, LogLens and LeadFlow run locally; Repo Doctor, API Workbench and JWT Security Workbench have browser demos. LeadFlow generates offline business reports, while the AI Chatbot Starter runs with a local Python server and your configured provider.</p>
+        <p>API Pulse, CSV Sentinel, LogLens and LeadFlow run locally; Repo Doctor, API Workbench and JWT Security Workbench have browser demos. LeadFlow generates offline business reports. The collection also includes Python and Rust chatbots; Sanju AI offers local BM25 retrieval, optional semantic embeddings and optional model-generated answers.</p>
       </div>
       <div class="grid">
         <article class="card" style="--accent:var(--cyan)">
@@ -231,11 +231,11 @@ python app.py
           <div class="card-top"><span class="number">09 / RUST · APPLIED AI</span><div class="symbol" aria-hidden="true">⌘</div></div>
           <div class="sub">Retrieval-augmented Rust chatbot</div>
           <h3>Sanju AI · Rust</h3>
-          <p class="desc">A Rust/Axum chat service with local TF-IDF-style retrieval, a responsive UI and an optional OpenAI-compatible model adapter.</p>
+          <p class="desc">A Rust/Axum RAG chatbot with local BM25 retrieval, optional semantic vector search and an OpenAI-compatible generative model adapter.</p>
           <ul class="features">
-            <li>Offline demo mode with a bundled knowledge base</li>
-            <li>Optional Ollama/OpenAI-compatible provider</li>
-            <li>Server-side keys, request limits and access-key gate</li>
+            <li>Local BM25 search over bundled knowledge</li>
+            <li>Optional embeddings and semantic vector retrieval</li>
+            <li>Optional LLM answers with server-side key protection</li>
           </ul>
           <pre><code>cd rust-ai-chatbot
 cargo test
@@ -252,12 +252,12 @@ cargo run</code></pre>
         <h2>Engineering approach</h2>
         <p><strong>Simple dependencies.</strong> The Python CLI projects use the standard library, keeping setup small and transparent.</p>
         <p><strong>Safe defaults.</strong> The CSV auditor is read-only, API Pulse avoids storing response bodies, Repo Doctor scans selected files locally, and API Workbench sends requests directly to the API you choose.</p>
-        <p><strong>Tested changes.</strong> GitHub Actions runs Python unit tests and the API Workbench Node.js engine tests on pushes and pull requests.</p>
+        <p><strong>Tested changes.</strong> GitHub Actions runs the Python unit tests, Rust formatting/tests/Clippy/release build, and browser JavaScript syntax checks.</p>
       </div>
       <div class="panel">
         <div class="status"><span class="dot"></span> CI checks passed</div>
         <h2 style="margin-top:13px">Source access</h2>
-        <p>The source repository is public. Python CLI source and test suites are available directly in this repository; GitHub Pages hosts the browser demos and project catalogue.</p>
+        <p>The source repository is public. Python and Rust source, test suites and chatbot setup guides are available here; GitHub Pages hosts the browser demos and project catalogue.</p>
         <p><a href="https://github.com/sanjayselvam-alt/Sanju-s-GitHub-Developer-Portfolio/actions" target="_blank" rel="noreferrer">View GitHub Actions history ↗</a></p>
       </div>
     </section>

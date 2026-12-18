@@ -19,6 +19,7 @@ on:
       - "api-pulse/**"
       - "csv-sentinel/**"
       - "loglens/**"
+      - "rust-ai-chatbot/**"
       - ".github/workflows/portfolio-project-checks.yml"
 
 jobs:
@@ -48,6 +49,14 @@ jobs:
         working-directory: rust-ai-chatbot
     steps:
       - uses: actions/checkout@v4
+      - name: Validate Rust chatbot browser UI and docs
+        run: |
+          test -s static/index.html
+          test -s static/app.js
+          test -s static/styles.css
+          node --check static/app.js
+          grep -q "BM25" README.md
+          grep -q "AI_EMBEDDING_MODEL" README.md
       - name: Install stable Rust toolchain
         run: |
           rustup toolchain install stable --profile minimal --component rustfmt --component clippy
