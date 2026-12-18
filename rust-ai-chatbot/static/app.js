@@ -1,0 +1,113 @@
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const messagesEl = $("messages"), form = $("form"), prompt = $("prompt"), send = $("send");
+  const history = [];
+  let config = { mode: "demo", access_key_required: false };
+
+  function bubble(role, content, sources = []) {
+    const article = document.createElement("article");
+    article.className = "message " + role;
+    const who = document.createElement("span");
+    who.className = "who";
+    who.textContent = role === "assistant" ? "SANJU AI" : "YOU";
+    const p = document.createElement("p");
+    p.textContent = content;
+    article.append(who, p);
+    if (sources.length) {
+      const details = document.createElement("div");
+      details.className = "sources";
+      const label = document.createElement("strong");
+      label.textContent = "Retrieved notes";
+      details.append(label);
+      for (const source of sources) {
+        const tag = document.createElement("span");
+        tag.textContent = source;
+        details.append(tag);
+      }
+      article.append(details);
+    }
+    messagesEl.append(article);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  async function loadConfig() {
+    try {
+      const response = await fetch("/api/config", { cache: "no-store" });
+      if (!response.ok) throw new Error("Configuration endpoint unavailable");
+      config = await response.json();
+      if (config.mode === "openai_compatible") {
+        $("mode").textContent = "Model provider connected";
+        $("mode").classList.add("model");
+        $("provider-title").textContent = "Configured language model";
+        $("provider-desc").textContent = "Prompts are sent to the provider selected by the server.";
+        if (config.access_key_required) $("access-wrap").classList.remove("hidden");
+      } else {
+        $("mode").textContent = "Offline RAG demo";
+        $("provider-title").textContent = "Local retrieval mode";
+        $("provider-desc").textContent = "No provider key or model hosting is needed for this preview.";
+      }
+    } catch {
+      $("mode").textContent = "Service unavailable";
+      $("provider-desc").textContent = "The server configuration could not be loaded.";
+    }
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const content = prompt.value.trim();
+    if (!content || send.disabled) return;
+    if (content.length > 4000) { bubble("assistant", "Please keep each message under 4,000 characters."); return; }
+    history.push({ role: "user", content });
+    bubble("user", content);
+    prompt.value = "";
+    send.disabled = true;
+    send.textContent = "Thinking…";
+    const placeholder = document.createElement("article");
+    placeholder.className = "message assistant pending";
+    placeholder.textContent = "Searching notes…";
+    messagesEl.append(placeholder);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    const headers = { "Content-Type": "application/json" };
+    const accessKey = $("access-key").value;
+    if (accessKey) headers["x-chat-access-key"] = accessKey;
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        credentials: "omit",
+        cache: "no-store",
+        headers,
+        body: JSON.stringify({ messages: history.slice(-12) })
+      });
+      const data = await response.json().catch(() => ({}));
+      placeholder.remove();
+      if (!response.ok) throw new Error(data.error || "The chat request failed.");
+      history.push({ role: "assistant", content: data.answer });
+      bubble("assistant", data.answer, data.sources || []);
+      while (history.length > 12) history.shift();
+    } catch (error) {
+      placeholder.remove();
+      bubble("assistant", error.message || "The server could not be reached. Try again.");
+      history.pop();
+    } finally {
+      send.disabled = false;
+      send.textContent = "Send ↗";
+      prompt.focus();
+    }
+  });
+
+  prompt.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
+
+  $("clear").addEventListener("click", () => {
+    history.length = 0;
+    messagesEl.replaceChildren();
+    bubble("assistant", "New conversation. Ask about Rust, Cargo, HTTP APIs, SQL, Python, or RAG.");
+    prompt.focus();
+  });
+
+  loadConfig();
+})();
