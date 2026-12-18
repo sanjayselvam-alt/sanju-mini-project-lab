@@ -9,6 +9,7 @@ on:
       - "api-pulse/**"
       - "csv-sentinel/**"
       - "loglens/**"
+      - "rust-ai-chatbot/**"
       - ".github/workflows/portfolio-project-checks.yml"
   pull_request:
     branches: [main]
@@ -38,3 +39,24 @@ jobs:
       - name: Compile Python sources
         working-directory: ${{ matrix.project }}
         run: python -m compileall -q .
+
+  rust-chatbot:
+    name: Rust AI Chatbot checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust-ai-chatbot
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+          rustup default stable
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Run Rust unit tests
+        run: cargo test
+      - name: Run Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Build optimized binary
+        run: cargo build --release
