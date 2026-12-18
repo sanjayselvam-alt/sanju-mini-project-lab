@@ -1,0 +1,3 @@
+# Replace with endpoints you control; one URL per line.
+https://example.com/health
+https://api.example.com/ready
