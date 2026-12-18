@@ -1,0 +1,2 @@
+# Runtime uses only the Python standard library.
+# GitHub Actions installs PyInstaller only to package the Windows executable.
