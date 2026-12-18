@@ -571,7 +571,7 @@ fn demo_reply(query: &str, hits: &[KnowledgeHit], retrieval: &str) -> String {
 
     if hits.is_empty() {
         return format!(
-            "I searched the local knowledge notes with {retrieval_name}, but did not find a strong match for: “{}”.\n\nTry asking about Rust, Cargo, HTTP APIs, SQL, Python, RAG, embeddings, or model-provider security. This offline preview retrieves notes; it does not generate a neural-model answer.",
+            "I searched the local knowledge notes with {retrieval_name}, but did not find a strong match for: “{}”.\n\nTry asking about Rust, Cargo, HTTP APIs, SQL, Python, RAG, embeddings, or model-provider security. This retrieval-only mode returns source passages; it does not generate a neural-model answer.",
             query.trim()
         );
     }

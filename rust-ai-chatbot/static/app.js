@@ -37,7 +37,8 @@
       config = await response.json();
       const semantic = config.retrieval === "semantic_embeddings";
       const retrievalName = semantic ? "Semantic vectors" : "BM25 local search";
-      $("mode").textContent = (config.mode === "openai_compatible" ? "LLM" : "Offline") + " · " + retrievalName;
+      const modeName = config.mode === "openai_compatible" ? "LLM" : semantic ? "Embedding provider" : "Offline";
+      $("mode").textContent = modeName + " · " + retrievalName;
       if (config.mode === "openai_compatible") {
         $("mode").classList.add("model");
         $("provider-title").textContent = semantic ? "Embeddings + generative model" : "Generative model + BM25";
