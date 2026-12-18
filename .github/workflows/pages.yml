@@ -9,6 +9,9 @@ on:
       - "repo-doctor/**"
       - "api-workbench/**"
       - "jwt-workbench/**"
+      - "api-pulse/web/**"
+      - "csv-sentinel/web/**"
+      - "loglens/web/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -49,6 +52,12 @@ jobs:
           test -s jwt-workbench/engine.mjs
           node --check jwt-workbench/app.js
           node --check jwt-workbench/engine.mjs
+          for dir in api-pulse csv-sentinel loglens; do
+            test -s "$dir/web/index.html"
+            test -s "$dir/web/app.js"
+            test -s "$dir/web/styles.css"
+            node --check "$dir/web/app.js"
+          done
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
@@ -80,6 +89,9 @@ jobs:
           assert "request-url" in api and "import" in api
           jwt = Path("jwt-workbench/index.html").read_text(encoding="utf-8")
           assert "token-input" in jwt and "Decoding is not validation" in jwt
+          for directory in ("api-pulse", "csv-sentinel", "loglens"):
+              demo = Path(directory) / "web" / "index.html"
+              assert demo.is_file() and "Mini Project Lab" in demo.read_text(encoding="utf-8")
           print("Showcase and browser demo validation passed.")
           PY
 
@@ -98,6 +110,10 @@ jobs:
           cp api-workbench/index.html api-workbench/app.js api-workbench/engine.mjs api-workbench/styles.css _site/api-workbench/
           mkdir -p _site/jwt-workbench
           cp jwt-workbench/index.html jwt-workbench/app.js jwt-workbench/engine.mjs _site/jwt-workbench/
+          for dir in api-pulse csv-sentinel loglens; do
+            mkdir -p "_site/$dir"
+            cp "$dir/web/index.html" "$dir/web/app.js" "$dir/web/styles.css" "_site/$dir/"
+          done
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
