@@ -830,7 +830,8 @@ mod tests {
     fn sample_jwt() -> String {
         let header = URL_SAFE_NO_PAD.encode(r#"{"alg":"HS256","typ":"JWT"}"#);
         let payload = URL_SAFE_NO_PAD.encode(r#"{"sub":"demo","exp":2000000000,"iss":"test","aud":"api"}"#);
-        format!("{header}.{payload}.signature")
+        let signature = URL_SAFE_NO_PAD.encode("test-signature");
+        format!("{header}.{payload}.{signature}")
     }
 
     #[test]

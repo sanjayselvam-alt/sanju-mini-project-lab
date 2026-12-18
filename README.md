@@ -95,7 +95,7 @@ GitHub Actions runs the test suites for LeadFlow, Local AI Chat, API Pulse, CSV 
 
 ## Deployment
 
-The showcase and browser demos are deployed through GitHub Pages. The Rust chatbot backend is a separate Axum service deployed on Render; GitHub Pages cannot run the Rust server. Sanju AI is configured to call the protected CHIMK gateway, which now includes Pollinations' no-key anonymous `openai-fast` fallback. It does not need a Google API key, but an actual upstream model completion still needs verification and may be rate-limited.
+The Mini Project Lab catalogue and six browser tools are deployed as static sites on GitHub Pages and Firebase Hosting. Their analysis and validation engines are written in Rust and compiled to WebAssembly; the browser performs local file processing and CORS-governed API requests. The separate Rust chatbot backend is an Axum service deployed on Render; static hosting does not run that server. Sanju AI is configured to call the protected CHIMK gateway, which now includes Pollinations' no-key anonymous `openai-fast` fallback. It does not need a Google API key, but an actual upstream model completion still needs verification and may be rate-limited.
 
 - Website: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/
 - API Pulse demo: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/api-pulse/
