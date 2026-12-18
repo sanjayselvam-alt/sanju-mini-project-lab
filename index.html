@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d18">
-  <meta name="description" content="Five developer utilities by Sanju: API Pulse, CSV Sentinel, LogLens, Repo Doctor and API Workbench.">
+  <meta name="description" content="Eight developer projects by Sanju: developer utilities, Python workflow automation and a local AI chatbot.">
   <meta property="og:title" content="Sanju — Mini Project Lab">
   <meta property="og:description" content="API Pulse, CSV Sentinel, LogLens, Repo Doctor, API Workbench and JWT Security Workbench — practical developer tools.">
   <title>Sanju — Mini Project Lab</title>
@@ -69,7 +69,7 @@
     <section class="hero">
       <div class="eyebrow">Python · Developer utilities · API quality · 2026</div>
       <h1>Small tools.<br><em>Clear signals.</em></h1>
-      <p class="lead">A collection of focused developer utilities built to solve practical engineering problems: check an endpoint, validate a dataset, understand application logs, audit repositories and inspect JWT claims.</p>
+      <p class="lead">A collection of focused developer tools built to solve practical engineering problems: check APIs, validate data, inspect repositories, automate lead follow-ups and prototype provider-configurable AI chat.</p>
       <div class="meta">
         <span class="pill">Built by Sanju</span>
         <span class="pill">Python standard library</span>
@@ -80,8 +80,8 @@
 
     <section aria-labelledby="projects-heading">
       <div class="section-head">
-        <h2 id="projects-heading">Six tools, one practical toolkit.</h2>
-        <p>Small utilities run locally; the Repo Doctor and API Workbench browser demos run directly in your browser.</p>
+        <h2 id="projects-heading">Eight projects, one practical toolkit.</h2>
+        <p>Python utilities run locally; Repo Doctor and API Workbench have browser demos. LeadFlow generates offline business reports, while the AI Chatbot Starter runs with a local Python server and your configured provider.</p>
       </div>
       <div class="grid">
         <article class="card" style="--accent:var(--cyan)">
@@ -188,6 +188,40 @@ Copy a token-free report</code></pre>
           <div class="links">
             <a class="link primary" href="./jwt-workbench/">Open live workbench ↗</a>
             <a class="link" href="https://github.com/sanjayselvam-alt/Sanju-s-GitHub-Developer-Portfolio/tree/main/projects/jwt-security-workbench" target="_blank" rel="noreferrer">Project source ↗</a>
+          </div>
+        </article>
+        <article class="card" style="--accent:var(--lime)">
+          <div class="card-top"><span class="number">07 / WORKFLOW AUTOMATION</span><div class="symbol" aria-hidden="true">⇢</div></div>
+          <div class="sub">Python lead workflow automator</div>
+          <h3>LeadFlow</h3>
+          <p class="desc">Turns a lead export into clear follow-up queues so a small team can see what is due, scheduled, closed or needs review.</p>
+          <ul class="features">
+            <li>CSV validation and email normalization</li>
+            <li>Overdue and future follow-up queues</li>
+            <li>CSV reports plus a JSON summary</li>
+          </ul>
+          <pre><code>python leadflow.py sample_leads.csv --output output --as-of 2026-12-18
+python -m unittest discover -s tests -v</code></pre>
+          <div class="links">
+            <a class="link primary" href="https://github.com/sanjayselvam-alt/sanju-mini-project-lab/tree/main/leadflow-automator" target="_blank" rel="noreferrer">Project source ↗</a>
+          </div>
+        </article>
+
+        <article class="card" style="--accent:var(--violet)">
+          <div class="card-top"><span class="number">08 / APPLIED AI</span><div class="symbol" aria-hidden="true">✳</div></div>
+          <div class="sub">Provider-configurable AI chatbot</div>
+          <h3>Local AI Chat</h3>
+          <p class="desc">A small Python chat service with a responsive browser interface and an OpenAI-compatible provider adapter.</p>
+          <ul class="features">
+            <li>Server-side API key; never placed in browser code</li>
+            <li>Message limits and a server-owned system prompt</li>
+            <li>Local-only default binding and session-only chat</li>
+          </ul>
+          <pre><code>$env:AI_API_KEY="your-key"
+python app.py
+# Open http://127.0.0.1:8765</code></pre>
+          <div class="links">
+            <a class="link primary" href="https://github.com/sanjayselvam-alt/sanju-mini-project-lab/tree/main/ai-chatbot-starter" target="_blank" rel="noreferrer">Project source ↗</a>
           </div>
         </article>
       </div>
