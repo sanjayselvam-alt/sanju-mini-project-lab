@@ -67,20 +67,20 @@
   </header>
   <main class="wrap">
     <section class="hero">
-      <div class="eyebrow">Python · Developer utilities · API quality · 2026</div>
+      <div class="eyebrow">Python · Rust · Developer utilities · AI engineering · 2026</div>
       <h1>Small tools.<br><em>Clear signals.</em></h1>
-      <p class="lead">A collection of focused developer tools built to solve practical engineering problems: check APIs, validate data, inspect repositories, automate lead follow-ups and prototype provider-configurable AI chat.</p>
+      <p class="lead">A collection of focused developer tools built to solve practical engineering problems: check APIs, validate data, inspect logs and repositories, automate lead follow-ups, and build a Rust-based retrieval-augmented AI chatbot.</p>
       <div class="meta">
         <span class="pill">Built by Sanju</span>
-        <span class="pill">Python standard library</span>
-        <span class="pill">No third-party dependencies</span>
+        <span class="pill">Python · Rust</span>
+        <span class="pill">Minimal runtime dependencies</span>
         <span class="pill">Local-first · automated tests</span>
       </div>
     </section>
 
     <section aria-labelledby="projects-heading">
       <div class="section-head">
-        <h2 id="projects-heading">Eight projects, one practical toolkit.</h2>
+        <h2 id="projects-heading">Nine projects, one practical toolkit.</h2>
         <p>API Pulse, CSV Sentinel, LogLens and LeadFlow run locally; Repo Doctor, API Workbench and JWT Security Workbench have browser demos. LeadFlow generates offline business reports, while the AI Chatbot Starter runs with a local Python server and your configured provider.</p>
       </div>
       <div class="grid">
@@ -97,7 +97,8 @@
           <pre><code>python api_pulse.py https://example.com/health
 python api_pulse.py https://example.com/health --json</code></pre>
           <div class="links">
-            <a class="link primary" href="https://github.com/sanjayselvam-alt/sanju-mini-project-lab/tree/main/api-pulse" target="_blank" rel="noreferrer">Project source ↗</a>
+            <a class="link primary" href="./api-pulse/">Open browser demo ↗</a>
+            <a class="link" href="https://github.com/sanjayselvam-alt/sanju-mini-project-lab/tree/main/api-pulse" target="_blank" rel="noreferrer">Python source ↗</a>
           </div>
         </article>
 
@@ -114,7 +115,8 @@ python api_pulse.py https://example.com/health --json</code></pre>
           <pre><code>python csv_sentinel.py sample.csv --required-column id --required-column email
 python csv_sentinel.py sample.csv --json</code></pre>
           <div class="links">
-            <a class="link primary" href="https://github.com/sanjayselvam-alt/sanju-mini-project-lab/tree/main/csv-sentinel" target="_blank" rel="noreferrer">Project source ↗</a>
+            <a class="link primary" href="./csv-sentinel/">Open browser demo ↗</a>
+            <a class="link" href="https://github.com/sanjayselvam-alt/sanju-mini-project-lab/tree/main/csv-sentinel" target="_blank" rel="noreferrer">Python source ↗</a>
           </div>
         </article>
 
@@ -131,7 +133,8 @@ python csv_sentinel.py sample.csv --json</code></pre>
           <pre><code>python loglens.py sample.log
 python loglens.py sample.log --top 10 --json</code></pre>
           <div class="links">
-            <a class="link primary" href="https://github.com/sanjayselvam-alt/sanju-mini-project-lab/tree/main/loglens" target="_blank" rel="noreferrer">Project source ↗</a>
+            <a class="link primary" href="./loglens/">Open browser demo ↗</a>
+            <a class="link" href="https://github.com/sanjayselvam-alt/sanju-mini-project-lab/tree/main/loglens" target="_blank" rel="noreferrer">Python source ↗</a>
           </div>
         </article>
 
@@ -222,6 +225,23 @@ python app.py
 # Open http://127.0.0.1:8765</code></pre>
           <div class="links">
             <a class="link primary" href="https://github.com/sanjayselvam-alt/sanju-mini-project-lab/tree/main/ai-chatbot-starter" target="_blank" rel="noreferrer">Project source ↗</a>
+          </div>
+        </article>
+        <article class="card" style="--accent:var(--cyan)">
+          <div class="card-top"><span class="number">09 / RUST · APPLIED AI</span><div class="symbol" aria-hidden="true">⌘</div></div>
+          <div class="sub">Retrieval-augmented Rust chatbot</div>
+          <h3>Sanju AI · Rust</h3>
+          <p class="desc">A Rust/Axum chat service with local TF-IDF-style retrieval, a responsive UI and an optional OpenAI-compatible model adapter.</p>
+          <ul class="features">
+            <li>Offline demo mode with a bundled knowledge base</li>
+            <li>Optional Ollama/OpenAI-compatible provider</li>
+            <li>Server-side keys, request limits and access-key gate</li>
+          </ul>
+          <pre><code>cd rust-ai-chatbot
+cargo test
+cargo run</code></pre>
+          <div class="links">
+            <a class="link primary" href="https://github.com/sanjayselvam-alt/sanju-mini-project-lab/tree/main/rust-ai-chatbot" target="_blank" rel="noreferrer">Rust source ↗</a>
           </div>
         </article>
       </div>
