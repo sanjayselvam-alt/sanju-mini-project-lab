@@ -546,7 +546,12 @@ async fn retrieve_semantic(state: &AppState, query: &str) -> Result<Vec<Knowledg
         }
     }
 
-    hits.sort_by(|left, right| right.score.partial_cmp(&left.score).unwrap_or(Ordering::Equal));
+    hits.sort_by(|left, right| {
+        right
+            .score
+            .partial_cmp(&left.score)
+            .unwrap_or(Ordering::Equal)
+    });
     hits.truncate(3);
     Ok(hits)
 }
