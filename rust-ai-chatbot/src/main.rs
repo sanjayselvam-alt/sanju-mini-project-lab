@@ -9,13 +9,7 @@ use reqwest::{Client, Url};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
-    cmp::Ordering,
-    collections::HashSet,
-    env,
-    error::Error,
-    io,
-    net::SocketAddr,
-    sync::Arc,
+    cmp::Ordering, collections::HashSet, env, error::Error, io, net::SocketAddr, sync::Arc,
     time::Duration,
 };
 use tokio::sync::OnceCell;
@@ -321,9 +315,9 @@ fn validate_messages(messages: &[ChatMessage]) -> Result<(), ApiError> {
 
 fn tokenize(text: &str) -> Vec<String> {
     const STOP_WORDS: &[&str] = &[
-        "a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "for", "from",
-        "how", "i", "in", "is", "it", "me", "of", "on", "or", "please", "the", "this",
-        "to", "use", "what", "when", "where", "which", "with", "you", "your",
+        "a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "for", "from", "how", "i",
+        "in", "is", "it", "me", "of", "on", "or", "please", "the", "this", "to", "use", "what",
+        "when", "where", "which", "with", "you", "your",
     ];
 
     text.split(|ch: char| !ch.is_alphanumeric())
@@ -381,9 +375,8 @@ fn retrieve_bm25(query: &str, chunks: &[KnowledgeChunk]) -> Vec<KnowledgeHit> {
         .collect();
 
     let document_count = tokenized.len() as f64;
-    let average_length = (tokenized.iter().map(Vec::len).sum::<usize>() as f64
-        / document_count)
-        .max(1.0);
+    let average_length =
+        (tokenized.iter().map(Vec::len).sum::<usize>() as f64 / document_count).max(1.0);
 
     let mut document_frequency = std::collections::HashMap::<String, usize>::new();
     for terms in &tokenized {
@@ -411,10 +404,8 @@ fn retrieve_bm25(query: &str, chunks: &[KnowledgeChunk]) -> Vec<KnowledgeHit> {
             }
 
             let df = *document_frequency.get(term).unwrap_or(&0) as f64;
-            let inverse_document_frequency =
-                (1.0 + (document_count - df + 0.5) / (df + 0.5)).ln();
-            let normalization =
-                frequency + K1 * (1.0 - B + B * document_length / average_length);
+            let inverse_document_frequency = (1.0 + (document_count - df + 0.5) / (df + 0.5)).ln();
+            let normalization = frequency + K1 * (1.0 - B + B * document_length / average_length);
             score += inverse_document_frequency * frequency * (K1 + 1.0) / normalization;
         }
 
@@ -427,7 +418,12 @@ fn retrieve_bm25(query: &str, chunks: &[KnowledgeChunk]) -> Vec<KnowledgeHit> {
         }
     }
 
-    hits.sort_by(|left, right| right.score.partial_cmp(&left.score).unwrap_or(Ordering::Equal));
+    hits.sort_by(|left, right| {
+        right
+            .score
+            .partial_cmp(&left.score)
+            .unwrap_or(Ordering::Equal)
+    });
     hits.truncate(3);
     hits
 }
@@ -463,10 +459,7 @@ fn valid_embedding(vector: &[f32]) -> bool {
         && vector.iter().any(|value| *value != 0.0)
 }
 
-async fn fetch_embeddings(
-    state: &AppState,
-    input: &[String],
-) -> Result<Vec<Vec<f32>>, ApiError> {
+async fn fetch_embeddings(state: &AppState, input: &[String]) -> Result<Vec<Vec<f32>>, ApiError> {
     if input.is_empty() {
         return Err(ApiError::provider_error());
     }
@@ -519,10 +512,7 @@ async fn fetch_embeddings(
 
 /// Optional semantic retrieval uses an OpenAI-compatible /embeddings endpoint.
 /// Document vectors are cached in memory; only the user query is embedded per turn.
-async fn retrieve_semantic(
-    state: &AppState,
-    query: &str,
-) -> Result<Vec<KnowledgeHit>, ApiError> {
+async fn retrieve_semantic(state: &AppState, query: &str) -> Result<Vec<KnowledgeHit>, ApiError> {
     let document_inputs: Vec<String> = state
         .chunks
         .iter()
@@ -561,10 +551,7 @@ async fn retrieve_semantic(
     Ok(hits)
 }
 
-async fn retrieve(
-    state: &AppState,
-    query: &str,
-) -> Result<(Vec<KnowledgeHit>, String), ApiError> {
+async fn retrieve(state: &AppState, query: &str) -> Result<(Vec<KnowledgeHit>, String), ApiError> {
     if state.settings.embedding_model.trim().is_empty() {
         Ok((retrieve_bm25(query, &state.chunks), "bm25".to_string()))
     } else {
