@@ -1,0 +1,6 @@
+lead_id,name,email,status,follow_up_date
+L-1001,Asha Rao,asha@example.com,new,2026-12-17
+L-1002,Rahul Nair,rahul@example.com,contacted,2026-12-22
+L-1003,Meera Das,meera@example.com,won,2026-12-10
+L-1004,Kiran Shah,,new,2026-12-18
+L-1005,Dev Kumar,dev@example.com,contacted,bad-date
