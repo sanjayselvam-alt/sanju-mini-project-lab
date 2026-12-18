@@ -245,7 +245,7 @@ fn constant_time_eq(left: &str, right: &str) -> bool {
     }
     left.iter()
         .zip(right.iter())
-        .fold(0_u8, |diff, (a, b)| diff | (a ^ b))
+        .fold(0_u8, |diff, (a, b)| diff | (*a ^ *b))
         == 0
 }
 
@@ -345,7 +345,7 @@ fn retrieve(query: &str) -> Vec<KnowledgeHit> {
     for document in &tokenized {
         let unique: HashSet<&String> = document.iter().collect();
         for term in unique {
-            *document_frequency.entry(term.clone()).or_insert(0) += 1;
+            *document_frequency.entry(term.to_string()).or_insert(0) += 1;
         }
     }
 
@@ -587,7 +587,7 @@ mod tests {
     fn demo_reply_is_honest_when_no_note_matches() {
         let response = demo_reply("unrelated topic", &[]);
         assert!(response.contains("offline retrieval mode"));
-        assert!(response.contains("not a generated model answer") == false);
+        assert!(response.contains("Try asking about"));
     }
 
     #[test]
