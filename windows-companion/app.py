@@ -30,6 +30,7 @@ class SanjuCompanion:
         self.config = load_config()
         self.paused = True
         self.active_process: subprocess.Popen[str] | None = None
+        self.stop_requested = threading.Event()
         self.events: queue.Queue[tuple[str, str]] = queue.Queue()
         self.busy = False
 
@@ -350,6 +351,7 @@ class SanjuCompanion:
             return
 
         self.busy = True
+        self.stop_requested.clear()
         self._set_output(f"Running: {label}\nWorking directory: {cwd}\n\n")
         log_event("developer_workflow_started", "user_approved")
         threading.Thread(
@@ -362,6 +364,9 @@ class SanjuCompanion:
     def _workflow_worker(self, command: list[str], cwd: str, label: str) -> None:
         process: subprocess.Popen[str] | None = None
         try:
+            if self.stop_requested.is_set():
+                self.events.put((f"{label}\n\nCancelled before process start.", "cancelled_by_pause"))
+                return
             flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) if os.name == "nt" else 0
             process = subprocess.Popen(
                 command,
@@ -375,12 +380,19 @@ class SanjuCompanion:
                 creationflags=flags,
             )
             self.active_process = process
+            if self.stop_requested.is_set() and process.poll() is None:
+                process.terminate()
             output, _ = process.communicate(timeout=180)
-            status = f"exit_code={process.returncode}"
+            status = "terminated_by_emergency_pause" if self.stop_requested.is_set() else f"exit_code={process.returncode}"
             self.events.put((f"{label}\n\n{output[-16000:]}", status))
         except subprocess.TimeoutExpired:
             if process and process.poll() is None:
                 process.terminate()
+                try:
+                    process.communicate(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.communicate(timeout=5)
             self.events.put((f"{label}\n\nTimed out after 180 seconds; the top-level process was terminated.", "timeout"))
         except Exception as exc:
             self.events.put((f"{label}\n\nWorkflow failed: {type(exc).__name__}: {exc}", "failed"))
@@ -442,6 +454,7 @@ class SanjuCompanion:
 
     def emergency_pause(self) -> None:
         self.paused = True
+        self.stop_requested.set()
         process = self.active_process
         if process is not None and process.poll() is None:
             try:
