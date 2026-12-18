@@ -1,85 +1,94 @@
 # Sanju — Mini Project Lab
 
-Live website: **https://sanjayselvam-alt.github.io/sanju-mini-project-lab/**
+**Live website:** https://sanjayselvam-alt.github.io/sanju-mini-project-lab/  
+**Source repository:** https://github.com/sanjayselvam-alt/sanju-mini-project-lab  
+**Author:** Sanju
 
-A public showcase for developer utilities, Python automation and an AI chatbot starter built by **Sanju**.
+A public collection of small, runnable developer tools, Python automation projects, browser workbenches, and a local AI chatbot starter.
 
 ## Projects
 
-| Project | Purpose | Main capabilities |
+| Project | What it does | Where to start |
 |---|---|---|
-| **API Pulse** | HTTP API health monitor | Checks HTTP/HTTPS endpoints, reports status and latency, supports timeouts and JSON output |
-| **CSV Sentinel** | CSV data-quality auditor | Detects missing columns, blank cells, duplicate rows and malformed records |
-| **LogLens** | Application log analyzer | Summarizes severity levels, finds recurring errors and reports unparsed lines |
-| **Repo Doctor** | Repository health auditor | Checks documentation, CI, dependency hygiene, generated artifacts and possible secret exposure; includes a local browser demo |
-| **API Workbench** | Browser API test client | Builds HTTP requests, runs collections, interpolates environment variables, validates assertions and exports JSON/CSV reports |
-| **JWT Security Workbench** | JWT decoder and security inspector | Decodes token header/payload, inspects claims and expiry, and flags selected JWT risks without validating signatures |\n| **LeadFlow** | Python lead workflow automator | Creates due, scheduled, closed and review queues from a CSV export; writes CSV and JSON reports |\n| **Local AI Chatbot Starter** | Provider-configurable Python chatbot | Local browser chat UI, server-side provider key, request validation and configurable OpenAI-compatible API |
+| API Pulse | HTTP/HTTPS health checks, status codes, latency, timeout and JSON output | [Source and guide](api-pulse/) |
+| CSV Sentinel | Read-only CSV audit for missing columns, blanks, duplicates and malformed rows | [Source and guide](csv-sentinel/) |
+| LogLens | Text/JSONL log severity counts, frequent errors and unparsed-line summary | [Source and guide](loglens/) |
+| Repo Doctor | Local browser repository hygiene checklist; selected files stay in the browser | [Live demo](repo-doctor/) |
+| API Workbench | Browser API client with request collections, environment values, assertions and reports | [Live demo](api-workbench/) |
+| JWT Security Workbench | Browser-local JWT decoder and claim/security inspector | [Live demo](jwt-workbench/) |
+| LeadFlow | Offline CSV lead follow-up queues and reports | [Source and guide](leadflow-automator/) |
+| Local AI Chat | Local Python chatbot with configurable OpenAI-compatible provider | [Source and guide](ai-chatbot-starter/) |
 
-API Pulse, CSV Sentinel, LogLens and the Repo Doctor CLI use Python's standard library and run locally. Repo Doctor, API Workbench and JWT Security Workbench also have static browser demos. The API Workbench sends requests directly from the browser; the API being tested must allow CORS.
+## Quick start
 
-## LeadFlow — Python Workflow Automator\n\nLeadFlow turns a lead-export CSV into due follow-up, scheduled, closed and review queues. It does not send emails or contact customers.\n\n- [Project source and run guide](leadflow-automator/README.md)\n- [Python implementation](leadflow-automator/leadflow.py)\n- [Seven unit tests](leadflow-automator/tests/test_leadflow.py)\n\n## Local AI Chatbot Starter\n\nA small Python chatbot with a browser interface and an OpenAI-compatible provider adapter. The provider key remains on the local Python server; chat history is not persisted.\n\n- [Project source and setup guide](ai-chatbot-starter/README.md)\n- [Python server](ai-chatbot-starter/app.py)\n- [Browser interface](ai-chatbot-starter/web/)\n- [Nine unit tests](ai-chatbot-starter/tests/test_app.py)\n\nThe chatbot runs locally and requires an AI provider key or a compatible local model server. It is not a hosted public chatbot.\n\n## API Workbench live demo
-
-Open the [API Workbench](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/api-workbench/) to compose GET/POST/PUT/PATCH/DELETE and other HTTP requests, manage a collection, use session-only environment variables, add response assertions, inspect headers/body/timing, and export JSON/CSV reports. The demo has no backend or proxy. CORS restrictions still apply, and only test APIs you are authorized to access.
-
-## JWT Security Workbench live demo
-
-Open the [JWT Security Workbench](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/jwt-workbench/) to decode a compact JWT, inspect registered claims, review expiry and algorithm warnings, and copy a redacted inspection report. The demo runs locally in your browser and makes no network requests. **It does not verify signatures or authenticate users. Never paste production tokens or secrets.**
-
-## Repo Doctor live demo
-
-Open the [Repo Doctor browser demo](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/repo-doctor/). Choose a project folder (or select files), view findings by severity, and export the report as JSON. The demo runs locally in your browser; it does not upload the selected files or execute repository code.
-
-## Run the tools
-
-The source code is maintained in a separate private repository. Once you have access to that repository, use the relevant project directory:
+Python CLI projects use Python 3.10+ and the standard library. Each project can be used independently:
 
 ### API Pulse
 
-```bash
-python api_pulse.py https://example.com/health
-python api_pulse.py https://example.com/health --json
-```
+    cd api-pulse
+    python api_pulse.py https://example.com/health --json
+    python -m unittest discover -s tests -v
 
 ### CSV Sentinel
 
-```bash
-python csv_sentinel.py sample.csv --required-column id --required-column email
-python csv_sentinel.py sample.csv --json
-```
+    cd csv-sentinel
+    python csv_sentinel.py sample.csv --required-column id --required-column email
+    python -m unittest discover -s tests -v
 
 ### LogLens
 
-```bash
-python loglens.py sample.log
-python loglens.py sample.log --top 10 --json
-```
+    cd loglens
+    python loglens.py sample.log --top 10
+    python -m unittest discover -s tests -v
 
-## Tests
+### LeadFlow
 
-Each project includes unit tests. Run them from the individual project folder:
+    cd leadflow-automator
+    python leadflow.py sample_leads.csv --output output --as-of 2026-12-18
+    python -m unittest discover -s tests -v
 
-```bash
-python -m unittest discover -s tests -v
-```
+### Local AI Chat
 
-The original private source repository uses GitHub Actions for its Python and Node.js project suites (**62 tests**). The two new public projects add **16 unit tests** and are checked by the workflow in this repository.
+    cd ai-chatbot-starter
+    python app.py
+
+The chatbot requires an AI provider key or a compatible local model server. Configure it through environment variables as described in its README. The API key stays on the local Python server; do not expose the starter to the public internet as-is.
+
+## Browser demos
+
+- [API Workbench](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/api-workbench/)
+- [JWT Security Workbench](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/jwt-workbench/)
+- [Repo Doctor](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/repo-doctor/)
+
+These static tools run in the browser. API Workbench sends requests directly to the API you choose, so the target API must allow CORS. JWT Security Workbench decodes but does not cryptographically validate signatures. Repo Doctor processes selected files locally and does not upload them.
+
+## Testing
+
+Every Python CLI project includes unit tests. Run tests from its project folder:
+
+    python -m unittest discover -s tests -v
+
+GitHub Actions runs the test suites for LeadFlow, Local AI Chat, API Pulse, CSV Sentinel, and LogLens on pushes and pull requests. Browser apps also receive syntax/content checks in their deployment workflow.
 
 ## Deployment
 
-The showcase is published using GitHub Pages with a GitHub Actions deployment workflow.
+The showcase is deployed through GitHub Pages:
 
-- Site source: `index.html`
-- Deployment workflow: `.github/workflows/pages.yml`
-- Published URL: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/
-- API Workbench: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/api-workbench/
-- JWT Security Workbench: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/jwt-workbench/
+- Website: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/
+- Pages workflow: .github/workflows/pages.yml
+- Python source is available in this public repository; the Python CLIs run locally rather than on GitHub Pages.
 
-## Source availability
+## Privacy and safety
 
-This repository contains the public showcase site, browser demos, and public source for LeadFlow and the Local AI Chatbot Starter. Source for the original Python CLI utilities, API Workbench engine/tests and JWT Security Workbench source/tests remains in a separate **private** repository.
+- API Pulse sends requests only to URLs explicitly supplied on the command line. It does not store response bodies.
+- CSV Sentinel reads source CSV files and never modifies them.
+- LogLens reads local log files; review summaries before sharing because log messages may contain sensitive data.
+- Repo Doctor's browser edition does not upload selected files or execute project code.
+- JWT Security Workbench does not verify signatures or authenticate users. Never paste production tokens or secrets.
+- The AI chatbot sends prompts to the provider configured on the local server. Avoid sensitive data and review the provider's data policy.
+- Use API testing tools only against systems you own or are authorized to test.
 
 ## Author
 
-**Sanju**
-
-- GitHub: https://github.com/sanjayselvam-alt
+**Sanju**  
+GitHub: https://github.com/sanjayselvam-alt
