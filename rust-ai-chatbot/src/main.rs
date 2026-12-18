@@ -14,7 +14,6 @@ use std::{
     error::Error,
     io,
     net::SocketAddr,
-    str::FromStr,
     sync::Arc,
     time::Duration,
 };
