@@ -80,7 +80,7 @@ Every Python CLI project includes unit tests. Run tests from its project folder:
 
     python -m unittest discover -s tests -v
 
-GitHub Actions runs the test suites for LeadFlow, Local AI Chat, API Pulse, CSV Sentinel, and LogLens on pushes and pull requests. The Rust workflow also runs formatting checks, unit tests, Clippy with warnings denied, and an optimized release build.
+GitHub Actions runs the test suites for LeadFlow, Local AI Chat, API Pulse, CSV Sentinel, and LogLens on pushes and pull requests. The Rust workflow also runs formatting checks, unit and HTTP-level API tests (including a local mock provider), Clippy with warnings denied, and an optimized release build.
 
 ## Deployment
 
@@ -101,7 +101,7 @@ The showcase and browser demos are deployed through GitHub Pages. The Rust chatb
 - LogLens reads local log files; review summaries before sharing because log messages may contain sensitive data.
 - Repo Doctor's browser edition does not upload selected files or execute project code.
 - JWT Security Workbench does not verify signatures or authenticate users. Never paste production tokens or secrets.
-- Sanju AI's default mode uses local BM25 retrieval only. Optional semantic mode sends the question and knowledge text to the configured embedding provider; generative mode sends prompts and retrieved context to the configured chat provider. No neural model is trained or bundled in this repository.
+- Sanju AI's default mode uses local BM25 retrieval only. Optional semantic mode sends the question and knowledge text to the configured embedding provider; generative mode sends prompts and retrieved context to the configured chat provider. Remote HTTPS providers require a server-side API key. The chat endpoint has an instance-wide request budget and concurrency cap; these are demo safeguards, not full production abuse protection. No neural model is trained or bundled in this repository.
 - The AI chatbot does not persist conversations. Avoid sensitive data and review provider retention and privacy terms before enabling external AI calls.
 - Use API testing tools only against systems you own or are authorized to test.
 

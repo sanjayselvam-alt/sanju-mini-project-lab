@@ -10,9 +10,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
     cmp::Ordering, collections::HashSet, env, error::Error, io, net::SocketAddr, sync::Arc,
-    time::Duration,
+    time::{Duration, Instant},
 };
-use tokio::sync::OnceCell;
+use tokio::sync::{OnceCell, Semaphore};
 use tower_http::{
     cors::{AllowOrigin, CorsLayer},
     set_header::SetResponseHeaderLayer,
@@ -31,6 +31,7 @@ struct Settings {
     model: String,
     embedding_model: String,
     api_key: String,
+    chat_rate_limit_per_minute: u32,
     chat_access_key: String,
 }
 
@@ -40,6 +41,52 @@ struct AppState {
     chunks: Vec<KnowledgeChunk>,
     // Knowledge vectors are computed lazily and cached for this process only.
     embedding_cache: OnceCell<Vec<Vec<f32>>>,
+    rate_limiter: ChatRateLimiter,
+    chat_semaphore: Semaphore,
+}
+
+struct ChatRateLimiter {
+    max_requests: u32,
+    window: Duration,
+    state: std::sync::Mutex<RateWindow>,
+}
+
+struct RateWindow {
+    started_at: Instant,
+    requests: u32,
+}
+
+impl ChatRateLimiter {
+    fn new(max_requests: u32, window: Duration) -> Self {
+        Self {
+            max_requests,
+            window,
+            state: std::sync::Mutex::new(RateWindow {
+                started_at: Instant::now(),
+                requests: 0,
+            }),
+        }
+    }
+
+    fn allow(&self) -> bool {
+        self.allow_at(Instant::now())
+    }
+
+    fn allow_at(&self, now: Instant) -> bool {
+        let mut state = match self.state.lock() {
+            Ok(state) => state,
+            Err(poisoned) => poisoned.into_inner(),
+        };
+        if now.saturating_duration_since(state.started_at) >= self.window {
+            state.started_at = now;
+            state.requests = 0;
+        }
+        if state.requests >= self.max_requests {
+            return false;
+        }
+        state.requests += 1;
+        true
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -90,6 +137,13 @@ impl ApiError {
         Self(
             StatusCode::BAD_GATEWAY,
             "The configured AI provider did not return a valid response.",
+        )
+    }
+
+    fn too_many_requests() -> Self {
+        Self(
+            StatusCode::TOO_MANY_REQUESTS,
+            "The chat request limit or concurrency limit was reached. Please retry shortly.",
         )
     }
 }
@@ -175,6 +229,10 @@ fn load_settings() -> Result<Settings, String> {
 
         let parsed = Url::parse(&base_url)
             .map_err(|_| "AI_BASE_URL must be an absolute HTTP(S) URL.".to_string())?;
+        if parsed.scheme() == "https" && api_key.trim().is_empty() {
+            return Err("AI_API_KEY is required for remote HTTPS providers.".to_string());
+        }
+
         if parsed.scheme() != "https" {
             let local_host = matches!(parsed.host_str(), Some("localhost" | "127.0.0.1" | "::1"));
             if parsed.scheme() != "http" || !local_host {
@@ -199,6 +257,12 @@ fn load_settings() -> Result<Settings, String> {
     let port = setting("PORT", "8787")
         .parse::<u16>()
         .map_err(|_| "PORT must be a valid TCP port.".to_string())?;
+    let chat_rate_limit_per_minute = setting("CHAT_RATE_LIMIT_PER_MINUTE", "30")
+        .parse::<u32>()
+        .map_err(|_| "CHAT_RATE_LIMIT_PER_MINUTE must be an integer from 1 to 600.".to_string())?;
+    if !(1..=600).contains(&chat_rate_limit_per_minute) {
+        return Err("CHAT_RATE_LIMIT_PER_MINUTE must be between 1 and 600.".to_string());
+    }
 
     Ok(Settings {
         mode,
@@ -209,6 +273,7 @@ fn load_settings() -> Result<Settings, String> {
         model,
         embedding_model,
         api_key,
+        chat_rate_limit_per_minute,
         chat_access_key,
     })
 }
@@ -486,9 +551,14 @@ async fn fetch_embeddings(state: &AppState, input: &[String]) -> Result<Vec<Vec<
         return Err(ApiError::provider_error());
     }
 
-    let body: EmbeddingResponse = response
-        .json()
+    let bytes = response
+        .bytes()
         .await
+        .map_err(|_| ApiError::provider_error())?;
+    if bytes.len() > 8 * 1024 * 1024 {
+        return Err(ApiError::provider_error());
+    }
+    let body: EmbeddingResponse = serde_json::from_slice(&bytes)
         .map_err(|_| ApiError::provider_error())?;
     let mut rows = body.data;
     rows.sort_by_key(|row| row.index);
@@ -645,9 +715,14 @@ async fn call_model(
         return Err(ApiError::provider_error());
     }
 
-    let body: Value = response
-        .json()
+    let bytes = response
+        .bytes()
         .await
+        .map_err(|_| ApiError::provider_error())?;
+    if bytes.len() > 1024 * 1024 {
+        return Err(ApiError::provider_error());
+    }
+    let body: Value = serde_json::from_slice(&bytes)
         .map_err(|_| ApiError::provider_error())?;
     let answer = body
         .get("choices")
@@ -679,6 +754,14 @@ async fn chat(
     }
 
     validate_messages(&payload.messages)?;
+    if !state.rate_limiter.allow() {
+        return Err(ApiError::too_many_requests());
+    }
+    let _permit = state
+        .chat_semaphore
+        .try_acquire()
+        .map_err(|_| ApiError::too_many_requests())?;
+
     let query = &payload
         .messages
         .last()
@@ -723,6 +806,18 @@ fn build_app(state: Arc<AppState>, origins: &[String]) -> Router {
             header::CACHE_CONTROL,
             HeaderValue::from_static("no-store"),
         ))
+        .layer(SetResponseHeaderLayer::overriding(
+            HeaderName::from_static("x-frame-options"),
+            HeaderValue::from_static("DENY"),
+        ))
+        .layer(SetResponseHeaderLayer::overriding(
+            HeaderName::from_static("content-security-policy"),
+            HeaderValue::from_static("default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"),
+        ))
+        .layer(SetResponseHeaderLayer::overriding(
+            HeaderName::from_static("permissions-policy"),
+            HeaderValue::from_static("camera=(), microphone=(), geolocation=()"),
+        ))
         .with_state(state)
 }
 
@@ -738,6 +833,11 @@ async fn run() -> Result<(), Box<dyn Error>> {
         client,
         chunks: knowledge_chunks(),
         embedding_cache: OnceCell::new(),
+        rate_limiter: ChatRateLimiter::new(
+            settings.chat_rate_limit_per_minute,
+            Duration::from_secs(60),
+        ),
+        chat_semaphore: Semaphore::new(4),
     });
     let app = build_app(state, &settings.allowed_origins);
     let listener = tokio::net::TcpListener::bind(address).await?;
@@ -757,6 +857,216 @@ async fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use axum::{body::{to_bytes, Body}, http::Request};
+    use tower::ServiceExt;
+
+    fn test_state(
+        mode: &str,
+        api_key: &str,
+        access_key: &str,
+        base_url: &str,
+        rate_limit: u32,
+    ) -> Arc<AppState> {
+        let settings = Settings {
+            mode: mode.to_string(),
+            host: "127.0.0.1".to_string(),
+            port: 8787,
+            allowed_origins: vec!["https://frontend.example".to_string()],
+            base_url: base_url.to_string(),
+            model: "test-chat-model".to_string(),
+            embedding_model: String::new(),
+            api_key: api_key.to_string(),
+            chat_rate_limit_per_minute: rate_limit,
+            chat_access_key: access_key.to_string(),
+        };
+        Arc::new(AppState {
+            settings,
+            client: Client::new(),
+            chunks: knowledge_chunks(),
+            embedding_cache: OnceCell::new(),
+            rate_limiter: ChatRateLimiter::new(rate_limit, Duration::from_secs(60)),
+            chat_semaphore: Semaphore::new(4),
+        })
+    }
+
+    fn chat_request(access_key: Option<&str>, message: &str) -> Request<Body> {
+        let mut request = Request::builder()
+            .method(Method::POST)
+            .uri("/api/chat")
+            .header(header::CONTENT_TYPE, "application/json");
+        if let Some(key) = access_key {
+            request = request.header("x-chat-access-key", key);
+        }
+        request
+            .body(Body::from(json!({"messages":[{"role":"user","content":message}]}).to_string()))
+            .unwrap()
+    }
+
+    async fn read_json(response: Response) -> (StatusCode, Value) {
+        let status = response.status();
+        let bytes = to_bytes(response.into_body(), 64 * 1024).await.unwrap();
+        let value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+        (status, value)
+    }
+
+    async fn mock_provider(State(fail): State<bool>, headers: HeaderMap) -> Response {
+        if fail {
+            return (StatusCode::INTERNAL_SERVER_ERROR, "private upstream diagnostic").into_response();
+        }
+        let authorization = headers.get(header::AUTHORIZATION).and_then(|value| value.to_str().ok());
+        if authorization != Some("Bearer test-provider-secret") {
+            return (StatusCode::UNAUTHORIZED, "invalid provider credentials").into_response();
+        }
+        Json(json!({"choices":[{"message":{"content":"Generated response from the mock model."}}]})).into_response()
+    }
+
+    async fn spawn_mock_provider(fail: bool) -> (String, tokio::task::JoinHandle<()>) {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let app = Router::new()
+            .route("/v1/chat/completions", post(mock_provider))
+            .with_state(fail);
+        let task = tokio::spawn(async move {
+            axum::serve(listener, app).await.unwrap();
+        });
+        (format!("http://{address}/v1"), task)
+    }
+
+    #[test]
+    fn chat_rate_limiter_enforces_and_resets_its_window() {
+        let limiter = ChatRateLimiter::new(2, Duration::from_secs(60));
+        let start = Instant::now();
+        assert!(limiter.allow_at(start));
+        assert!(limiter.allow_at(start + Duration::from_secs(1)));
+        assert!(!limiter.allow_at(start + Duration::from_secs(2)));
+        assert!(limiter.allow_at(start + Duration::from_secs(60)));
+    }
+
+    #[tokio::test]
+    async fn health_endpoint_returns_a_small_non_secret_status() {
+        let state = test_state("demo", "", "", "http://127.0.0.1:11434/v1", 30);
+        let app = build_app(state, &["https://frontend.example".to_string()]);
+        let response = app.oneshot(Request::builder().uri("/api/health").body(Body::empty()).unwrap()).await.unwrap();
+        let (status, body) = read_json(response).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["ok"], true);
+        assert_eq!(body["service"], "rust-ai-chatbot");
+    }
+
+    #[tokio::test]
+    async fn public_config_never_exposes_provider_or_access_secrets() {
+        let state = test_state(
+            "openai_compatible",
+            "provider-secret-must-not-leak",
+            "private-chat-access-key-123456",
+            "https://provider.example/v1",
+            30,
+        );
+        let app = build_app(state, &["https://frontend.example".to_string()]);
+        let response = app.oneshot(Request::builder().uri("/api/config").body(Body::empty()).unwrap()).await.unwrap();
+        let (status, body) = read_json(response).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["mode"], "openai_compatible");
+        assert_eq!(body["access_key_required"], true);
+        let serialized = body.to_string();
+        assert!(!serialized.contains("provider-secret"));
+        assert!(!serialized.contains("private-chat-access-key"));
+    }
+
+    #[tokio::test]
+    async fn chat_api_returns_bm25_retrieval_in_demo_mode() {
+        let state = test_state("demo", "", "", "http://127.0.0.1:11434/v1", 30);
+        let app = build_app(state, &["https://frontend.example".to_string()]);
+        let response = app.oneshot(chat_request(None, "Explain Rust ownership and Cargo.")).await.unwrap();
+        let (status, body) = read_json(response).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["mode"], "demo");
+        assert_eq!(body["retrieval"], "bm25");
+        assert!(body["answer"].as_str().unwrap().contains("local BM25 keyword search"));
+        assert!(!body["sources"].as_array().unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn provider_mode_rejects_requests_without_the_chat_access_key() {
+        let state = test_state(
+            "openai_compatible",
+            "test-provider-secret",
+            "private-chat-access-key-123456",
+            "https://provider.example/v1",
+            30,
+        );
+        let app = build_app(state, &["https://frontend.example".to_string()]);
+        let response = app.oneshot(chat_request(None, "Explain Rust ownership.")).await.unwrap();
+        let (status, body) = read_json(response).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+        assert!(body["error"].as_str().unwrap().contains("access key"));
+    }
+
+    #[tokio::test]
+    async fn chat_api_calls_mock_openai_compatible_provider_with_server_secret() {
+        let (base_url, task) = spawn_mock_provider(false).await;
+        let state = test_state(
+            "openai_compatible",
+            "test-provider-secret",
+            "private-chat-access-key-123456",
+            &base_url,
+            30,
+        );
+        let app = build_app(state, &["https://frontend.example".to_string()]);
+        let response = app.oneshot(chat_request(Some("private-chat-access-key-123456"), "Explain Rust ownership.")).await.unwrap();
+        let (status, body) = read_json(response).await;
+        task.abort();
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["answer"], "Generated response from the mock model.");
+        assert_eq!(body["mode"], "openai_compatible");
+    }
+
+    #[tokio::test]
+    async fn provider_failure_is_sanitized_before_returning_to_the_client() {
+        let (base_url, task) = spawn_mock_provider(true).await;
+        let state = test_state(
+            "openai_compatible",
+            "test-provider-secret",
+            "private-chat-access-key-123456",
+            &base_url,
+            30,
+        );
+        let app = build_app(state, &["https://frontend.example".to_string()]);
+        let response = app.oneshot(chat_request(Some("private-chat-access-key-123456"), "Explain Rust ownership.")).await.unwrap();
+        let (status, body) = read_json(response).await;
+        task.abort();
+        assert_eq!(status, StatusCode::BAD_GATEWAY);
+        let message = body["error"].as_str().unwrap();
+        assert!(message.contains("configured AI provider"));
+        assert!(!body.to_string().contains("private upstream diagnostic"));
+    }
+
+    #[tokio::test]
+    async fn chat_api_returns_429_after_the_configured_instance_limit() {
+        let state = test_state("demo", "", "", "http://127.0.0.1:11434/v1", 1);
+        let app = build_app(state, &["https://frontend.example".to_string()]);
+        let first = app.clone().oneshot(chat_request(None, "Explain Rust ownership.")).await.unwrap();
+        assert_eq!(first.status(), StatusCode::OK);
+        let second = app.oneshot(chat_request(None, "Explain Rust ownership.")).await.unwrap();
+        assert_eq!(second.status(), StatusCode::TOO_MANY_REQUESTS);
+    }
+
+    #[tokio::test]
+    async fn cors_preflight_allows_the_configured_frontend_and_chat_header() {
+        let state = test_state("demo", "", "", "http://127.0.0.1:11434/v1", 30);
+        let app = build_app(state, &["https://frontend.example".to_string()]);
+        let request = Request::builder()
+            .method(Method::OPTIONS)
+            .uri("/api/chat")
+            .header(header::ORIGIN, "https://frontend.example")
+            .header("access-control-request-method", "POST")
+            .header("access-control-request-headers", "content-type,x-chat-access-key")
+            .body(Body::empty())
+            .unwrap();
+        let response = app.oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(response.headers().get(header::ACCESS_CONTROL_ALLOW_ORIGIN).unwrap(), "https://frontend.example");
+    }
 
     #[test]
     fn tokenizer_normalizes_and_removes_common_stop_words() {

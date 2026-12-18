@@ -57,6 +57,8 @@ jobs:
           node --check static/app.js
           grep -q "BM25" README.md
           grep -q "AI_EMBEDDING_MODEL" README.md
+          grep -q "CHAT_RATE_LIMIT_PER_MINUTE" README.md
+          grep -q "chat_api_calls_mock_openai_compatible_provider" src/main.rs
       - name: Install stable Rust toolchain
         run: |
           rustup toolchain install stable --profile minimal --component rustfmt --component clippy

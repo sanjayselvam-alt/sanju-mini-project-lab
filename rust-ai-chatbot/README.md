@@ -21,7 +21,9 @@ Sanju AI is a Rust-based chat application with a local retrieval baseline, optio
 - **Responsive web UI:** served by the Rust application itself.
 - **Server-side secrets:** provider credentials are never returned through the public configuration endpoint or embedded in browser files.
 - **Defensive request handling:** strict message roles, 12-message history, 4,000 characters per message, 12,000 total conversation characters, a 32 KB JSON body limit, explicit CORS origins and a 45-second provider timeout.
-- **Access gate:** a separate 24-character minimum chat key is required whenever generation or provider-backed embeddings are enabled.
+- **Abuse controls:** instance-wide sliding-window chat throttling (30 requests/minute by default, configurable from 1 to 600) and a four-request concurrency cap.
+- **Access gate:** a separate 24-character minimum chat key is required whenever generation or provider-backed embeddings are enabled; remote HTTPS providers must also have a server-side `AI_API_KEY`.
+- **Response hardening:** provider chat responses are capped at 1 MiB, embedding responses at 8 MiB, and browser framing is denied by security headers/CSP.
 - **Privacy by default:** chat history exists in browser memory only; the backend does not persist conversations or log request bodies.
 
 ## AI modes and honest boundaries
@@ -97,8 +99,9 @@ Copy .env.example as a local reference and set values in your shell or hosting p
 - AI_BASE_URL: provider's API base URL.
 - AI_MODEL: chat-completions model ID.
 - AI_EMBEDDING_MODEL: optional embedding model ID; blank means BM25.
-- AI_API_KEY: provider secret; optional for local unauthenticated services.
+- AI_API_KEY: provider secret; required for remote HTTPS providers; optional for local unauthenticated services.
 - CHAT_ACCESS_KEY: at least 24 characters when any provider call is enabled.
+- CHAT_RATE_LIMIT_PER_MINUTE: instance-wide request budget per 60-second window; defaults to 30 and must be 1-600. Four chat requests can be processed concurrently per instance.
 - ALLOWED_ORIGINS: comma-separated exact origins allowed by CORS.
 - HOST: bind address; use 0.0.0.0 for container hosting.
 - PORT: listen port; hosting platforms commonly inject this value.
@@ -126,6 +129,8 @@ Example request:
     cargo clippy --all-targets -- -D warnings
     cargo build --release
 
+The test suite includes HTTP-level checks against the real Axum routes, a local mock OpenAI-compatible chat server, access-key enforcement, public-config secret checks, CORS preflight, rate limiting, and sanitized upstream failures. No live provider key or paid API call is needed for these tests.
+
 GitHub Actions runs formatting, tests, Clippy, and an optimized release build for this project. The workflow result is the authoritative compile verification.
 
 ## Deployment notes
@@ -141,7 +146,7 @@ Do not enable provider-backed mode on a public service without setting a strong 
 - In generative mode, the conversation and retrieved context are sent to the configured chat provider.
 - Conversations are not stored by this application. Refreshing the page clears browser-side history.
 - Provider retention, training, and privacy practices are controlled by the provider; review its terms before sending sensitive data.
-- The access key is a simple shared gate, not user accounts, identity management, rate limiting, or a full abuse-prevention system.
+- The access key is a simple shared gate, not user accounts or identity management. The built-in rate limiter is instance-wide, resets on process restart, and is not a substitute for per-user quotas, distributed rate limiting, DDoS protection, or a production abuse-monitoring service.
 - Retrieval scores are similarity/relevance estimates, not proof that a source is correct.
 - Do not use generated answers as the sole basis for medical, financial, legal, or safety-critical decisions.
 
