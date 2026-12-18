@@ -20,6 +20,10 @@
     <h1>A practical AI assistant,<br><em>built with Rust.</em></h1>
     <p class="lead">Sanju AI uses local knowledge retrieval to ground your questions, then routes model requests through the protected CHIMK AI gateway. Both services remain separately hosted and connect server-to-server.</p>
   </section>
+  <section class="companion-note" aria-label="Local PC companion status">
+    <strong>PC companion · Not paired</strong>
+    <p>This hosted chatbot cannot access your Windows files or control apps yet. A separate, visible PC companion must be installed and paired, then you choose the folders and permissions it may use.</p>
+  </section>
   <section class="workspace">
     <aside class="side">
       <div class="side-head">
@@ -36,7 +40,7 @@
       </label>
       <div class="privacy">
         <strong>Privacy boundary</strong>
-        <p>Chat history stays in page memory and clears on refresh. Default BM25 mode is local. Semantic or generative modes send the relevant question/context to the provider configured by the server.</p>
+        <p>Chat history stays in page memory and clears on refresh. This website has no PC access. A future local companion will start with no folder permissions; you must pair it and select approved folders. Generative mode sends the conversation and retrieved context to the server-configured model provider.</p>
       </div>
       <a class="source" href="https://github.com/sanjayselvam-alt/sanju-mini-project-lab/tree/main/rust-ai-chatbot">View Rust source ↗</a>
     </aside>

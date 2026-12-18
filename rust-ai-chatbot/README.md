@@ -8,7 +8,7 @@
 **Live chatbot:** https://sanju-rust-ai-chatbot.onrender.com  
 **Hosting:** Render Free web service, Singapore region; configured to route model calls through the CHIMK gateway
 
-Sanju AI is a Rust-based chat application with a local retrieval baseline, optional vector-embedding search, and an optional generative model adapter. The default setup is free to run locally and requires no API key.
+Sanju AI is a Rust-based personal-assistant chatbot with a local retrieval baseline, optional vector-embedding search, and a generative model route through CHIMK. The Windows PC companion is a planned separate application and is not yet implemented or paired. The hosted website cannot currently access the local computer.
 
 ## Capabilities
 
@@ -35,6 +35,20 @@ Sanju AI is a Rust-based chat application with a local retrieval baseline, optio
 | Model mode | BM25 by default, semantic when configured | Generative model response grounded with retrieved context | Chat-completions endpoint |
 
 The default BM25 search is a classical information-retrieval algorithm, not a trained neural model. Semantic mode uses vectors produced by the configured embedding model. Model mode uses a separately configured language model for answer generation. This repository does not train, fine-tune, or ship a neural network, and it does not claim offline generative AI.
+
+## Personal assistant and PC companion status
+
+Sanju AI is being extended toward a secure Windows personal assistant. Read the [Personal Assistant & PC Companion specification](docs/PERSONAL_ASSISTANT_SPEC.md) for the architecture, personal context, workflows, device-pairing plan, permission matrix, privacy rules, and 24/7 limitations.
+
+**Current state — important:** the deployed Sanju AI website is still a chatbot. It does not have local desktop-control tools and cannot access your PC's files, applications, clipboard, screen or processes. No Windows companion is installed or paired by this repository change. The UI displays this state intentionally.
+
+The future companion must be a separate visible Windows tray application running as the signed-in user. It should connect outbound over TLS to a dedicated authenticated device gateway, start with zero folder permissions, and use a local policy broker. It must not expose an arbitrary remote shell, read password stores or browser tokens, scan all drives, record the screen/microphone in the background, or perform destructive/external actions without approval. The current CHIMK text completion endpoint must never be treated as a PC command endpoint.
+
+### 24/7 limitation
+
+The existing Render Free web services are suitable for a demo, not guaranteed 24/7 use. Render Free services can spin down after 15 minutes of inactivity, restart, and lose local files; Free Postgres expires after 30 days and does not include backups. The connected CHIMK Free database was observed with an expiry of **16 January 2027**. Export/migrate persistent data before that date. See [Render Free instance limits](https://render.com/docs/free) and the [Render spin-down explanation](https://render.com/articles/do-render-apps-sleep-or-have-cold-starts).
+
+The local Windows companion can run while the PC is powered on, awake, signed in and connected. PC tasks pause while it is offline. Guaranteed remote cloud availability requires reliable always-on compute and persistent storage; do not create paid resources without explicit approval. A local model may reduce dependence on cloud inference if the PC hardware supports it.
 
 ## Run locally
 
