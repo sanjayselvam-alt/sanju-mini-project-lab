@@ -38,11 +38,22 @@ def _dpapi(data: bytes, *, protect: bool) -> bytes:
     target = _DataBlob()
     description = ctypes.c_wchar_p("Sanju Companion settings")
 
+    blob_pointer = ctypes.POINTER(_DataBlob)
     if protect:
+        crypt32.CryptProtectData.argtypes = [
+            blob_pointer, ctypes.c_wchar_p, blob_pointer, ctypes.c_void_p,
+            ctypes.c_void_p, ctypes.c_uint32, blob_pointer,
+        ]
+        crypt32.CryptProtectData.restype = ctypes.c_int
         ok = crypt32.CryptProtectData(
             ctypes.byref(source), description, None, None, None, 0, ctypes.byref(target)
         )
     else:
+        crypt32.CryptUnprotectData.argtypes = [
+            blob_pointer, ctypes.POINTER(ctypes.c_wchar_p), blob_pointer,
+            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32, blob_pointer,
+        ]
+        crypt32.CryptUnprotectData.restype = ctypes.c_int
         ok = crypt32.CryptUnprotectData(
             ctypes.byref(source), None, None, None, None, 0, ctypes.byref(target)
         )
@@ -52,7 +63,9 @@ def _dpapi(data: bytes, *, protect: bool) -> bytes:
     try:
         return ctypes.string_at(target.pbData, target.cbData)
     finally:
-        kernel32.LocalFree(target.pbData)
+        kernel32.LocalFree.argtypes = [ctypes.c_void_p]
+        kernel32.LocalFree.restype = ctypes.c_void_p
+        kernel32.LocalFree(ctypes.cast(target.pbData, ctypes.c_void_p))
 
 
 def default_config() -> dict[str, Any]:
