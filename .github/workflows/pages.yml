@@ -40,8 +40,12 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
-      - name: Install wasm-pack
-        run: cargo install wasm-pack --locked
+      - name: Install pinned wasm-pack release with checksum verification
+        uses: taiki-e/install-action@7b8d4719ee4aaa279bdf55df38dacb9ebfe12a6c # v2.87.6
+        with:
+          tool: wasm-pack@0.15.1
+          checksum: true
+          fallback: none
 
       - name: Test Rust Mini Project Lab core
         run: cargo test --manifest-path rust-wasm/Cargo.toml
