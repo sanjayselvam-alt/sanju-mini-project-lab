@@ -982,10 +982,7 @@ mod tests {
             .and_then(|value| value.to_str().ok())
             .map(str::to_string);
         let (status, body) = read_json(response).await;
-        assert_eq!(
-            hsts.as_deref(),
-            Some("max-age=31536000; includeSubDomains")
-        );
+        assert_eq!(hsts.as_deref(), Some("max-age=31536000; includeSubDomains"));
         assert_eq!(status, StatusCode::OK);
         assert_eq!(body["ok"], true);
         assert_eq!(body["service"], "rust-ai-chatbot");
