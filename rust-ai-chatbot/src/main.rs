@@ -9,7 +9,13 @@ use reqwest::{Client, Url};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
-    cmp::Ordering, collections::HashSet, env, error::Error, io, net::SocketAddr, sync::Arc,
+    cmp::Ordering,
+    collections::HashSet,
+    env,
+    error::Error,
+    io,
+    net::SocketAddr,
+    sync::Arc,
     time::{Duration, Instant},
 };
 use tokio::sync::{OnceCell, Semaphore};
@@ -558,8 +564,8 @@ async fn fetch_embeddings(state: &AppState, input: &[String]) -> Result<Vec<Vec<
     if bytes.len() > 8 * 1024 * 1024 {
         return Err(ApiError::provider_error());
     }
-    let body: EmbeddingResponse = serde_json::from_slice(&bytes)
-        .map_err(|_| ApiError::provider_error())?;
+    let body: EmbeddingResponse =
+        serde_json::from_slice(&bytes).map_err(|_| ApiError::provider_error())?;
     let mut rows = body.data;
     rows.sort_by_key(|row| row.index);
 
@@ -722,8 +728,7 @@ async fn call_model(
     if bytes.len() > 1024 * 1024 {
         return Err(ApiError::provider_error());
     }
-    let body: Value = serde_json::from_slice(&bytes)
-        .map_err(|_| ApiError::provider_error())?;
+    let body: Value = serde_json::from_slice(&bytes).map_err(|_| ApiError::provider_error())?;
     let answer = body
         .get("choices")
         .and_then(Value::as_array)
@@ -857,7 +862,10 @@ async fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use axum::{body::{to_bytes, Body}, http::Request};
+    use axum::{
+        body::{to_bytes, Body},
+        http::Request,
+    };
     use tower::ServiceExt;
 
     fn test_state(
@@ -898,7 +906,9 @@ mod tests {
             request = request.header("x-chat-access-key", key);
         }
         request
-            .body(Body::from(json!({"messages":[{"role":"user","content":message}]}).to_string()))
+            .body(Body::from(
+                json!({"messages":[{"role":"user","content":message}]}).to_string(),
+            ))
             .unwrap()
     }
 
@@ -911,13 +921,20 @@ mod tests {
 
     async fn mock_provider(State(fail): State<bool>, headers: HeaderMap) -> Response {
         if fail {
-            return (StatusCode::INTERNAL_SERVER_ERROR, "private upstream diagnostic").into_response();
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "private upstream diagnostic",
+            )
+                .into_response();
         }
-        let authorization = headers.get(header::AUTHORIZATION).and_then(|value| value.to_str().ok());
+        let authorization = headers
+            .get(header::AUTHORIZATION)
+            .and_then(|value| value.to_str().ok());
         if authorization != Some("Bearer test-provider-secret") {
             return (StatusCode::UNAUTHORIZED, "invalid provider credentials").into_response();
         }
-        Json(json!({"choices":[{"message":{"content":"Generated response from the mock model."}}]})).into_response()
+        Json(json!({"choices":[{"message":{"content":"Generated response from the mock model."}}]}))
+            .into_response()
     }
 
     async fn spawn_mock_provider(fail: bool) -> (String, tokio::task::JoinHandle<()>) {
@@ -946,7 +963,15 @@ mod tests {
     async fn health_endpoint_returns_a_small_non_secret_status() {
         let state = test_state("demo", "", "", "http://127.0.0.1:11434/v1", 30);
         let app = build_app(state, &["https://frontend.example".to_string()]);
-        let response = app.oneshot(Request::builder().uri("/api/health").body(Body::empty()).unwrap()).await.unwrap();
+        let response = app
+            .oneshot(
+                Request::builder()
+                    .uri("/api/health")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
         let (status, body) = read_json(response).await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(body["ok"], true);
@@ -963,7 +988,15 @@ mod tests {
             30,
         );
         let app = build_app(state, &["https://frontend.example".to_string()]);
-        let response = app.oneshot(Request::builder().uri("/api/config").body(Body::empty()).unwrap()).await.unwrap();
+        let response = app
+            .oneshot(
+                Request::builder()
+                    .uri("/api/config")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
         let (status, body) = read_json(response).await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(body["mode"], "openai_compatible");
@@ -977,12 +1010,18 @@ mod tests {
     async fn chat_api_returns_bm25_retrieval_in_demo_mode() {
         let state = test_state("demo", "", "", "http://127.0.0.1:11434/v1", 30);
         let app = build_app(state, &["https://frontend.example".to_string()]);
-        let response = app.oneshot(chat_request(None, "Explain Rust ownership and Cargo.")).await.unwrap();
+        let response = app
+            .oneshot(chat_request(None, "Explain Rust ownership and Cargo."))
+            .await
+            .unwrap();
         let (status, body) = read_json(response).await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(body["mode"], "demo");
         assert_eq!(body["retrieval"], "bm25");
-        assert!(body["answer"].as_str().unwrap().contains("local BM25 keyword search"));
+        assert!(body["answer"]
+            .as_str()
+            .unwrap()
+            .contains("local BM25 keyword search"));
         assert!(!body["sources"].as_array().unwrap().is_empty());
     }
 
@@ -996,7 +1035,10 @@ mod tests {
             30,
         );
         let app = build_app(state, &["https://frontend.example".to_string()]);
-        let response = app.oneshot(chat_request(None, "Explain Rust ownership.")).await.unwrap();
+        let response = app
+            .oneshot(chat_request(None, "Explain Rust ownership."))
+            .await
+            .unwrap();
         let (status, body) = read_json(response).await;
         assert_eq!(status, StatusCode::UNAUTHORIZED);
         assert!(body["error"].as_str().unwrap().contains("access key"));
@@ -1013,7 +1055,13 @@ mod tests {
             30,
         );
         let app = build_app(state, &["https://frontend.example".to_string()]);
-        let response = app.oneshot(chat_request(Some("private-chat-access-key-123456"), "Explain Rust ownership.")).await.unwrap();
+        let response = app
+            .oneshot(chat_request(
+                Some("private-chat-access-key-123456"),
+                "Explain Rust ownership.",
+            ))
+            .await
+            .unwrap();
         let (status, body) = read_json(response).await;
         task.abort();
         assert_eq!(status, StatusCode::OK);
@@ -1032,7 +1080,13 @@ mod tests {
             30,
         );
         let app = build_app(state, &["https://frontend.example".to_string()]);
-        let response = app.oneshot(chat_request(Some("private-chat-access-key-123456"), "Explain Rust ownership.")).await.unwrap();
+        let response = app
+            .oneshot(chat_request(
+                Some("private-chat-access-key-123456"),
+                "Explain Rust ownership.",
+            ))
+            .await
+            .unwrap();
         let (status, body) = read_json(response).await;
         task.abort();
         assert_eq!(status, StatusCode::BAD_GATEWAY);
@@ -1045,9 +1099,16 @@ mod tests {
     async fn chat_api_returns_429_after_the_configured_instance_limit() {
         let state = test_state("demo", "", "", "http://127.0.0.1:11434/v1", 1);
         let app = build_app(state, &["https://frontend.example".to_string()]);
-        let first = app.clone().oneshot(chat_request(None, "Explain Rust ownership.")).await.unwrap();
+        let first = app
+            .clone()
+            .oneshot(chat_request(None, "Explain Rust ownership."))
+            .await
+            .unwrap();
         assert_eq!(first.status(), StatusCode::OK);
-        let second = app.oneshot(chat_request(None, "Explain Rust ownership.")).await.unwrap();
+        let second = app
+            .oneshot(chat_request(None, "Explain Rust ownership."))
+            .await
+            .unwrap();
         assert_eq!(second.status(), StatusCode::TOO_MANY_REQUESTS);
     }
 
@@ -1060,12 +1121,21 @@ mod tests {
             .uri("/api/chat")
             .header(header::ORIGIN, "https://frontend.example")
             .header("access-control-request-method", "POST")
-            .header("access-control-request-headers", "content-type,x-chat-access-key")
+            .header(
+                "access-control-request-headers",
+                "content-type,x-chat-access-key",
+            )
             .body(Body::empty())
             .unwrap();
         let response = app.oneshot(request).await.unwrap();
         assert_eq!(response.status(), StatusCode::OK);
-        assert_eq!(response.headers().get(header::ACCESS_CONTROL_ALLOW_ORIGIN).unwrap(), "https://frontend.example");
+        assert_eq!(
+            response
+                .headers()
+                .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
+                .unwrap(),
+            "https://frontend.example"
+        );
     }
 
     #[test]
