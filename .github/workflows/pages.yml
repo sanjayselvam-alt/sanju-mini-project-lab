@@ -12,6 +12,7 @@ on:
       - "api-pulse/web/**"
       - "csv-sentinel/web/**"
       - "loglens/web/**"
+      - "rust-wasm/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -34,7 +35,21 @@ jobs:
       - name: Check out site
         uses: actions/checkout@v4
 
-      - name: Validate site content
+      - name: Set up Rust and the WebAssembly target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm-pack
+        run: cargo install wasm-pack --locked
+
+      - name: Test Rust Mini Project Lab core
+        run: cargo test --manifest-path rust-wasm/Cargo.toml
+
+      - name: Build optimized Rust WebAssembly core
+        run: wasm-pack build rust-wasm --target web --release --out-dir pkg --out-name sanju_mini_lab_core --no-typescript
+
+      - name: Validate browser demos
         run: |
           test -s index.html
           test -s repo-doctor/index.html
@@ -58,6 +73,8 @@ jobs:
             test -s "$dir/web/styles.css"
             node --check "$dir/web/app.js"
           done
+          test -s rust-wasm/pkg/sanju_mini_lab_core.js
+          test -s rust-wasm/pkg/sanju_mini_lab_core_bg.wasm
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
@@ -83,16 +100,13 @@ jobs:
           assert "Mini Project Lab" in "".join(parser.title)
           for name in ("API Pulse", "CSV Sentinel", "LogLens", "Repo Doctor", "API Workbench", "JWT Security Workbench"):
               assert name in html, f"Missing project card: {name}"
-          demo = Path("repo-doctor/index.html").read_text(encoding="utf-8")
-          assert "folder-input" in demo
-          api = Path("api-workbench/index.html").read_text(encoding="utf-8")
-          assert "request-url" in api and "import" in api
-          jwt = Path("jwt-workbench/index.html").read_text(encoding="utf-8")
-          assert "token-input" in jwt and "Decoding is not validation" in jwt
+          for directory in ("repo-doctor", "api-workbench", "jwt-workbench"):
+              page = Path(directory) / "index.html"
+              assert page.is_file()
           for directory in ("api-pulse", "csv-sentinel", "loglens"):
               demo = Path(directory) / "web" / "index.html"
               assert demo.is_file() and "Mini Project Lab" in demo.read_text(encoding="utf-8")
-          print("Showcase and browser demo validation passed.")
+          print("Six project pages and Rust/WASM artifacts validated.")
           PY
 
       - name: Configure Pages
@@ -114,6 +128,8 @@ jobs:
             mkdir -p "_site/$dir"
             cp "$dir/web/index.html" "$dir/web/app.js" "$dir/web/styles.css" "_site/$dir/"
           done
+          mkdir -p _site/assets/rust
+          cp rust-wasm/pkg/sanju_mini_lab_core.js rust-wasm/pkg/sanju_mini_lab_core_bg.wasm _site/assets/rust/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

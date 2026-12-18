@@ -1,3 +1,10 @@
+import init, {
+  evaluate_api_assertions,
+  validate_api_request
+} from "../assets/rust/sanju_mini_lab_core.js";
+
+await init();
+
 export const SECRET_HEADER_PATTERN = /authorization|cookie|token|secret|api[-_]?key|x-auth/i;
 
 export function interpolate(value, environment = {}) {
@@ -7,81 +14,15 @@ export function interpolate(value, environment = {}) {
   });
 }
 
-export function resolveJsonPath(document, expression) {
-  if (expression === "$" || expression === "") return document;
-  if (typeof expression !== "string" || !expression.startsWith("$")) throw new Error("JSON path must start with $");
-  const tail = expression.slice(1).replace(/^\./, "");
-  if (!tail) return document;
-  const tokens = tail.match(/[^.[\]]+|\[(?:\d+|"[^"]+"|'[^']+')\]/g) || [];
-  let value = document;
-  for (const raw of tokens) {
-    const key = raw.startsWith("[") ? raw.slice(1, -1).replace(/^["']|["']$/g, "") : raw;
-    if (value === null || value === undefined || !(key in Object(value))) return undefined;
-    value = value[key];
-  }
-  return value;
-}
-
-function comparable(value) {
-  return typeof value === "string" ? value.toLowerCase() : value;
-}
-
-function compare(actual, operator, expected) {
-  if (operator === "exists") return actual !== undefined && actual !== null;
-  if (operator === "contains") return actual !== undefined && actual !== null && String(actual).toLowerCase().includes(String(expected).toLowerCase());
-  if (operator === "notEquals") return comparable(actual) !== comparable(expected);
-  if (operator === "lessThan") return Number(actual) < Number(expected);
-  if (operator === "greaterThan") return Number(actual) > Number(expected);
-  return comparable(actual) === comparable(expected);
-}
-
 export function evaluateAssertions(assertions = [], response = {}) {
-  return assertions.map((assertion, index) => {
-    const type = assertion.type || "status";
-    const operator = assertion.operator || "equals";
-    const expected = assertion.expected;
-    let actual;
-    let passed = false;
-    let description = "Assertion " + (index + 1);
-    try {
-      if (type === "status") {
-        actual = response.status;
-        passed = compare(actual, operator, Number(expected));
-        description = "HTTP status " + operator + " " + expected;
-      } else if (type === "responseTime") {
-        actual = response.responseTimeMs;
-        passed = compare(actual, operator, Number(expected));
-        description = "Response time " + operator + " " + expected + " ms";
-      } else if (type === "bodyContains") {
-        actual = response.bodyText || "";
-        passed = String(actual).toLowerCase().includes(String(expected ?? "").toLowerCase());
-        description = "Response body contains the expected text";
-      } else if (type === "jsonPath") {
-        if (!response.bodyJsonAvailable) throw new Error("Response body is not valid JSON");
-        actual = resolveJsonPath(response.bodyJson, assertion.path || "$");
-        const parsedExpected = (() => { try { return JSON.parse(String(expected)); } catch { return expected; } })();
-        passed = compare(actual, operator, parsedExpected);
-        description = "JSON path " + (assertion.path || "$") + " " + operator + " expected value";
-      } else if (type === "header") {
-        actual = response.headers ? response.headers[String(assertion.headerName || "").toLowerCase()] : undefined;
-        passed = compare(actual, operator, expected);
-        description = "Response header " + (assertion.headerName || "(unnamed)") + " " + operator;
-      } else {
-        throw new Error("Unsupported assertion type: " + type);
-      }
-    } catch (error) {
-      passed = false;
-      description += " — " + error.message;
-    }
-    return { type, passed, message: description };
-  });
+  return JSON.parse(evaluate_api_assertions(JSON.stringify(assertions), JSON.stringify(response)));
 }
 
 export function prepareRequest(request, environment = {}) {
   const raw = interpolate(request.url, environment);
   let url;
   try { url = new URL(raw); }
-  catch { throw new Error("Enter a valid absolute HTTP or HTTPS URL after resolving variables."); }
+  catch { throw new Error("Enter a valid absolute HTTP(S) URL after resolving variables."); }
   (request.params || []).filter((item) => item.key).forEach((item) => {
     url.searchParams.set(interpolate(item.key, environment), interpolate(item.value, environment));
   });
@@ -91,16 +32,7 @@ export function prepareRequest(request, environment = {}) {
 }
 
 export function validateRequest(request) {
-  const method = String(request.method || "GET").toUpperCase();
-  const allowed = new Set(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]);
-  if (!allowed.has(method)) throw new Error("Unsupported HTTP method: " + method);
-  let parsed;
-  try { parsed = new URL(String(request.url || "")); }
-  catch { throw new Error("Enter a valid absolute HTTP or HTTPS URL."); }
-  if (!["http:", "https:"].includes(parsed.protocol) || !parsed.hostname) throw new Error("Only HTTP and HTTPS endpoints are supported.");
-  if (parsed.username || parsed.password) throw new Error("Do not embed credentials in the URL. Use a request header instead.");
-  if ((method === "GET" || method === "HEAD") && request.body && String(request.body).trim()) throw new Error(method + " requests cannot include a body in this workbench.");
-  return { method, url: parsed.toString() };
+  return JSON.parse(validate_api_request(JSON.stringify(request)));
 }
 
 export function sanitizeUrl(input) {
@@ -117,17 +49,6 @@ export function sanitizeHeaders(headers = {}) {
   const result = {};
   for (const [name, value] of Object.entries(headers)) result[name] = SECRET_HEADER_PATTERN.test(name) ? "[REDACTED]" : value;
   return result;
-}
-
-export function sanitizeCollectionRequest(request) {
-  return {
-    ...request,
-    url: sanitizeUrl(request.url),
-    headers: (request.headers || []).map((item) => ({
-      ...item,
-      value: SECRET_HEADER_PATTERN.test(item.key || "") ? "{{REPLACE_ME}}" : item.value
-    }))
-  };
 }
 
 export function createReportEntry(request, response, assertions) {
