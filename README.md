@@ -17,7 +17,8 @@ A public collection of small, runnable developer tools, Python automation projec
 | API Workbench | Browser API client with request collections, environment values, assertions and reports | [Live demo](api-workbench/) |
 | JWT Security Workbench | Browser-local JWT decoder and claim/security inspector | [Live demo](jwt-workbench/) |
 | LeadFlow | Offline CSV lead follow-up queues and reports | [Source and guide](leadflow-automator/) |
-| Local AI Chat | Local Python chatbot with configurable OpenAI-compatible provider | [Source and guide](ai-chatbot-starter/) |
+| Local AI Chat (Python) | Local Python chatbot with configurable OpenAI-compatible provider | [Source and guide](ai-chatbot-starter/) |
+| Sanju AI (Rust) | Axum chat server with offline TF-IDF-style retrieval and optional OpenAI-compatible model calls | [Source and guide](rust-ai-chatbot/) |
 
 ## Quick start
 
@@ -47,20 +48,31 @@ Python CLI projects use Python 3.10+ and the standard library. Each project can 
     python leadflow.py sample_leads.csv --output output --as-of 2026-12-18
     python -m unittest discover -s tests -v
 
-### Local AI Chat
+### Local AI Chat (Python)
 
     cd ai-chatbot-starter
     python app.py
 
-The chatbot requires an AI provider key or a compatible local model server. Configure it through environment variables as described in its README. The API key stays on the local Python server; do not expose the starter to the public internet as-is.
+The Python starter requires an AI provider key or a compatible local model server. Configure it through environment variables as described in its README.
+
+### Sanju AI (Rust)
+
+    cd rust-ai-chatbot
+    cargo test
+    cargo run
+
+Open http://127.0.0.1:8787. The default offline retrieval mode needs no provider credentials. To enable generative responses, configure an OpenAI-compatible endpoint on the server and set a separate CHAT_ACCESS_KEY. Provider keys must never be put in browser code or Git.
 
 ## Browser demos
 
 - [API Workbench](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/api-workbench/)
 - [JWT Security Workbench](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/jwt-workbench/)
 - [Repo Doctor](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/repo-doctor/)
+- [API Pulse browser demo](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/api-pulse/)
+- [CSV Sentinel browser demo](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/csv-sentinel/)
+- [LogLens browser demo](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/loglens/)
 
-These static tools run in the browser. API Workbench sends requests directly to the API you choose, so the target API must allow CORS. JWT Security Workbench decodes but does not cryptographically validate signatures. Repo Doctor processes selected files locally and does not upload them.
+These static tools run in the browser. API Pulse sends explicit GET checks from the visitor's browser (target-side CORS still applies); CSV Sentinel and LogLens process selected files locally and do not upload them. API Workbench sends requests directly to the API you choose, so the target API must allow CORS. JWT Security Workbench decodes but does not cryptographically validate signatures. Repo Doctor processes selected files locally and does not upload them.
 
 ## Testing
 
@@ -72,9 +84,13 @@ GitHub Actions runs the test suites for LeadFlow, Local AI Chat, API Pulse, CSV 
 
 ## Deployment
 
-The showcase is deployed through GitHub Pages:
+The showcase and browser demos are deployed through GitHub Pages. The Rust chatbot backend is a separate service:
 
 - Website: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/
+- API Pulse demo: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/api-pulse/
+- CSV Sentinel demo: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/csv-sentinel/
+- LogLens demo: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/loglens/
+- Rust chatbot deployment: see the service link in the project directory once provisioned.
 - Pages workflow: .github/workflows/pages.yml
 - Python source is available in this public repository; the Python CLIs run locally rather than on GitHub Pages.
 
@@ -85,6 +101,7 @@ The showcase is deployed through GitHub Pages:
 - LogLens reads local log files; review summaries before sharing because log messages may contain sensitive data.
 - Repo Doctor's browser edition does not upload selected files or execute project code.
 - JWT Security Workbench does not verify signatures or authenticate users. Never paste production tokens or secrets.
+- Sanju AI's offline mode uses lexical retrieval, not a trained model. Model mode sends prompts to the configured server-side provider and requires a separate chat access key.
 - The AI chatbot sends prompts to the provider configured on the local server. Avoid sensitive data and review the provider's data policy.
 - Use API testing tools only against systems you own or are authorized to test.
 
