@@ -1,0 +1,5 @@
+2026-12-18T10:00:00Z INFO application started
+2026-12-18T10:00:01Z ERROR database connection timeout
+2026-12-18T10:00:02Z WARN retry scheduled
+{"timestamp":"2026-12-18T10:00:03Z","level":"error","message":"database connection timeout"}
+not a structured log record
