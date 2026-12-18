@@ -6,12 +6,18 @@ on:
     paths:
       - "leadflow-automator/**"
       - "ai-chatbot-starter/**"
+      - "api-pulse/**"
+      - "csv-sentinel/**"
+      - "loglens/**"
       - ".github/workflows/portfolio-project-checks.yml"
   pull_request:
     branches: [main]
     paths:
       - "leadflow-automator/**"
       - "ai-chatbot-starter/**"
+      - "api-pulse/**"
+      - "csv-sentinel/**"
+      - "loglens/**"
       - ".github/workflows/portfolio-project-checks.yml"
 
 jobs:
@@ -20,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [leadflow-automator, ai-chatbot-starter]
+        project: [leadflow-automator, ai-chatbot-starter, api-pulse, csv-sentinel, loglens]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
