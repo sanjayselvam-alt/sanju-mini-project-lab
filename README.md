@@ -2,7 +2,7 @@
 
 Live website: **https://sanjayselvam-alt.github.io/sanju-mini-project-lab/**
 
-A public showcase for six practical developer utilities and browser demos built by **Sanju**.
+A public showcase for developer utilities, Python automation and an AI chatbot starter built by **Sanju**.
 
 ## Projects
 
@@ -13,11 +13,11 @@ A public showcase for six practical developer utilities and browser demos built 
 | **LogLens** | Application log analyzer | Summarizes severity levels, finds recurring errors and reports unparsed lines |
 | **Repo Doctor** | Repository health auditor | Checks documentation, CI, dependency hygiene, generated artifacts and possible secret exposure; includes a local browser demo |
 | **API Workbench** | Browser API test client | Builds HTTP requests, runs collections, interpolates environment variables, validates assertions and exports JSON/CSV reports |
-| **JWT Security Workbench** | JWT decoder and security inspector | Decodes token header/payload, inspects claims and expiry, and flags selected JWT risks without validating signatures |
+| **JWT Security Workbench** | JWT decoder and security inspector | Decodes token header/payload, inspects claims and expiry, and flags selected JWT risks without validating signatures |\n| **LeadFlow** | Python lead workflow automator | Creates due, scheduled, closed and review queues from a CSV export; writes CSV and JSON reports |\n| **Local AI Chatbot Starter** | Provider-configurable Python chatbot | Local browser chat UI, server-side provider key, request validation and configurable OpenAI-compatible API |
 
 API Pulse, CSV Sentinel, LogLens and the Repo Doctor CLI use Python's standard library and run locally. Repo Doctor, API Workbench and JWT Security Workbench also have static browser demos. The API Workbench sends requests directly from the browser; the API being tested must allow CORS.
 
-## API Workbench live demo
+## LeadFlow — Python Workflow Automator\n\nLeadFlow turns a lead-export CSV into due follow-up, scheduled, closed and review queues. It does not send emails or contact customers.\n\n- [Project source and run guide](leadflow-automator/README.md)\n- [Python implementation](leadflow-automator/leadflow.py)\n- [Seven unit tests](leadflow-automator/tests/test_leadflow.py)\n\n## Local AI Chatbot Starter\n\nA small Python chatbot with a browser interface and an OpenAI-compatible provider adapter. The provider key remains on the local Python server; chat history is not persisted.\n\n- [Project source and setup guide](ai-chatbot-starter/README.md)\n- [Python server](ai-chatbot-starter/app.py)\n- [Browser interface](ai-chatbot-starter/web/)\n- [Nine unit tests](ai-chatbot-starter/tests/test_app.py)\n\nThe chatbot runs locally and requires an AI provider key or a compatible local model server. It is not a hosted public chatbot.\n\n## API Workbench live demo
 
 Open the [API Workbench](https://sanjayselvam-alt.github.io/sanju-mini-project-lab/api-workbench/) to compose GET/POST/PUT/PATCH/DELETE and other HTTP requests, manage a collection, use session-only environment variables, add response assertions, inspect headers/body/timing, and export JSON/CSV reports. The demo has no backend or proxy. CORS restrictions still apply, and only test APIs you are authorized to access.
 
@@ -62,7 +62,7 @@ Each project includes unit tests. Run them from the individual project folder:
 python -m unittest discover -s tests -v
 ```
 
-The private source repository uses GitHub Actions for the four Python project test suites (**30 tests passed**) and a separate Node.js workflow for API Workbench (**12 engine tests passed**) and JWT Security Workbench (**20 engine tests passed**). That is **62 automated tests** across these project tools.
+The original private source repository uses GitHub Actions for its Python and Node.js project suites (**62 tests**). The two new public projects add **16 unit tests** and are checked by the workflow in this repository.
 
 ## Deployment
 
@@ -76,7 +76,7 @@ The showcase is published using GitHub Pages with a GitHub Actions deployment wo
 
 ## Source availability
 
-This repository contains the public showcase site and browser-demo frontends. The Python CLI source, API Workbench engine/tests and JWT Security Workbench source/tests remain in a separate **private** repository. The browser frontends are public so they can be hosted by GitHub Pages.
+This repository contains the public showcase site, browser demos, and public source for LeadFlow and the Local AI Chatbot Starter. Source for the original Python CLI utilities, API Workbench engine/tests and JWT Security Workbench source/tests remains in a separate **private** repository.
 
 ## Author
 
