@@ -18,7 +18,8 @@ A public collection of small, runnable developer tools, Python automation projec
 | JWT Security Workbench | Browser-local JWT decoder and claim/security inspector | [Live demo](jwt-workbench/) |
 | LeadFlow | Offline CSV lead follow-up queues and reports | [Source and guide](leadflow-automator/) |
 | Local AI Chat (Python) | Local Python chatbot with configurable OpenAI-compatible provider | [Source and guide](ai-chatbot-starter/) |
-| Sanju AI (Rust) | Rust/Axum RAG chatbot: local BM25 retrieval and deployed CHIMK model-gateway integration with Pollinations anonymous fallback | [Live chatbot](https://sanju-rust-ai-chatbot.onrender.com) · [Source and guide](rust-ai-chatbot/) · [CHIMK bridge guide](rust-ai-chatbot/CHIMK_PROVIDER.md) |\n| Sanju Windows Companion | Local-first Windows desktop app with approved folders/apps, fixed workflows, DPAPI settings, activity log and emergency pause | [Source and guide](windows-companion/) |
+| Sanju AI (Rust) | Rust/Axum RAG chatbot: local BM25 retrieval and deployed CHIMK model-gateway integration with Pollinations anonymous fallback | [Live chatbot](https://sanju-rust-ai-chatbot.onrender.com) · [Source and guide](rust-ai-chatbot/) · [CHIMK bridge guide](rust-ai-chatbot/CHIMK_PROVIDER.md) |
+| Sanju Windows Companion | Local-first Windows desktop app with approved folders/apps, fixed workflows, DPAPI settings, activity log and emergency pause | [Source and guide](windows-companion/) |
 
 ## Quick start
 
@@ -61,7 +62,17 @@ The Python starter requires an AI provider key or a compatible local model serve
     cargo test
     cargo run
 
-Open http://127.0.0.1:8787. The default setup uses local BM25 retrieval and requires no provider credentials. Optional semantic search uses an OpenAI-compatible embeddings endpoint; optional generative answers use an OpenAI-compatible chat-completions endpoint. Both provider-backed features require a separate server-side CHAT_ACCESS_KEY. See the Rust chatbot guide for complete setup and privacy details.\n\n### Sanju Windows Companion\n\n    cd windows-companion\n    python -m unittest discover -s tests -v\n    python app.py\n\nRun on Windows 10/11 with Python 3.11+. The app starts paused, uses Windows DPAPI to encrypt settings, limits folder listing to explicitly approved locations, launches only user-allowlisted executables, and runs fixed developer workflows with per-action confirmation. See the [Windows companion guide](windows-companion/README.md).\n\n**Important:** This version is a local-only desktop MVP. Cloud pairing remains disabled because the deployed Sanju backend does not yet expose a verified device-pairing relay. It does not accept remote PC commands.
+Open http://127.0.0.1:8787. The default setup uses local BM25 retrieval and requires no provider credentials. Optional semantic search uses an OpenAI-compatible embeddings endpoint; optional generative answers use an OpenAI-compatible chat-completions endpoint. Both provider-backed features require a separate server-side CHAT_ACCESS_KEY. See the Rust chatbot guide for complete setup and privacy details.
+
+### Sanju Windows Companion
+
+    cd windows-companion
+    python -m unittest discover -s tests -v
+    python app.py
+
+Run on Windows 10/11 with Python 3.11+. The app starts paused, uses Windows DPAPI to encrypt settings, limits folder listing to explicitly approved locations, launches only user-allowlisted executables, and runs fixed developer workflows with per-action confirmation. See the [Windows companion guide](windows-companion/README.md).
+
+**Important:** This version is a local-only desktop MVP. Cloud pairing remains disabled because the deployed Sanju backend does not yet expose a verified device-pairing relay. It does not accept remote PC commands.
 
 ## Browser demos
 
@@ -90,7 +101,8 @@ The showcase and browser demos are deployed through GitHub Pages. The Rust chatb
 - API Pulse demo: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/api-pulse/
 - CSV Sentinel demo: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/csv-sentinel/
 - LogLens demo: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/loglens/
-- Rust chatbot source and deployment guide: rust-ai-chatbot/\n- Windows companion source and setup guide: windows-companion/
+- Rust chatbot source and deployment guide: rust-ai-chatbot/
+- Windows companion source and setup guide: windows-companion/
 - CHIMK integration contract and deployment checklist: rust-ai-chatbot/CHIMK_PROVIDER.md
 - CHIMK API: https://chimk-ai-live-xmte.onrender.com
 - Pages workflow: .github/workflows/pages.yml
@@ -104,7 +116,8 @@ The showcase and browser demos are deployed through GitHub Pages. The Rust chatb
 - Repo Doctor's browser edition does not upload selected files or execute project code.
 - JWT Security Workbench does not verify signatures or authenticate users. Never paste production tokens or secrets.
 - Sanju AI's default mode uses local BM25 retrieval only. Optional semantic mode sends the question and knowledge text to the configured embedding provider; generative mode sends prompts and retrieved context to the configured chat provider. Remote HTTPS providers require a server-side API key. The chat endpoint has an instance-wide request budget and concurrency cap; these are demo safeguards, not full production abuse protection. No neural model is trained or bundled in this repository.
-- The AI chatbot does not persist conversations. Avoid sensitive data and review provider retention and privacy terms before enabling external AI calls.\n- The Windows companion keeps settings encrypted with Windows DPAPI and does not upload folder listings or activity logs. Developer test workflows can execute project-controlled code; run them only in trusted folders.
+- The AI chatbot does not persist conversations. Avoid sensitive data and review provider retention and privacy terms before enabling external AI calls.
+- The Windows companion keeps settings encrypted with Windows DPAPI and does not upload folder listings or activity logs. Developer test workflows can execute project-controlled code; run them only in trusted folders.
 - Use API testing tools only against systems you own or are authorized to test.
 
 ## Author
