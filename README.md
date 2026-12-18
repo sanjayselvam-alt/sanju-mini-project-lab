@@ -4,7 +4,7 @@
 **Source repository:** https://github.com/sanjayselvam-alt/sanju-mini-project-lab  
 **Author:** Sanju
 
-A public collection of small, runnable developer tools, Python automation projects, browser workbenches, and a local AI chatbot starter.
+A public collection of small, runnable developer tools, Python automation projects, browser workbenches, and a Rust AI chatbot.
 
 ## Projects
 
@@ -18,7 +18,7 @@ A public collection of small, runnable developer tools, Python automation projec
 | JWT Security Workbench | Browser-local JWT decoder and claim/security inspector | [Live demo](jwt-workbench/) |
 | LeadFlow | Offline CSV lead follow-up queues and reports | [Source and guide](leadflow-automator/) |
 | Local AI Chat (Python) | Local Python chatbot with configurable OpenAI-compatible provider | [Source and guide](ai-chatbot-starter/) |
-| Sanju AI (Rust) | Axum chat server with offline TF-IDF-style retrieval and optional OpenAI-compatible model calls | [Source and guide](rust-ai-chatbot/) |
+| Sanju AI (Rust) | Rust/Axum RAG chatbot: local BM25 retrieval, optional semantic embeddings, and optional generative model integration | [Source and guide](rust-ai-chatbot/) |
 
 ## Quick start
 
@@ -61,7 +61,7 @@ The Python starter requires an AI provider key or a compatible local model serve
     cargo test
     cargo run
 
-Open http://127.0.0.1:8787. The default offline retrieval mode needs no provider credentials. To enable generative responses, configure an OpenAI-compatible endpoint on the server and set a separate CHAT_ACCESS_KEY. Provider keys must never be put in browser code or Git.
+Open http://127.0.0.1:8787. The default setup uses local BM25 retrieval and requires no provider credentials. Optional semantic search uses an OpenAI-compatible embeddings endpoint; optional generative answers use an OpenAI-compatible chat-completions endpoint. Both provider-backed features require a separate server-side CHAT_ACCESS_KEY. See the Rust chatbot guide for complete setup and privacy details.
 
 ## Browser demos
 
@@ -80,17 +80,17 @@ Every Python CLI project includes unit tests. Run tests from its project folder:
 
     python -m unittest discover -s tests -v
 
-GitHub Actions runs the test suites for LeadFlow, Local AI Chat, API Pulse, CSV Sentinel, and LogLens on pushes and pull requests. Browser apps also receive syntax/content checks in their deployment workflow.
+GitHub Actions runs the test suites for LeadFlow, Local AI Chat, API Pulse, CSV Sentinel, and LogLens on pushes and pull requests. The Rust workflow also runs formatting checks, unit tests, Clippy with warnings denied, and an optimized release build.
 
 ## Deployment
 
-The showcase and browser demos are deployed through GitHub Pages. The Rust chatbot backend is a separate service:
+The showcase and browser demos are deployed through GitHub Pages. The Rust chatbot backend is a separate Axum service and must be deployed to a Rust/container host; GitHub Pages cannot run the Rust server.
 
 - Website: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/
 - API Pulse demo: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/api-pulse/
 - CSV Sentinel demo: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/csv-sentinel/
 - LogLens demo: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/loglens/
-- Rust chatbot deployment: see the service link in the project directory once provisioned.
+- Rust chatbot source and deployment guide: rust-ai-chatbot/
 - Pages workflow: .github/workflows/pages.yml
 - Python source is available in this public repository; the Python CLIs run locally rather than on GitHub Pages.
 
@@ -101,8 +101,8 @@ The showcase and browser demos are deployed through GitHub Pages. The Rust chatb
 - LogLens reads local log files; review summaries before sharing because log messages may contain sensitive data.
 - Repo Doctor's browser edition does not upload selected files or execute project code.
 - JWT Security Workbench does not verify signatures or authenticate users. Never paste production tokens or secrets.
-- Sanju AI's offline mode uses lexical retrieval, not a trained model. Model mode sends prompts to the configured server-side provider and requires a separate chat access key.
-- The AI chatbot sends prompts to the provider configured on the local server. Avoid sensitive data and review the provider's data policy.
+- Sanju AI's default mode uses local BM25 retrieval only. Optional semantic mode sends the question and knowledge text to the configured embedding provider; generative mode sends prompts and retrieved context to the configured chat provider. No neural model is trained or bundled in this repository.
+- The AI chatbot does not persist conversations. Avoid sensitive data and review provider retention and privacy terms before enabling external AI calls.
 - Use API testing tools only against systems you own or are authorized to test.
 
 ## Author

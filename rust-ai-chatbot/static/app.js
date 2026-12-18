@@ -2,7 +2,7 @@
   const $ = (id) => document.getElementById(id);
   const messagesEl = $("messages"), form = $("form"), prompt = $("prompt"), send = $("send");
   const history = [];
-  let config = { mode: "demo", access_key_required: false };
+  let config = { mode: "demo", retrieval: "bm25", access_key_required: false };
 
   function bubble(role, content, sources = []) {
     const article = document.createElement("article");
@@ -17,7 +17,7 @@
       const details = document.createElement("div");
       details.className = "sources";
       const label = document.createElement("strong");
-      label.textContent = "Retrieved notes";
+      label.textContent = "Retrieved sources";
       details.append(label);
       for (const source of sources) {
         const tag = document.createElement("span");
@@ -35,17 +35,22 @@
       const response = await fetch("/api/config", { cache: "no-store" });
       if (!response.ok) throw new Error("Configuration endpoint unavailable");
       config = await response.json();
+      const semantic = config.retrieval === "semantic_embeddings";
+      const retrievalName = semantic ? "Semantic vectors" : "BM25 local search";
+      $("mode").textContent = (config.mode === "openai_compatible" ? "LLM" : "Offline") + " · " + retrievalName;
       if (config.mode === "openai_compatible") {
-        $("mode").textContent = "Model provider connected";
         $("mode").classList.add("model");
-        $("provider-title").textContent = "Configured language model";
-        $("provider-desc").textContent = "Prompts are sent to the provider selected by the server.";
-        if (config.access_key_required) $("access-wrap").classList.remove("hidden");
+        $("provider-title").textContent = semantic ? "Embeddings + generative model" : "Generative model + BM25";
+        $("provider-desc").textContent = semantic
+          ? "This server uses an embedding model for retrieval and a chat model for generated answers."
+          : "This server ranks local notes with BM25 and sends prompts to its configured chat model.";
       } else {
-        $("mode").textContent = "Offline RAG demo";
-        $("provider-title").textContent = "Local retrieval mode";
-        $("provider-desc").textContent = "No provider key or model hosting is needed for this preview.";
+        $("provider-title").textContent = semantic ? "Semantic embedding retrieval" : "Local BM25 retrieval";
+        $("provider-desc").textContent = semantic
+          ? "Question and knowledge notes are embedded by the configured provider; answers are retrieved passages, not generated."
+          : "No external model or embedding API is called. Local notes are ranked with BM25.";
       }
+      if (config.access_key_required) $("access-wrap").classList.remove("hidden");
     } catch {
       $("mode").textContent = "Service unavailable";
       $("provider-desc").textContent = "The server configuration could not be loaded.";
@@ -64,7 +69,7 @@
     send.textContent = "Thinking…";
     const placeholder = document.createElement("article");
     placeholder.className = "message assistant pending";
-    placeholder.textContent = "Searching notes…";
+    placeholder.textContent = config.retrieval === "semantic_embeddings" ? "Searching semantic vectors…" : "Searching knowledge…";
     messagesEl.append(placeholder);
     messagesEl.scrollTop = messagesEl.scrollHeight;
     const headers = { "Content-Type": "application/json" };
@@ -105,7 +110,7 @@
   $("clear").addEventListener("click", () => {
     history.length = 0;
     messagesEl.replaceChildren();
-    bubble("assistant", "New conversation. Ask about Rust, Cargo, HTTP APIs, SQL, Python, or RAG.");
+    bubble("assistant", "New conversation. Ask about Rust, Cargo, HTTP APIs, SQL, Python, RAG, embeddings, or AI provider security.");
     prompt.focus();
   });
 

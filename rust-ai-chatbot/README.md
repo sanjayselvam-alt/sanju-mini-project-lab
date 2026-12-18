@@ -1,101 +1,147 @@
-# Rust AI Chatbot — RAG + model-provider adapter
+# Sanju AI — Rust AI/ML Chatbot
 
 **Author:** Sanju  
-**Version:** 1.0.0  
-**Language:** Rust  
-**Web framework:** Axum  
-**Live preview:** deployed separately when the Render service is provisioned.
+**Version:** 2.0.0  
+**Primary language:** Rust  
+**HTTP framework:** Axum  
+**Project type:** Retrieval-augmented generation (RAG) chat application
 
-A small, production-minded learning project that demonstrates a Rust HTTP chat server, a local TF-IDF-style retriever, and an optional OpenAI-compatible Chat Completions adapter.
+Sanju AI is a Rust-based chat application with a local retrieval baseline, optional vector-embedding search, and an optional generative model adapter. The default setup is free to run locally and requires no API key.
 
-## What works
+## Capabilities
 
-- Responsive chat interface served by the Rust backend.
-- Offline preview mode that retrieves relevant sections from the bundled knowledge notes.
-- Lexical TF-IDF-style scoring over Rust, HTTP, SQL, Python, RAG and model-security notes.
-- Optional OpenAI-compatible model integration, including compatible local Ollama endpoints.
-- Server-side provider key; it is never returned to the browser.
-- A separate chat access key is required before model mode can start, so a public endpoint cannot silently expose a billable provider.
-- Request validation: only user/assistant roles, a maximum of 12 messages, 4,000 characters per message and a bounded JSON body.
-- Provider timeout, explicit CORS origins, no chat persistence and no request-body logging.
-- Unit tests for retrieval, input validation, and access-key comparison.
+- **Rust backend:** Axum, Tokio, Reqwest, Serde and Tower HTTP.
+- **Local knowledge retrieval:** BM25 ranking over the bundled Markdown knowledge base. This is the default, offline, zero-provider-cost search mode.
+- **Semantic retrieval (optional):** sends knowledge sections and the current question to an OpenAI-compatible embeddings endpoint; cosine similarity ranks the closest passages.
+- **Generative chat (optional):** sends bounded conversation history and retrieved context to an OpenAI-compatible chat-completions endpoint.
+- **Provider flexibility:** supports OpenAI-compatible hosted APIs and local servers such as Ollama when the selected models expose the compatible endpoints.
+- **In-memory embedding cache:** knowledge vectors are created lazily and cached for the lifetime of the process; they are not written to disk.
+- **Responsive web UI:** served by the Rust application itself.
+- **Server-side secrets:** provider credentials are never returned through the public configuration endpoint or embedded in browser files.
+- **Defensive request handling:** strict message roles, 12-message history, 4,000 characters per message, 12,000 total conversation characters, a 32 KB JSON body limit, explicit CORS origins and a 45-second provider timeout.
+- **Access gate:** a separate 24-character minimum chat key is required whenever generation or provider-backed embeddings are enabled.
+- **Privacy by default:** chat history exists in browser memory only; the backend does not persist conversations or log request bodies.
+
+## AI modes and honest boundaries
+
+| Configuration | Retrieval | Answer generation | Provider required |
+|---|---|---|---|
+| Default demo | Local BM25 keyword ranking | Returns retrieved source passages | No |
+| Demo + embedding model | Semantic vector search | Returns retrieved source passages | Embedding endpoint |
+| Model mode | BM25 by default, semantic when configured | Generative model response grounded with retrieved context | Chat-completions endpoint |
+
+The default BM25 search is a classical information-retrieval algorithm, not a trained neural model. Semantic mode uses vectors produced by the configured embedding model. Model mode uses a separately configured language model for answer generation. This repository does not train, fine-tune, or ship a neural network, and it does not claim offline generative AI.
 
 ## Run locally
 
 Requirements: stable Rust toolchain and Cargo.
 
-```bash
-cargo test
-cargo run
-```
+    cd rust-ai-chatbot
+    cargo fmt --all
+    cargo test
+    cargo run
 
 Open http://127.0.0.1:8787.
 
-The default `CHAT_MODE=demo` requires no provider account or API key. It returns retrieved local notes and clearly labels itself as retrieval-only, not a generative model.
+The default demo mode and blank AI_EMBEDDING_MODEL use local BM25 only. No model account, GPU, API key, or separate frontend server is required.
 
-## Connect a model provider
+## Enable semantic embedding search
 
-Set these variables on the server. Never put them in frontend JavaScript or commit them:
+Set the embedding model and access key in the server environment. Leave CHAT_MODE=demo to return retrieved passages without generated answers.
 
 | Variable | Example | Purpose |
 |---|---|---|
-| `CHAT_MODE` | `openai_compatible` | Enables model calls |
-| `AI_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible API base URL |
-| `AI_MODEL` | Provider model ID | Model name sent to provider |
-| `AI_API_KEY` | Secret value | Provider credential; optional for local Ollama |
-| `CHAT_ACCESS_KEY` | Random value, 24+ chars | Protects the public chat endpoint |
-| `ALLOWED_ORIGINS` | Comma-separated exact origins | CORS allowlist |
-| `HOST` | `127.0.0.1` | Bind host |
-| `PORT` | `8787` | Bind port; Render supplies this automatically |
+| AI_BASE_URL | https://api.openai.com/v1 | OpenAI-compatible API base |
+| AI_EMBEDDING_MODEL | Provider's embedding model ID | Enables semantic vector retrieval |
+| AI_API_KEY | Secret value | Provider credential, if required |
+| CHAT_ACCESS_KEY | Random secret, 24+ characters | Protects the endpoint that calls the provider |
 
-PowerShell example for a local Ollama-compatible endpoint:
+The embedding provider must support POST /embeddings and return indexed vectors in the OpenAI-compatible response shape. Knowledge passages are embedded once per running process and cached in memory; each chat question is embedded on demand. A process restart clears this cache and causes the knowledge passages to be embedded again.
 
-```powershell
-$env:CHAT_MODE="openai_compatible"
-$env:AI_BASE_URL="http://127.0.0.1:11434/v1"
-$env:AI_MODEL="llama3.2"
-$env:CHAT_ACCESS_KEY="use-a-random-secret-of-at-least-24-characters"
-cargo run
-```
+## Enable generative AI chat
 
-For a remote provider use HTTPS, add its key as a server environment secret, and keep the separate chat access key private. If you enable model mode on a public host, configure both keys in the hosting dashboard. Do not share either key in the repository or public issue tracker.
+Set the following on the server. Choose model IDs supported by your provider; the values below are examples, not universal model names.
+
+    CHAT_MODE=openai_compatible
+    AI_BASE_URL=https://api.openai.com/v1
+    AI_MODEL=your-chat-model
+    AI_EMBEDDING_MODEL=your-embedding-model
+    AI_API_KEY=your-provider-secret
+    CHAT_ACCESS_KEY=replace-with-a-random-secret-of-at-least-24-characters
+    ALLOWED_ORIGINS=https://your-approved-frontend.example
+    HOST=0.0.0.0
+    PORT=8787
+
+To use lexical retrieval with a generative model, leave AI_EMBEDDING_MODEL blank. To use semantic retrieval with a generative model, configure both model IDs. The same provider base URL and credential are used for embeddings and chat completions.
+
+### Local Ollama example
+
+A local Ollama server can be used when the chosen models expose the OpenAI-compatible endpoints. Example PowerShell:
+
+    $env:CHAT_MODE="openai_compatible"
+    $env:AI_BASE_URL="http://127.0.0.1:11434/v1"
+    $env:AI_MODEL="llama3.2"
+    $env:AI_EMBEDDING_MODEL="nomic-embed-text"
+    $env:CHAT_ACCESS_KEY="use-a-random-secret-of-at-least-24-characters"
+    cargo run
+
+Confirm the models are installed and the embedding endpoint is available in your Ollama version before enabling semantic mode.
+
+## Environment reference
+
+Copy .env.example as a local reference and set values in your shell or hosting provider. The application reads environment variables directly; it does not load a .env file itself.
+
+- CHAT_MODE: demo or openai_compatible.
+- AI_BASE_URL: provider's API base URL.
+- AI_MODEL: chat-completions model ID.
+- AI_EMBEDDING_MODEL: optional embedding model ID; blank means BM25.
+- AI_API_KEY: provider secret; optional for local unauthenticated services.
+- CHAT_ACCESS_KEY: at least 24 characters when any provider call is enabled.
+- ALLOWED_ORIGINS: comma-separated exact origins allowed by CORS.
+- HOST: bind address; use 0.0.0.0 for container hosting.
+- PORT: listen port; hosting platforms commonly inject this value.
+
+Remote providers must use HTTPS. Plain HTTP is accepted only for localhost/loopback.
 
 ## API
 
-- `GET /api/health` — liveness probe.
-- `GET /api/config` — public mode metadata; never returns provider credentials.
-- `POST /api/chat` — accepts a bounded conversation array and returns `answer`, `mode`, and retrieved `sources`.
+- GET /api/health — health probe.
+- GET /api/config — public mode and retrieval metadata; never returns secrets.
+- POST /api/chat — accepts a bounded conversation and returns answer, mode, retrieval, and sources.
 
-Example:
+Example request:
 
-```json
-{
-  "messages": [
-    { "role": "user", "content": "Explain Rust ownership." }
-  ]
-}
-```
+    {
+      "messages": [
+        { "role": "user", "content": "Explain Rust ownership." }
+      ]
+    }
 
-## Test and release checks
+## Verification
 
-```bash
-cargo fmt --all -- --check
-cargo test
-cargo clippy --all-targets -- -D warnings
-cargo build --release
-```
+    cargo fmt --all -- --check
+    cargo test
+    cargo clippy --all-targets -- -D warnings
+    cargo build --release
 
-The GitHub Actions workflow runs these checks for this project. The CI result is the authoritative compile/test verification.
+GitHub Actions runs formatting, tests, Clippy, and an optimized release build for this project. The workflow result is the authoritative compile verification.
 
-## Design and safety boundaries
+## Deployment notes
 
-- The bundled TF-IDF-style retrieval is a small lexical baseline, not a trained ML model and not semantic embedding search.
-- Generative answers require a configured external or locally hosted model provider.
-- No fine-tuning or model training is performed.
-- Conversations are in-memory in the browser only; the server has no chat database.
-- Provider prompts leave the app server when model mode is enabled. Review provider privacy and data-retention terms before sending sensitive information.
-- Public model mode requires a separate access key. It is not a full authentication system, abuse-prevention platform, or multi-tenant service.
-- No medical, financial, legal, or safety-critical advice should be used without independent verification.
+The Rust server must be deployed as a backend service; GitHub Pages only hosts static files and cannot run the Axum process. For a container host, build from this directory using the included Dockerfile. Set HOST=0.0.0.0, let the platform provide PORT, and keep provider credentials and the chat access key in the host's secret environment settings. Start with CHAT_MODE=demo for a no-provider-cost deployment.
+
+Do not enable provider-backed mode on a public service without setting a strong CHAT_ACCESS_KEY and a restrictive ALLOWED_ORIGINS value.
+
+## Privacy and limitations
+
+- In default demo mode, user messages are matched against bundled notes locally; no external AI service is contacted.
+- In semantic mode, the question and bundled knowledge passages are sent to the configured embedding provider. Document vectors are cached only in process memory.
+- In generative mode, the conversation and retrieved context are sent to the configured chat provider.
+- Conversations are not stored by this application. Refreshing the page clears browser-side history.
+- Provider retention, training, and privacy practices are controlled by the provider; review its terms before sending sensitive data.
+- The access key is a simple shared gate, not user accounts, identity management, rate limiting, or a full abuse-prevention system.
+- Retrieval scores are similarity/relevance estimates, not proof that a source is correct.
+- Do not use generated answers as the sole basis for medical, financial, legal, or safety-critical decisions.
 
 ## Author
 
