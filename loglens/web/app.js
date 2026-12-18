@@ -1,0 +1,20 @@
+(() => {
+ const $=id=>document.getElementById(id);let file=null,report=null;
+ $("file").addEventListener("change",()=>{file=$("file").files[0]||null;$("filename").textContent=file?file.name+" · "+(file.size/1024).toFixed(1)+" KB":"No file selected.";$("analyze").disabled=!file;});
+ $("sample").addEventListener("click",()=>{const sample="2026-12-18T10:00:00Z INFO application started\n2026-12-18T10:00:01Z ERROR database connection timeout\n2026-12-18T10:00:02Z WARN retry scheduled\n{\"timestamp\":\"2026-12-18T10:00:03Z\",\"level\":\"error\",\"message\":\"database connection timeout\"}\nnot a structured log record\n";file=new File([sample],"sample.log",{type:"text/plain"});$("filename").textContent="sample.log · built-in example";$("analyze").disabled=false;});
+ function parse(line){
+  const s=line.trim();if(!s)return null;
+  if(s.startsWith("{")){try{const o=JSON.parse(s);if(!o||Array.isArray(o)||typeof o!=="object")return null;let level=String(o.level??o.severity??o.log_level??"").trim().toUpperCase();if(level==="WARN")level="WARNING";if(!["TRACE","DEBUG","INFO","WARNING","ERROR","CRITICAL","FATAL"].includes(level))return null;return {level,message:String(o.message??o.msg??o.event??"(empty message)").replace(/\s+/g," ").trim()||"(empty message)"};}catch{return null;}}
+  const m=s.match(/^(?:\[[^\]]+\]\s*)?(?:\d{4}-\d\d-\d\d[T ][^\s]+\s+)?(TRACE|DEBUG|INFO|WARN(?:ING)?|ERROR|CRITICAL|FATAL)\b\s*(?::|\||-)?\s*(.*)$/i);if(!m)return null;let level=m[1].toUpperCase();if(level==="WARN")level="WARNING";return {level,message:m[2].replace(/\s+/g," ").trim()||"(empty message)"};
+ }
+ function analyze(text,name,top){
+  const lines=text.replace(/^\uFEFF/,"").split(/\r?\n/);const counts={},errors={},unparsed=[];let parsed=0,blank=0;
+  lines.forEach((line,index)=>{if(!line.trim()){blank++;return;}const item=parse(line);if(!item){unparsed.push({line:index+1,text:line.slice(0,300)});return;}parsed++;counts[item.level]=(counts[item.level]||0)+1;if(["ERROR","CRITICAL","FATAL"].includes(item.level)){const key=item.message;errors[key]=(errors[key]||0)+1;}});
+  const topErrors=Object.entries(errors).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,top).map(([message,count])=>({message,count}));
+  return {file:name,generated_at:new Date().toISOString(),total_lines:lines.length,parsed_lines:parsed,unparsed_lines:unparsed.length,blank_lines:blank,severity_counts:Object.fromEntries(Object.entries(counts).sort()),top_errors:topErrors,unparsed_samples:unparsed.slice(0,100)};
+ }
+ function metric(label,value){const div=document.createElement("article");div.className="metric";const span=document.createElement("span");span.textContent=label;const strong=document.createElement("strong");strong.textContent=value;div.append(span,strong);return div;}
+ function addList(id,items,format){const box=$(id);box.replaceChildren();if(!items.length){const p=document.createElement("p");p.className="empty";p.textContent="None";box.append(p);return;}items.forEach(item=>{const p=document.createElement("p");p.textContent=format(item);box.append(p);});}
+ $("analyze").addEventListener("click",async()=>{if(!file)return;if(file.size>5*1024*1024){alert("This demo accepts files up to 5 MB.");return;}const text=await file.text();report=analyze(text,file.name,Number($("top").value));$("results").classList.remove("hidden");$("summary").textContent=`${report.parsed_lines} parsed · ${report.unparsed_lines} unparsed · ${report.blank_lines} blank lines`;$("stats").replaceChildren(metric("TOTAL LINES",report.total_lines),metric("PARSED",report.parsed_lines),metric("UNPARSED",report.unparsed_lines),metric("BLANK",report.blank_lines));addList("errors",report.top_errors,x=>x.count+" × "+x.message);addList("unparsed",report.unparsed_samples,x=>"Line "+x.line+": "+x.text);$("results").scrollIntoView({behavior:"smooth",block:"start"});});
+ $("download").addEventListener("click",()=>{if(!report)return;const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="loglens-report.json";a.click();URL.revokeObjectURL(a.href);});
+})();
