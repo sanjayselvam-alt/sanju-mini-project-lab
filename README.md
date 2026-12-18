@@ -18,7 +18,7 @@ A public collection of small, runnable developer tools, Python automation projec
 | JWT Security Workbench | Browser-local JWT decoder and claim/security inspector | [Live demo](jwt-workbench/) |
 | LeadFlow | Offline CSV lead follow-up queues and reports | [Source and guide](leadflow-automator/) |
 | Local AI Chat (Python) | Local Python chatbot with configurable OpenAI-compatible provider | [Source and guide](ai-chatbot-starter/) |
-| Sanju AI (Rust) | Rust/Axum RAG chatbot: local BM25 retrieval, optional semantic embeddings, and optional generative model integration | [Source and guide](rust-ai-chatbot/) |
+| Sanju AI (Rust) | Rust/Axum RAG chatbot: local BM25 retrieval, optional semantic embeddings, and optional generative model integration | [Live chatbot](https://sanju-rust-ai-chatbot.onrender.com) · [Source and guide](rust-ai-chatbot/) |
 
 ## Quick start
 

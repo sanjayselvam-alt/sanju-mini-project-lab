@@ -4,7 +4,9 @@
 **Version:** 2.0.0  
 **Primary language:** Rust  
 **HTTP framework:** Axum  
-**Project type:** Retrieval-augmented generation (RAG) chat application
+**Project type:** Retrieval-augmented generation (RAG) chat application  
+**Live chatbot:** https://sanju-rust-ai-chatbot.onrender.com  
+**Hosting:** Render free web service, Singapore region; default offline BM25 demo mode
 
 Sanju AI is a Rust-based chat application with a local retrieval baseline, optional vector-embedding search, and an optional generative model adapter. The default setup is free to run locally and requires no API key.
 
@@ -128,7 +130,7 @@ GitHub Actions runs formatting, tests, Clippy, and an optimized release build fo
 
 ## Deployment notes
 
-The Rust server must be deployed as a backend service; GitHub Pages only hosts static files and cannot run the Axum process. For a container host, build from this directory using the included Dockerfile. Set HOST=0.0.0.0, let the platform provide PORT, and keep provider credentials and the chat access key in the host's secret environment settings. Start with CHAT_MODE=demo for a no-provider-cost deployment.
+The Rust server is deployed at https://sanju-rust-ai-chatbot.onrender.com. The current public instance runs the no-provider-cost BM25 demo mode. GitHub Pages only hosts static files and cannot run the Axum process. For a container host, build from this directory using the included Dockerfile. Set HOST=0.0.0.0, let the platform provide PORT, and keep provider credentials and the chat access key in the host's secret environment settings. Start with CHAT_MODE=demo for a no-provider-cost deployment.
 
 Do not enable provider-backed mode on a public service without setting a strong CHAT_ACCESS_KEY and a restrictive ALLOWED_ORIGINS value.
 
