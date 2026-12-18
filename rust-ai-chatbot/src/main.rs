@@ -80,7 +80,10 @@ impl ApiError {
     }
 
     fn unauthorized() -> Self {
-        Self(StatusCode::UNAUTHORIZED, "A valid chat access key is required.")
+        Self(
+            StatusCode::UNAUTHORIZED,
+            "A valid chat access key is required.",
+        )
     }
 
     fn provider_error() -> Self {
@@ -152,10 +155,7 @@ fn load_settings() -> Result<Settings, String> {
         let parsed = Url::parse(&base_url)
             .map_err(|_| "AI_BASE_URL must be an absolute HTTP(S) URL.".to_string())?;
         if parsed.scheme() != "https" {
-            let local_host = matches!(
-                parsed.host_str(),
-                Some("localhost" | "127.0.0.1" | "::1")
-            );
+            let local_host = matches!(parsed.host_str(), Some("localhost" | "127.0.0.1" | "::1"));
             if parsed.scheme() != "http" || !local_host {
                 return Err(
                     "Remote model providers must use HTTPS; plain HTTP is allowed only for localhost."
@@ -336,10 +336,7 @@ fn retrieve(query: &str) -> Vec<KnowledgeHit> {
         return Vec::new();
     }
 
-    let tokenized: Vec<Vec<String>> = chunks
-        .iter()
-        .map(|chunk| tokenize(&chunk.text))
-        .collect();
+    let tokenized: Vec<Vec<String>> = chunks.iter().map(|chunk| tokenize(&chunk.text)).collect();
 
     let mut document_frequency: HashMap<String, usize> = HashMap::new();
     for document in &tokenized {
@@ -363,10 +360,8 @@ fn retrieve(query: &str) -> Vec<KnowledgeHit> {
                 continue;
             }
             let df = *document_frequency.get(term).unwrap_or(&0) as f64;
-            let inverse_document_frequency =
-                ((1.0 + total_documents) / (1.0 + df)).ln() + 1.0;
-            score += (frequency as f64 / document.len() as f64)
-                * inverse_document_frequency;
+            let inverse_document_frequency = ((1.0 + total_documents) / (1.0 + df)).ln() + 1.0;
+            score += (frequency as f64 / document.len() as f64) * inverse_document_frequency;
         }
 
         if score > 0.02 {
@@ -396,9 +391,8 @@ fn demo_reply(query: &str, hits: &[KnowledgeHit]) -> String {
         );
     }
 
-    let mut answer = String::from(
-        "I searched the local knowledge notes and found these relevant sections:\n",
-    );
+    let mut answer =
+        String::from("I searched the local knowledge notes and found these relevant sections:\n");
     for hit in hits {
         answer.push_str(&format!("\n### {}\n{}\n", hit.title, hit.text));
     }
@@ -450,7 +444,10 @@ async fn call_model(
         request = request.bearer_auth(&state.settings.api_key);
     }
 
-    let response = request.send().await.map_err(|_| ApiError::provider_error())?;
+    let response = request
+        .send()
+        .await
+        .map_err(|_| ApiError::provider_error())?;
     if !response.status().is_success() {
         return Err(ApiError::provider_error());
     }
@@ -489,7 +486,11 @@ async fn chat(
     }
 
     validate_messages(&payload.messages)?;
-    let query = &payload.messages.last().expect("validated non-empty").content;
+    let query = &payload
+        .messages
+        .last()
+        .expect("validated non-empty")
+        .content;
     let hits = retrieve(query);
     let sources = hits.iter().map(|hit| hit.title.clone()).collect();
 
@@ -532,13 +533,11 @@ fn build_app(state: Arc<AppState>, origins: &[String]) -> Router {
 }
 
 async fn run() -> Result<(), Box<dyn Error>> {
-    let settings = load_settings()
-        .map_err(|message| io::Error::new(io::ErrorKind::InvalidInput, message))?;
+    let settings =
+        load_settings().map_err(|message| io::Error::new(io::ErrorKind::InvalidInput, message))?;
 
     let address: SocketAddr = format!("{}:{}", settings.host, settings.port).parse()?;
-    let client = Client::builder()
-        .timeout(Duration::from_secs(45))
-        .build()?;
+    let client = Client::builder().timeout(Duration::from_secs(45)).build()?;
 
     let state = Arc::new(AppState {
         settings: settings.clone(),
@@ -625,8 +624,14 @@ mod tests {
 
     #[test]
     fn access_key_comparison_checks_values() {
-        assert!(constant_time_eq("a-long-access-key-value", "a-long-access-key-value"));
-        assert!(!constant_time_eq("wrong-access-key", "a-long-access-key-value"));
+        assert!(constant_time_eq(
+            "a-long-access-key-value",
+            "a-long-access-key-value"
+        ));
+        assert!(!constant_time_eq(
+            "wrong-access-key",
+            "a-long-access-key-value"
+        ));
     }
 
     #[test]
