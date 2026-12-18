@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="A local-first Python AI chatbot starter with server-side API keys and an OpenAI-compatible provider adapter.">
+  <title>Local AI Chat — Sanju</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="#"><span class="mark">S</span><span>SANJU <small>AI LAB</small></span></a>
+      <span class="secure"><span></span> LOCAL SESSION</span>
+    </header>
+    <section class="intro">
+      <p class="eyebrow">PYTHON · API INTEGRATION · AI</p>
+      <h1>A focused space<br><em>for better questions.</em></h1>
+      <p class="lead">A lightweight AI chat starter with a Python server, provider configuration and a privacy-conscious browser interface.</p>
+    </section>
+    <section class="chat-card" aria-label="Chat interface">
+      <div class="chat-head"><div><strong>Assistant</strong><small>Responses from your configured AI provider</small></div><button id="clear" class="quiet" type="button">Clear chat</button></div>
+      <div id="messages" class="messages" aria-live="polite">
+        <article class="message assistant"><span class="role">ASSISTANT</span><p>Hi! Ask a question to test your local AI connection. Your API key stays on the Python server.</p></article>
+      </div>
+      <form id="chat-form" class="composer">
+        <label class="sr-only" for="prompt">Your message</label>
+        <textarea id="prompt" rows="2" maxlength="4000" placeholder="Write a message…" required></textarea>
+        <div class="composer-foot"><span id="hint">Up to 4,000 characters · Session-only history</span><button id="send" type="submit">Send <span aria-hidden="true">↗</span></button></div>
+      </form>
+      <p id="status" class="status" role="status">Connect an AI provider using the local setup instructions.</p>
+    </section>
+    <footer><span>Built by Sanju</span><span>Local-first · No chat persistence · No browser API key</span></footer>
+  </main>
+</body>
+</html>
