@@ -1,23 +1,23 @@
 # Sanju AI ↔ CHIMK provider setup
 
-**Last verified:** 18 December 2026  
-**Status:** Sanju AI is deployed and configured for the CHIMK gateway. CHIMK is live. Real Gemini responses remain blocked by the missing `GOOGLE_API_KEY` on CHIMK.
+**Updated:** 18 December 2026  
+**Model route:** `pollinations/openai-fast`  
+**Provider credential:** none required for this fallback  
+**Verification:** adapter and gateway mock tests are included; a real upstream completion still needs verification after deployment.
 
 ## Architecture
 
-1. Browser sends a message to Sanju AI's `POST /api/chat` with its separate `CHAT_ACCESS_KEY`.
-2. Sanju AI retrieves up to three local knowledge passages using BM25.
-3. Sanju AI puts those passages in its system context and calls CHIMK.
-4. CHIMK validates the server-to-server bearer key, routes on the `gemini/` prefix, and calls Google Gemini with CHIMK's server-side `GOOGLE_API_KEY`.
-5. CHIMK returns an OpenAI Chat Completions-compatible response. Sanju AI extracts `choices[0].message.content`.
+1. The browser sends a message to Sanju AI's `POST /api/chat` with the separate `CHAT_ACCESS_KEY`.
+2. Sanju AI retrieves up to three local knowledge passages with BM25.
+3. Sanju AI sends the conversation and retrieved context to CHIMK.
+4. CHIMK validates the private service bearer key and routes `pollinations/openai-fast` to Pollinations' anonymous OpenAI-compatible endpoint.
+5. CHIMK returns `choices[0].message.content` to Sanju AI.
 
 ```text
-Browser → Sanju AI /api/chat → local BM25 → CHIMK /api/v1/chat/completions → Gemini
+Browser → Sanju AI /api/chat → local BM25 → CHIMK /api/v1/chat/completions → Pollinations anonymous text API
 ```
 
-Sanju AI does not call Google directly. The Gemini provider key is stored only on CHIMK. The gateway is stateless and does not persist submitted messages.
-
-## Current deployment configuration
+## Current Render settings
 
 | Setting | Value / purpose |
 |---|---|
@@ -25,43 +25,32 @@ Sanju AI does not call Google directly. The Gemini provider key is stored only o
 | CHIMK | https://chimk-ai-live-xmte.onrender.com |
 | `CHAT_MODE` | `openai_compatible` |
 | `AI_BASE_URL` | `https://chimk-ai-live-xmte.onrender.com/api/v1` |
-| `AI_MODEL` | `gemini/gemini-3.5-flash-lite` at last configuration |
-| `AI_API_KEY` | Private CHIMK gateway bearer secret; same as CHIMK `CHIMK_SERVICE_API_KEY` |
+| `AI_MODEL` | `pollinations/openai-fast` |
+| `AI_API_KEY` | Private CHIMK gateway bearer credential used by Sanju |
 | `CHAT_ACCESS_KEY` | Separate Sanju UI access key |
 | `AI_EMBEDDING_MODEL` | Blank; local BM25 retrieval |
 
-Sanju's deployed `GET /api/config` response:
+No Google provider key is required for this fallback. Optional Gemini/OpenAI/Anthropic credentials belong only in CHIMK Render if those providers are selected later.
 
-```json
-{
-  "mode": "openai_compatible",
-  "model_configured": true,
-  "access_key_required": true,
-  "retrieval": "bm25"
-}
-```
+## Pollinations endpoint
 
-This confirms Sanju's local provider mode and retrieval setting. It does not prove that CHIMK has a working upstream Google key.
+CHIMK sends an OpenAI-compatible request to `POST https://text.pollinations.ai/openai` with `model`, `messages` and `stream: false`. The adapter deliberately sends no Authorization header. The chosen model is `openai-fast`, listed in the legacy model catalogue as an anonymous-tier text model.
 
-## Secret separation
+The newer `gen.pollinations.ai` API is separate and requires a key. This integration uses the legacy anonymous hostname; do not switch to the new host without configuring a key.
 
-- CHIMK Render `CHIMK_SERVICE_API_KEY`: backend-to-backend bearer key.
-- Sanju AI Render `AI_API_KEY`: same key for outbound requests from Sanju to CHIMK.
-- CHIMK Render `GOOGLE_API_KEY`: actual Gemini credential; **missing at last audit**.
-- Sanju AI Render `CHAT_ACCESS_KEY`: user-facing gate entered in the Sanju UI.
+## Privacy and reliability
 
-Keep all values in Render environment settings. Never copy them into this document or source control. Rotate the shared bridge key on both services together if exposed.
+Chat messages and retrieved knowledge snippets leave CHIMK and are sent to a third-party anonymous inference endpoint. No-key access does not mean local or confidential processing. Do not send credentials, personal secrets, sensitive records or confidential work content through this path. Review provider policies before sending non-public information.
 
-## Enable model responses
+The anonymous endpoint is shared, best-effort and may be rate-limited or become unavailable without notice. It has no SLA. Use it for non-sensitive demo traffic only; otherwise add a server-side provider credential or use BM25 retrieval-only mode.
 
-Add `GOOGLE_API_KEY` as a secret in [CHIMK Render Environment](https://dashboard.render.com/web/srv-dcht31hksfps73ad3mq0), then deploy CHIMK. Create the key in [Google AI Studio](https://aistudio.google.com/app/apikey). Confirm that the chosen model is available to the Google project and review quota, billing and data-use terms. The configured `gemini/gemini-3.5-flash-lite` route may need updating if this model is unavailable to that project.
+## Verification checklist
 
-After redeployment, make an authenticated gateway request from a trusted server/shell and verify a generated answer. Then test Sanju AI from its UI using its own chat access key. A passing health check is not a model-completion test.
+- [x] Sanju AI is configured for OpenAI-compatible mode and CHIMK as its base URL.
+- [x] CHIMK gateway is protected by a private service bearer key.
+- [x] CHIMK implements `pollinations/` routing without a provider secret.
+- [x] Unit tests check the anonymous payload and verify no upstream Authorization header is sent.
+- [ ] Confirm the updated CHIMK and Sanju Render deployments are live.
+- [ ] Send a real test prompt through Sanju AI and verify an upstream-generated response.
 
-## API and operational boundaries
-
-The CHIMK endpoint is `POST /api/v1/chat/completions`; it expects `Authorization: Bearer <CHIMK_SERVICE_API_KEY>`, a `model` string and a `messages` array. It accepts up to 12 messages and 20,000 total message characters. It is non-streaming and returns an OpenAI-compatible `choices[0].message.content` field. It does not create a CHIMK account session or store bridge messages.
-
-The full API contract, environment map, error responses, test checklist and Free-plan warnings are in [CHIMK's integration runbook](https://github.com/sanjayselvam-alt/chimk-ai-agent/blob/main/docs/SANJU_AI_INTEGRATION.md).
-
-Both services are Render Free; cold starts are possible. Render Free PostgreSQL expires 30 days after creation. Check the database expiry date and migrate before storing important data.
+A mock CI pass and healthy endpoint do not prove third-party generation works.

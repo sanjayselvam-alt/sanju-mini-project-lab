@@ -18,7 +18,7 @@ A public collection of small, runnable developer tools, Python automation projec
 | JWT Security Workbench | Browser-local JWT decoder and claim/security inspector | [Live demo](jwt-workbench/) |
 | LeadFlow | Offline CSV lead follow-up queues and reports | [Source and guide](leadflow-automator/) |
 | Local AI Chat (Python) | Local Python chatbot with configurable OpenAI-compatible provider | [Source and guide](ai-chatbot-starter/) |
-| Sanju AI (Rust) | Rust/Axum RAG chatbot: local BM25 retrieval and deployed CHIMK model-gateway integration (Gemini credential still required) | [Live chatbot](https://sanju-rust-ai-chatbot.onrender.com) · [Source and guide](rust-ai-chatbot/) · [CHIMK bridge guide](rust-ai-chatbot/CHIMK_PROVIDER.md) |
+| Sanju AI (Rust) | Rust/Axum RAG chatbot: local BM25 retrieval and deployed CHIMK model-gateway integration with Pollinations anonymous fallback | [Live chatbot](https://sanju-rust-ai-chatbot.onrender.com) · [Source and guide](rust-ai-chatbot/) · [CHIMK bridge guide](rust-ai-chatbot/CHIMK_PROVIDER.md) |
 
 ## Quick start
 
@@ -84,7 +84,7 @@ GitHub Actions runs the test suites for LeadFlow, Local AI Chat, API Pulse, CSV 
 
 ## Deployment
 
-The showcase and browser demos are deployed through GitHub Pages. The Rust chatbot backend is a separate Axum service deployed on Render; GitHub Pages cannot run the Rust server. The live Sanju AI service is configured to call the protected CHIMK gateway. The provider-mode configuration is live, but actual Gemini responses remain pending until CHIMK receives a Google `GOOGLE_API_KEY` and a live completion is verified.
+The showcase and browser demos are deployed through GitHub Pages. The Rust chatbot backend is a separate Axum service deployed on Render; GitHub Pages cannot run the Rust server. Sanju AI is configured to call the protected CHIMK gateway, which now includes Pollinations' no-key anonymous `openai-fast` fallback. It does not need a Google API key, but an actual upstream model completion still needs verification and may be rate-limited.
 
 - Website: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/
 - API Pulse demo: https://sanjayselvam-alt.github.io/sanju-mini-project-lab/api-pulse/
@@ -115,4 +115,4 @@ GitHub: https://github.com/sanjayselvam-alt
 
 ## Live AI provider integration status
 
-Sanju AI's Render service is configured for the CHIMK gateway. Its public `GET /api/config` response verifies provider mode, an enabled access-key gate and local BM25 retrieval. CHIMK's public health endpoint also returns OK. This verifies deployment and configuration, **not** successful Gemini generation: CHIMK still needs a Google `GOOGLE_API_KEY`. See [the bridge runbook](rust-ai-chatbot/CHIMK_PROVIDER.md) before rotating secrets or claiming that the end-to-end test has passed.
+Sanju AI's Render service is configured for the CHIMK gateway and the `pollinations/openai-fast` route. Its public `GET /api/config` response verifies provider mode, access-key gating and local BM25 retrieval. CHIMK's health endpoint verifies API availability. These checks do not prove a live upstream completion; the anonymous service is shared and may be rate-limited. See [the bridge runbook](rust-ai-chatbot/CHIMK_PROVIDER.md) for privacy and availability caveats.

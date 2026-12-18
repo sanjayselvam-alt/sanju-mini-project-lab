@@ -135,17 +135,17 @@ GitHub Actions runs formatting, tests, Clippy, and an optimized release build fo
 
 ## Deployment notes
 
-The Rust server is deployed at https://sanju-rust-ai-chatbot.onrender.com. Its Render environment uses `CHAT_MODE=openai_compatible` and sends provider requests to the CHIMK gateway at `https://chimk-ai-live-xmte.onrender.com/api/v1`. The model route configured at the last audit is `gemini/gemini-3.5-flash-lite`. Sanju AI uses a private CHIMK gateway key in `AI_API_KEY`; the user-facing `CHAT_ACCESS_KEY` is separate.
+The Rust server is deployed at https://sanju-rust-ai-chatbot.onrender.com. Its Render environment uses `CHAT_MODE=openai_compatible` and sends provider requests to the CHIMK gateway at `https://chimk-ai-live-xmte.onrender.com/api/v1`. The selected model route is `pollinations/openai-fast`, which uses the legacy anonymous Pollinations text endpoint without a provider API key. Sanju AI's `AI_API_KEY` remains the private CHIMK gateway bearer credential; the user-facing `CHAT_ACCESS_KEY` is separate.
 
-The public `GET /api/config` response confirms provider mode, an enabled access-key gate and BM25 retrieval. CHIMK's `GET /health` endpoint is healthy. However, CHIMK's `GOOGLE_API_KEY` was absent at the last audit, so actual Gemini generation is **not yet verified**. Do not describe the bridge as fully operational until a successful authenticated provider request has returned an answer.
+The public `GET /api/config` response confirms provider mode, access-key gating and BM25 retrieval. CHIMK's `GET /health` endpoint verifies API health. These checks do not prove a live Pollinations completion. The anonymous endpoint is shared, best-effort and may be throttled. Do not describe the answer path as verified until a real chat request returns a generated response.
 
-GitHub Pages only hosts static files and cannot run the Axum process. For a separate container host, build from this directory using the included Dockerfile. Set `HOST=0.0.0.0`, let the platform provide `PORT`, and keep the provider/gateway secret and UI chat access key in the host's secret environment settings. Start with `CHAT_MODE=demo` for a no-provider-cost deployment.
+GitHub Pages only hosts static files and cannot run the Axum process. For a separate container host, build from this directory using the included Dockerfile. Set `HOST=0.0.0.0`, let the platform provide `PORT`, and keep the gateway secret and UI chat access key in the host's secret environment settings. Start with `CHAT_MODE=demo` for a no-provider-cost local retrieval deployment.
 
 Do not enable provider-backed mode on a public service without setting a strong CHAT_ACCESS_KEY and a restrictive ALLOWED_ORIGINS value.
 
 ## CHIMK provider bridge
 
-The live bridge contract, exact Render variable mapping, request/response example, authentication boundary, free-plan limitations and verification checklist are documented in [CHIMK_PROVIDER.md](CHIMK_PROVIDER.md). Sanju AI performs local BM25 retrieval, adds the matching passages to the model context, and calls CHIMK's protected OpenAI-compatible endpoint. CHIMK routes the request to its configured Gemini provider. The Google provider key is stored only on CHIMK; Sanju AI's `AI_API_KEY` is the separate bridge bearer secret.
+The live bridge contract, exact Render variable mapping, request/response example, authentication boundary, privacy considerations and verification checklist are documented in [CHIMK_PROVIDER.md](CHIMK_PROVIDER.md). Sanju AI performs local BM25 retrieval, adds the matching passages to the model context, and calls CHIMK's protected OpenAI-compatible endpoint. CHIMK forwards the request to Pollinations' anonymous text endpoint; no provider key is required. Sanju AI's `AI_API_KEY` remains the separate bridge bearer secret.
 
 ## Privacy and limitations
 
