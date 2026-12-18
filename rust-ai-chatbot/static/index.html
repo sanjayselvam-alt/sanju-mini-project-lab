@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d18">
-<meta name="description" content="Sanju AI is a Rust RAG chatbot with BM25 retrieval, optional semantic embeddings and configurable model providers.">
+<meta name="description" content="Sanju AI is a Rust RAG chatbot connected to the protected CHIMK AI gateway.">
 <title>Sanju AI — Rust RAG Chatbot</title>
 <link rel="stylesheet" href="/styles.css">
 <script defer src="/app.js"></script>
 </head>
 <body>
 <header>
-  <a class="brand" href="https://sanjayselvam-alt.github.io/sanju-mini-project-lab/">SANJU <span>/</span> RUST AI LAB</a>
+  <a class="brand" href="https://sanjayselvam-alt.github.io/sanju-mini-project-lab/">SANJU <span>/</span> CHIMK AI LAB</a>
   <span id="mode" class="mode">Connecting…</span>
 </header>
 <main>
   <section class="intro">
     <p class="eyebrow">RUST · RAG · BM25 · VECTOR EMBEDDINGS · LLM</p>
     <h1>A practical AI assistant,<br><em>built with Rust.</em></h1>
-    <p class="lead">Start with private, local knowledge retrieval. Add semantic embeddings and a generative model through server-side provider settings when you are ready.</p>
+    <p class="lead">Sanju AI uses local knowledge retrieval to ground your questions, then routes model requests through the protected CHIMK AI gateway. Both services remain separately hosted and connect server-to-server.</p>
   </section>
   <section class="workspace">
     <aside class="side">
@@ -28,7 +28,7 @@
       </div>
       <div class="status-card">
         <span class="status-dot"></span>
-        <div><strong id="provider-title">Local BM25 retrieval</strong><p id="provider-desc">No external model or embedding API is needed for the default preview.</p></div>
+        <div><strong id="provider-title">Local BM25 retrieval</strong><p id="provider-desc">Sanju AI connects to CHIMK for model generation when provider mode is enabled.</p></div>
       </div>
       <label id="access-wrap" class="access hidden" for="access-key">Chat access key
         <input id="access-key" type="password" autocomplete="off" placeholder="Server access key">

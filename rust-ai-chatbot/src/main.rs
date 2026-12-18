@@ -816,6 +816,10 @@ fn build_app(state: Arc<AppState>, origins: &[String]) -> Router {
             HeaderValue::from_static("DENY"),
         ))
         .layer(SetResponseHeaderLayer::overriding(
+            HeaderName::from_static("strict-transport-security"),
+            HeaderValue::from_static("max-age=31536000; includeSubDomains"),
+        ))
+        .layer(SetResponseHeaderLayer::overriding(
             HeaderName::from_static("content-security-policy"),
             HeaderValue::from_static("default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"),
         ))
@@ -972,7 +976,16 @@ mod tests {
             )
             .await
             .unwrap();
+        let hsts = response
+            .headers()
+            .get("strict-transport-security")
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_string);
         let (status, body) = read_json(response).await;
+        assert_eq!(
+            hsts.as_deref(),
+            Some("max-age=31536000; includeSubDomains")
+        );
         assert_eq!(status, StatusCode::OK);
         assert_eq!(body["ok"], true);
         assert_eq!(body["service"], "rust-ai-chatbot");

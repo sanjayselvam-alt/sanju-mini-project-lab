@@ -50,7 +50,18 @@ The anonymous endpoint is shared, best-effort and may be rate-limited or become 
 - [x] CHIMK gateway is protected by a private service bearer key.
 - [x] CHIMK implements `pollinations/` routing without a provider secret.
 - [x] Unit tests check the anonymous payload and verify no upstream Authorization header is sent.
-- [ ] Confirm the updated CHIMK and Sanju Render deployments are live.
-- [ ] Send a real test prompt through Sanju AI and verify an upstream-generated response.
+- [x] CHIMK Render deployment is live and its public health endpoint responds.
+- [x] Sanju AI Render deployment is live and its provider configuration reports OpenAI-compatible mode with access-key gating.
+- [x] Sanju AI's configured model route is `pollinations/openai-fast`.
+- [ ] Send a real test prompt through Sanju AI and verify an upstream-generated response. This still requires an authenticated UI test; mock tests and health checks do not prove a real provider completion.
 
 A mock CI pass and healthy endpoint do not prove third-party generation works.
+
+
+## User-facing integration
+
+The Sanju AI header now identifies the CHIMK connection when generative mode is enabled. The browser continues to call only Sanju AI; the CHIMK bearer credential stays between the two servers. Sanju AI also adds an HSTS response header so browsers remember HTTPS for the hosted service.
+
+## Transport and storage protection
+
+The CHIMK application now requires TLS for remote PostgreSQL connections. The managed Render Postgres service provides AES-256 encryption at rest; Render documents TLS for external database connections and optional TLS for internal connections. The database is on Render Free and expires on 16 January 2027; do not use it as permanent storage.

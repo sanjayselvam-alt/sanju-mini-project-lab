@@ -37,14 +37,14 @@
       config = await response.json();
       const semantic = config.retrieval === "semantic_embeddings";
       const retrievalName = semantic ? "Semantic vectors" : "BM25 local search";
-      const modeName = config.mode === "openai_compatible" ? "LLM" : semantic ? "Embedding provider" : "Offline";
+      const modeName = config.mode === "openai_compatible" ? "CHIMK AI · LLM" : semantic ? "Embedding provider" : "Offline";
       $("mode").textContent = modeName + " · " + retrievalName;
       if (config.mode === "openai_compatible") {
         $("mode").classList.add("model");
-        $("provider-title").textContent = semantic ? "Embeddings + generative model" : "Generative model + BM25";
+        $("provider-title").textContent = semantic ? "CHIMK AI gateway · semantic + generative model" : "CHIMK AI gateway · generative model + BM25";
         $("provider-desc").textContent = semantic
-          ? "This server uses an embedding model for retrieval and a chat model for generated answers."
-          : "This server ranks local notes with BM25 and sends prompts to its configured chat model.";
+          ? "Sanju AI retrieves relevant knowledge with semantic vectors and routes generation through the protected CHIMK AI gateway."
+          : "Sanju AI retrieves relevant local notes with BM25, then routes the prompt and context through the protected CHIMK AI gateway.";
       } else {
         $("provider-title").textContent = semantic ? "Semantic embedding retrieval" : "Local BM25 retrieval";
         $("provider-desc").textContent = semantic
