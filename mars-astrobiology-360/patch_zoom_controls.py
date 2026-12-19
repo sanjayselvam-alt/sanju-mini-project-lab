@@ -178,8 +178,8 @@ def main() -> None:
         raise SystemExit("Could not safely identify the original Mars zoom handlers; refusing to alter the app")
 
     # Remove any accidental blank line left where the paired old handlers were replaced.
-    if "ut(toastTimer)" in module_source:
-        raise SystemExit("Malformed trailing toast fragment remains in Mars module")
+    if "clearTimeout(toastTimer);toastTimer=setTimeout" not in module_source:
+        raise SystemExit("Recovered toast helper continuation is incomplete")
     if "setTab('overview')" not in module_source:
         raise SystemExit("Mars startup call is missing after repairing the module footer")
     module_source = module_source.replace(NEW_HELPER_AND_HANDLERS + "\n\n", NEW_HELPER_AND_HANDLERS + "\n")
