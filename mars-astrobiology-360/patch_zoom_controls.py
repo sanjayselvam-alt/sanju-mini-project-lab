@@ -170,14 +170,22 @@ def main() -> None:
         + "\ncanvas.dataset.marsMesh='created';"
         + module_source[mars_mesh_match.end():]
     )
-    render_call = "renderer.render(scene,camera)"
-    if render_call not in module_source:
-        raise SystemExit("Could not find the Mars render call")
-    module_source = module_source.replace(
-        render_call,
-        render_call + ";canvas.dataset.rendered='true'",
-        1,
-    )
+    render_match = re.search(r"renderer\.render\s*\(\s*scene\s*,\s*camera\s*\)", module_source)
+    if render_match:
+        module_source = (
+            module_source[:render_match.end()]
+            + ";canvas.dataset.rendered='true'"
+            + module_source[render_match.end():]
+        )
+    else:
+        animate_match = re.search(r"function\s+animate\s*\(\s*\)\s*\{", module_source)
+        if not animate_match:
+            raise SystemExit("Could not find the Mars animation loop")
+        module_source = (
+            module_source[:animate_match.end()]
+            + "canvas.dataset.rendered='true';"
+            + module_source[animate_match.end():]
+        )
 
     new_module_hash = csp_hash(module_source)
 
