@@ -61,8 +61,16 @@ def main() -> None:
     if CORRUPT_MODULE_TAIL in module_source:
         tail_index = module_source.index(CORRUPT_MODULE_TAIL)
         valid_prefix = module_source[:tail_index]
-        if not valid_prefix.rstrip().endswith("setTab('overview');"):
-            raise SystemExit("Malformed module tail is not after expected app startup; refusing to truncate")
+        last_startup = valid_prefix.rfind("setTab('overview');")
+        duplicate_footer = module_source[tail_index:]
+        if (
+            tail_index < int(len(module_source) * 0.75)
+            or last_startup < len(module_source) - 2048
+            or "function resize()" not in duplicate_footer
+            or "requestAnimationFrame(animate)" not in duplicate_footer
+            or "setTab('overview');" not in duplicate_footer
+        ):
+            raise SystemExit("Malformed fragment is not the duplicated module footer; refusing to truncate")
         module_source = valid_prefix.rstrip() + "\n"
     elif "ut(toastTimer)" in module_source:
         raise SystemExit("Unexpected malformed toast fragment in Mars module; refusing to alter the app")
