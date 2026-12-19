@@ -67,6 +67,8 @@ jobs:
           test -s index.html
           test -s mars-astrobiology-360/index.html
           test -s mars-astrobiology-360/mars-app.gz.b64
+          test -s mars-astrobiology-360/assets/mars-viking-mdim21-color.jpg
+          test -s mars-astrobiology-360/assets/mola-meg016-height.webp
           python - <<'PY'
           import base64, gzip, hashlib, re
           from pathlib import Path
@@ -76,6 +78,11 @@ jobs:
           payload = gzip.decompress(base64.b64decode(Path("mars-astrobiology-360/mars-app.gz.b64").read_text(encoding="ascii")))
           app_html = payload.decode("utf-8")
           assert "Mars Astrobiology 360" in app_html
+          assert "Viking MDIM 2.1" in app_html
+          assert "MOLA MEGDR" in app_html
+          assert "makeMarsTexture" not in app_html, "Procedural surface code must not ship"
+          assert "mars-viking-mdim21-color.jpg" in app_html
+          assert "mola-meg016-height.webp" in app_html
           assert 'http-equiv="Content-Security-Policy"' in loader
 
           def csp_hash(source):
@@ -91,8 +98,12 @@ jobs:
               assert match, f"Missing application {script_type} script"
               assert csp_hash(match.group(1)) in loader, f"Application {script_type} CSP hash is stale"
 
-          print("Mars module payload and all hash-based CSP script allowances validated.")
+          module_script = re.search(r'<script type="module">(.*?)</script>', app_html, re.S)
+          assert module_script, "Missing browser module script"
+          Path("/tmp/mars-app-module.mjs").write_text(module_script.group(1), encoding="utf-8")
+          print("Mars scientific datasets, payload and all hash-based CSP allowances validated.")
           PY
+          node --check /tmp/mars-app-module.mjs
           test -s repo-doctor/index.html
           test -s repo-doctor/app.js
           test -s repo-doctor/styles.css
@@ -163,6 +174,8 @@ jobs:
           cp repo-doctor/index.html repo-doctor/app.js repo-doctor/styles.css _site/repo-doctor/
           mkdir -p _site/mars-astrobiology-360
           cp mars-astrobiology-360/index.html mars-astrobiology-360/mars-app.gz.b64 _site/mars-astrobiology-360/
+          mkdir -p _site/mars-astrobiology-360/assets
+          cp mars-astrobiology-360/assets/mars-viking-mdim21-color.jpg mars-astrobiology-360/assets/mola-meg016-height.webp _site/mars-astrobiology-360/assets/
           mkdir -p _site/api-workbench
           cp api-workbench/index.html api-workbench/app.js api-workbench/engine.mjs api-workbench/styles.css _site/api-workbench/
           mkdir -p _site/jwt-workbench
