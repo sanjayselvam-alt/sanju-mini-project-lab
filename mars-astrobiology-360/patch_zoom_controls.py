@@ -154,6 +154,31 @@ def main() -> None:
         raise SystemExit("Mars startup call is missing after repairing the module footer")
     module_source = module_source.replace(NEW_HELPER_AND_HANDLERS + "\n\n", NEW_HELPER_AND_HANDLERS + "\n")
     app_html = app_html[:module_match.start(1)] + module_source + app_html[module_match.end(1):]
+    renderer_line = "const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, powerPreference:'high-performance'});"
+    if renderer_line not in module_source:
+        raise SystemExit("Could not find Three.js WebGL renderer constructor")
+    module_source = module_source.replace(
+        renderer_line,
+        renderer_line + "\ncanvas.dataset.rendererStatus='created';",
+        1,
+    )
+    mesh_line = "const mars = new THREE.Mesh(marsGeometry,marsMaterial);marsGroup.add(mars);"
+    if mesh_line not in module_source:
+        raise SystemExit("Could not find the Mars globe mesh creation")
+    module_source = module_source.replace(
+        mesh_line,
+        mesh_line + "\ncanvas.dataset.marsMesh='created';",
+        1,
+    )
+    animate_line = "function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();"
+    if animate_line not in module_source:
+        raise SystemExit("Could not find the Mars render loop")
+    module_source = module_source.replace(
+        animate_line,
+        "function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);canvas.dataset.rendered='true'}animate();",
+        1,
+    )
+
     new_module_hash = csp_hash(module_source)
 
     loader_html = LOADER.read_text(encoding="utf-8")

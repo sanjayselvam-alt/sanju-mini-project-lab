@@ -67,12 +67,30 @@ jobs:
           python mars-astrobiology-360/patch_zoom_controls.py
           python -m py_compile mars-astrobiology-360/patch_zoom_controls.py
 
+      - name: Install Chromium WebGL smoke-test runner
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+
+      - name: Test actual Mars 3D rendering in Chromium
+        run: |
+          set -euo pipefail
+          python -m http.server 8765 --bind 127.0.0.1 >/tmp/mars-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8765/mars-astrobiology-360/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node mars-astrobiology-360/smoke-test.cjs
+
       - name: Validate browser demos
         run: |
           test -s index.html
           test -s mars-astrobiology-360/index.html
           test -s mars-astrobiology-360/mars-app.gz.b64
           test -s mars-astrobiology-360/patch_zoom_controls.py
+          test -s mars-astrobiology-360/smoke-test.cjs
           test -s mars-astrobiology-360/assets/mars-viking-mdim21-color.jpg
           test -s mars-astrobiology-360/assets/mola-meg016-height.webp
           test -s mars-astrobiology-360/assets/jezero-ctx-20m-height-8bit.webp
