@@ -42,8 +42,8 @@ const { chromium } = require("playwright");
     const responses = [];
     page.on("response", response => {
       const url = response.url();
-      if (/mars-app|three\.module|OrbitControls|index\.html/.test(url)) {
-        responses.push({url, status: response.status()});
+      if (response.status() >= 400 || /mars-app|three|OrbitControls|index\.html|favicon/i.test(url)) {
+        responses.push({url, status: response.status(), type: response.request().resourceType()});
       }
     });
 
@@ -79,7 +79,12 @@ const { chromium } = require("playwright");
         visibility: style.visibility,
         webgl2: !!canvas.getContext("webgl2"),
         bodyClass: document.body.className,
-        title: document.title
+        title: document.title,
+        moduleScripts: Array.from(document.querySelectorAll("script")).map(s => ({
+          type: s.type || "classic",
+          src: s.src || "",
+          textStart: s.type === "importmap" ? s.textContent.slice(0, 700) : ""
+        }))
       };
     });
 
