@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "sanju-projects-hub"
+  },
+  "targets": {
+    "sanju-projects-hub": {
+      "hosting": {
+        "mars-360": [
+          "mars-astrobiology-360"
+        ]
+      }
+    }
+  }
+}
