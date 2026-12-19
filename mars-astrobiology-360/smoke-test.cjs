@@ -39,12 +39,27 @@ const { chromium } = require("playwright");
       throw new Error("Mars page did not load successfully; HTTP " + (response?.status() ?? "no response"));
     }
 
-    await page.waitForFunction(() => {
-      const canvas = document.querySelector("#mars-canvas");
-      return canvas?.dataset.rendererStatus === "created" &&
-        canvas?.dataset.marsMesh === "created" &&
-        canvas?.dataset.rendered === "true";
-    }, null, { timeout: 30000 });
+    const responses = [];
+    page.on("response", response => {
+      const url = response.url();
+      if (/mars-app|three\.module|OrbitControls|index\.html/.test(url)) {
+        responses.push({url, status: response.status()});
+      }
+    });
+
+    let ready = false;
+    let waitFailure = "";
+    try {
+      await page.waitForFunction(() => {
+        const canvas = document.querySelector("#mars-canvas");
+        return canvas?.dataset.rendererStatus === "created" &&
+          canvas?.dataset.marsMesh === "created" &&
+          canvas?.dataset.rendered === "true";
+      }, null, { timeout: 30000 });
+      ready = true;
+    } catch (error) {
+      waitFailure = error.message;
+    }
 
     const state = await page.evaluate(() => {
       const canvas = document.querySelector("#mars-canvas");
@@ -68,11 +83,19 @@ const { chromium } = require("playwright");
       };
     });
 
-    if (!state.canvas || state.width < 100 || state.height < 100 ||
+    if (!ready || !state.canvas || state.width < 100 || state.height < 100 ||
         state.cssWidth < 100 || state.cssHeight < 100 ||
         state.display === "none" || state.visibility === "hidden" ||
         !state.webgl2 || state.marsMesh !== "created" || state.rendered !== "true") {
-      throw new Error("Mars WebGL surface check failed: " + JSON.stringify(state));
+      throw new Error("Mars WebGL did not reach its first frame. " + JSON.stringify({
+        state,
+        waitFailure,
+        pageErrors,
+        consoleErrors,
+        failedRequests,
+        responses,
+        bodyText: await page.locator("body").innerText().catch(() => "")
+      }));
     }
     if (pageErrors.length) {
       throw new Error("JavaScript runtime errors: " + pageErrors.join(" | "));
