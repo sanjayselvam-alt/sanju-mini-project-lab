@@ -136,6 +136,13 @@ def main() -> None:
     )
     print(f"Made {optional_bindings} optional DOM event bindings null-safe.")
 
+    module_source, optional_object_bindings = re.subn(
+        r"(?<![\w.])([A-Za-z_$][\w$]*)\.addEventListener\(",
+        r"\1?.addEventListener(",
+        module_source,
+    )
+    print(f"Made {optional_object_bindings} object event bindings null-safe.")
+
     if OLD_ZOOM_IN in module_source and OLD_ZOOM_OUT in module_source:
         module_source = module_source.replace(
             OLD_ZOOM_IN + "\n" + OLD_ZOOM_OUT,
