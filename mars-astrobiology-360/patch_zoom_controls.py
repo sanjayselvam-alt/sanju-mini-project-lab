@@ -89,7 +89,7 @@ def main() -> None:
 
     version = os.environ.get("GITHUB_SHA", "mars-zoom-target-fix")[:12]
     updated_bootstrap = re.sub(
-        r"(\./mars-app\.gz\.b64\?v=)[^'\\" ]+",
+        r"(\./mars-app\.gz\.b64\?v=)[^']+",
         lambda match: match.group(1) + version,
         bootstrap_source,
         count=1,
