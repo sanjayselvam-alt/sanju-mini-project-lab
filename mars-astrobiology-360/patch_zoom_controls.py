@@ -59,19 +59,17 @@ def main() -> None:
     # This made the ES module fail to parse, so Three.js never created the globe.
     # Keep the newer high-quality resize/animation loop and discard the duplicate tail.
     if CORRUPT_MODULE_TAIL in module_source:
-        tail_index = module_source.index(CORRUPT_MODULE_TAIL)
+        tail_index = module_source.rfind(CORRUPT_MODULE_TAIL)
         valid_prefix = module_source[:tail_index]
-        last_startup = valid_prefix.rfind("setTab('overview');")
         duplicate_footer = module_source[tail_index:]
         if (
             tail_index < int(len(module_source) * 0.75)
-            or last_startup < len(module_source) - 2048
             or "function resize()" not in duplicate_footer
             or "requestAnimationFrame(animate)" not in duplicate_footer
-            or "setTab('overview');" not in duplicate_footer
         ):
-            raise SystemExit("Malformed fragment is not the duplicated module footer; refusing to truncate")
+            raise SystemExit("Malformed fragment is not at the end of the duplicated module footer; refusing to truncate")
         module_source = valid_prefix.rstrip() + "\n"
+        print(f"Removed malformed duplicate module footer ({len(duplicate_footer)} characters).")
     elif "ut(toastTimer)" in module_source:
         raise SystemExit("Unexpected malformed toast fragment in Mars module; refusing to alter the app")
 
