@@ -121,8 +121,19 @@ def main() -> None:
             or "requestAnimationFrame(animate)" not in duplicate_footer
         ):
             raise SystemExit("Malformed fragment is not at the end of the duplicated module footer; refusing to truncate")
-        # Keep the enclosing startup block's closing brace, which follows the malformed duplicate fragment.
-        module_source = valid_prefix.rstrip() + "\n}\n"
+        # Recover the real resize and animation loop from the duplicate footer.
+        # The prior cleanup removed this block along with the corrupt fragment,
+        # leaving a valid WebGL renderer with no requestAnimationFrame loop.
+        resize_start = duplicate_footer.find("function resize()")
+        animate_start = duplicate_footer.find("function animate()", resize_start)
+        animate_call_end = duplicate_footer.find("animate();", animate_start)
+        if resize_start < 0 or animate_start < 0 or animate_call_end < 0:
+            raise SystemExit("Could not recover the resize/animation loop from the duplicate footer")
+        recovered_footer = duplicate_footer[resize_start:animate_call_end + len("animate();")]
+        if "renderer.render(scene,camera)" not in recovered_footer:
+            raise SystemExit("Recovered animation loop does not call the Mars renderer")
+        module_source = valid_prefix.rstrip() + "\n" + recovered_footer.rstrip() + "\n}\n"
+        print("Restored the resize handler and requestAnimationFrame render loop.")
         print(f"Removed malformed duplicate module footer ({len(duplicate_footer)} characters).")
     elif "ut(toastTimer)" in module_source:
         raise SystemExit("Unexpected malformed toast fragment in Mars module; refusing to alter the app")
@@ -187,7 +198,7 @@ def main() -> None:
     )
     renderer_wrapper = (
         "\nconst originalMarsRender=renderer.render.bind(renderer);"
-        + "\nrenderer.render=function(scene,camera){canvas.dataset.rendered='true';return originalMarsRender(scene,camera)};"
+        + "\nrenderer.render=function(scene,camera){const result=originalMarsRender(scene,camera);canvas.dataset.rendered='true';canvas.dataset.drawCalls=String(renderer.info.render.calls);canvas.dataset.triangles=String(renderer.info.render.triangles);canvas.dataset.frameCount=String((Number(canvas.dataset.frameCount)||0)+1);return result};"
     )
     renderer_marker = "canvas.dataset.rendererStatus='created';"
     if renderer_marker not in module_source:
