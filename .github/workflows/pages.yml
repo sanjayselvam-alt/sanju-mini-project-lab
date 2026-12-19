@@ -99,6 +99,11 @@ jobs:
           assert "panorama-overlay" in app_html
           assert "North Polar Layered Deposits" in app_html
           assert "Nili Patera dune field" in app_html
+          assert "ctx-detail-toggle" in app_html
+          assert "CTX_DETAIL_TILE_URL" in app_html
+          assert "astro.arcgis.com/arcgis/rest/services/OnMars/CTX/MapServer/tile/" in app_html
+          assert "CTX HIGH-RES DETAIL" in app_html
+          assert "https://astro.arcgis.com" in loader
           assert 'http-equiv="Content-Security-Policy"' in loader
 
           def csp_hash(source):

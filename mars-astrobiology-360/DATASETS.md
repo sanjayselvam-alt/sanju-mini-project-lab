@@ -89,3 +89,20 @@ The current local mesh tiles cover Jezero and the Curiosity/Bagnold subregion of
 - Habitability, organic molecules, candidate biosignatures and confirmed life are separate evidence categories. No Martian organism has been confirmed.
 
 Use original mission products, their PDS labels and validated control for science, navigation or engineering. This website is an educational visualization.
+
+## 9. On-demand high-resolution CTX image tiles
+
+The optional **4K CTX detail** layer streams the Caltech / NASA global Context Camera mosaic using the ArcGIS tile service:
+
+`https://astro.arcgis.com/arcgis/rest/services/OnMars/CTX/MapServer/tile/{z}/{row}/{col}`
+
+- Tile size: 512 × 512 px; service zoom levels 0–11.
+- Desktop detail patch: 8 × 8 tiles, composited into a 4096 × 4096 CanvasTexture.
+- Compact/mobile detail patch: 4 × 4 tiles, composited into a 2048 × 2048 CanvasTexture.
+- At the highest service level, the tile grid corresponds to approximately 10 m/pixel near the equator; the underlying CTX mosaic source is 5 m/pixel.
+- Only tiles surrounding the selected location are requested. The complete global mosaic is not downloaded.
+- This is an image-only grayscale orbital layer. It does not create or replace elevation data. Jezero / Gale regional DEMs and global MOLA remain the elevation sources.
+- The Beta01 global mosaic is uncontrolled: image-to-terrain offsets and mosaic seams are possible. Do not use the overlay for precision navigation or measurements.
+- CORS image requests require `https://astro.arcgis.com` in the page's `img-src` Content Security Policy.
+
+The wider Caltech Global CTX Mosaic (V01) is described as a 5 m/pixel, 5.7 terapixel dataset covering 99.5% of Mars between 88°S and 88°N. See https://murray-lab.caltech.edu/CTX/ for dataset provenance and access options.
