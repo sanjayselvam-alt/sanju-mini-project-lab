@@ -12,6 +12,7 @@ on:
       - "api-pulse/web/**"
       - "csv-sentinel/web/**"
       - "loglens/web/**"
+      - "mars-astrobiology-360/**"
       - "rust-wasm/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -64,6 +65,15 @@ jobs:
       - name: Validate browser demos
         run: |
           test -s index.html
+          test -s mars-astrobiology-360/index.html
+          test -s mars-astrobiology-360/mars-app.gz.b64
+          python - <<'PY'
+          import base64, gzip
+          from pathlib import Path
+          payload = gzip.decompress(base64.b64decode(Path("mars-astrobiology-360/mars-app.gz.b64").read_text(encoding="ascii")))
+          assert b"Mars Astrobiology 360" in payload
+          print("Mars module payload decoded and validated.")
+          PY
           test -s repo-doctor/index.html
           test -s repo-doctor/app.js
           test -s repo-doctor/styles.css
@@ -132,6 +142,8 @@ jobs:
           cp index.html _site/index.html
           mkdir -p _site/repo-doctor
           cp repo-doctor/index.html repo-doctor/app.js repo-doctor/styles.css _site/repo-doctor/
+          mkdir -p _site/mars-astrobiology-360
+          cp mars-astrobiology-360/index.html mars-astrobiology-360/mars-app.gz.b64 _site/mars-astrobiology-360/
           mkdir -p _site/api-workbench
           cp api-workbench/index.html api-workbench/app.js api-workbench/engine.mjs api-workbench/styles.css _site/api-workbench/
           mkdir -p _site/jwt-workbench
