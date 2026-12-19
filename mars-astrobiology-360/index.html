@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#080b11">
   <title>Mars Astrobiology 360° — Loading</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-5svYsMthHqAxsD+PA+ySgLCnuinb/7wNPAzphGXWAAA=' 'sha256-t4s82d8D0ydX2a8qs/ufs3jgb4qpf/lCvFIMFhcRtdk=' 'sha256-bd61EWPR1CMvu4saaSCY1qskbdjx4CTSrCe7oLqlgM8='; style-src 'self' 'unsafe-inline'; img-src 'self' https://assets.science.nasa.gov data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-jyHuiilttnjdcmSKAijLqv2QS2cS3jGHII4CvBQHkIE=' 'sha256-t4s82d8D0ydX2a8qs/ufs3jgb4qpf/lCvFIMFhcRtdk=' 'sha256-bd61EWPR1CMvu4saaSCY1qskbdjx4CTSrCe7oLqlgM8='; style-src 'self' 'unsafe-inline'; img-src 'self' https://assets.science.nasa.gov data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <style>
     html,body{margin:0;min-height:100%;background:#080b11;color:#edf2f7;font:16px system-ui,sans-serif}
@@ -21,7 +21,7 @@
     (async()=>{
       try{
         if(!('DecompressionStream' in window)) throw new Error('This browser does not support compressed module loading. Please use a current version of Chrome, Edge, Firefox or Safari.');
-        const response=await fetch('./mars-app.gz.b64',{cache:'force-cache'});
+        const response=await fetch('./mars-app.gz.b64?v=516ac568dc0efa6b60cb8a0b325bd72afc3c5db9',{cache:'no-store'});
         if(!response.ok) throw new Error('Module asset could not be loaded ('+response.status+').');
         const base64=(await response.text()).trim();
         const binary=Uint8Array.from(atob(base64),c=>c.charCodeAt(0));
