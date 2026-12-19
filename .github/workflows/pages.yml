@@ -12,7 +12,6 @@ on:
       - "api-pulse/web/**"
       - "csv-sentinel/web/**"
       - "loglens/web/**"
-      - "mars-astrobiology-360/**"
       - "rust-wasm/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -62,96 +61,11 @@ jobs:
       - name: Build optimized Rust WebAssembly core
         run: wasm-pack build rust-wasm --target web --release --out-dir pkg --out-name sanju_mini_lab_core --no-typescript
 
-      - name: Apply target-relative Mars zoom controls
-        run: |
-          python mars-astrobiology-360/patch_zoom_controls.py
-          python -m py_compile mars-astrobiology-360/patch_zoom_controls.py
-
-      - name: Install Chromium WebGL smoke-test runner
-        run: |
-          npm install --no-save --no-package-lock playwright
-          npx playwright install --with-deps chromium
-
-      - name: Test actual Mars 3D rendering in Chromium
+      - name: Validate remaining browser demos
         run: |
           set -euo pipefail
-          python -m http.server 8765 --bind 127.0.0.1 >/tmp/mars-http.log 2>&1 &
-          server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          for attempt in $(seq 1 30); do
-            if curl --silent --fail http://127.0.0.1:8765/mars-astrobiology-360/ >/dev/null; then break; fi
-            sleep 1
-          done
-          node mars-astrobiology-360/smoke-test.cjs
-
-      - name: Validate browser demos
-        run: |
           test -s index.html
-          test -s mars-astrobiology-360/index.html
-          test -s mars-astrobiology-360/mars-app.gz.b64
-          test -s mars-astrobiology-360/patch_zoom_controls.py
-          test -s mars-astrobiology-360/smoke-test.cjs
-          test -s mars-astrobiology-360/assets/mars-viking-mdim21-color.jpg
-          test -s mars-astrobiology-360/assets/mola-meg016-height.webp
-          test -s mars-astrobiology-360/assets/jezero-ctx-20m-height-8bit.webp
-          test -s mars-astrobiology-360/assets/jezero-ctx-ortho-browse.jpg
-          test -s mars-astrobiology-360/assets/gale-ctx-1m-height-12bit.webp
-          test -s mars-astrobiology-360/assets/gale-ctx-25cm-ortho-sampled.jpg
-          python - <<'PY'
-          import base64, gzip, hashlib, re
-          from pathlib import Path
-
-          loader_path = Path("mars-astrobiology-360/index.html")
-          loader = loader_path.read_text(encoding="utf-8")
-          payload = gzip.decompress(base64.b64decode(Path("mars-astrobiology-360/mars-app.gz.b64").read_text(encoding="ascii")))
-          app_html = payload.decode("utf-8")
-          assert "Mars Astrobiology 360" in app_html
-          assert "Viking MDIM 2.1" in app_html
-          assert "MOLA MEGDR" in app_html
-          assert "makeMarsTexture" not in app_html, "Procedural surface code must not ship"
-          assert "mars-viking-mdim21-color.jpg" in app_html
-          assert "mola-meg016-height.webp" in app_html
-          assert "jezero-ctx-20m-height-8bit.webp" in app_html
-          assert "jezero-ctx-ortho-browse.jpg" in app_html
-          assert "gale-ctx-1m-height-12bit.webp" in app_html
-          assert "gale-ctx-25cm-ortho-sampled.jpg" in app_html
-          assert "sampleGaleAt" in app_html
-          assert "GLOBAL + 2 REGIONS READY" in app_html
-          assert "1 m/pixel" in app_html
-          assert "25 cm/pixel" in app_html
-          assert "GLOBAL + 2 REGIONS READY" in app_html
-          assert "panorama-overlay" in app_html
-          assert "North Polar Layered Deposits" in app_html
-          assert "Nili Patera dune field" in app_html
-          assert "ctx-detail-toggle" in app_html
-          assert "CTX_DETAIL_TILE_URL" in app_html
-          assert "astro.arcgis.com/arcgis/rest/services/OnMars/CTX/MapServer/tile/" in app_html
-          assert "CTX HIGH-RES DETAIL" in app_html
-          assert "zoomRelativeToTarget" in app_html, "Target-relative zoom helper is missing"
-          assert "camera.position.multiplyScalar(.86)" not in app_html, "Old broken zoom-in handler remains"
-          assert "camera.position.multiplyScalar(1.16)" not in app_html, "Old broken zoom-out handler remains"
-          assert "https://astro.arcgis.com" in loader
-          assert 'http-equiv="Content-Security-Policy"' in loader
-
-          def csp_hash(source):
-              digest = hashlib.sha256(source.encode("utf-8")).digest()
-              return "'sha256-" + base64.b64encode(digest).decode("ascii") + "'"
-
-          loader_script = re.search(r"<script>(.*?)</script>", loader, re.S)
-          assert loader_script, "Missing inline bootstrap script"
-          assert csp_hash(loader_script.group(1)) in loader, "Bootstrap CSP hash is stale"
-
-          for script_type in ("importmap", "module"):
-              match = re.search(r'<script type="' + script_type + r'">(.*?)</script>', app_html, re.S)
-              assert match, f"Missing application {script_type} script"
-              assert csp_hash(match.group(1)) in loader, f"Application {script_type} CSP hash is stale"
-
-          module_script = re.search(r'<script type="module">(.*?)</script>', app_html, re.S)
-          assert module_script, "Missing browser module script"
-          Path("/tmp/mars-app-module.mjs").write_text(module_script.group(1), encoding="utf-8")
-          print("Mars scientific datasets, payload and all hash-based CSP allowances validated.")
-          PY
-          node --check /tmp/mars-app-module.mjs
+          test ! -e mars-astrobiology-360
           test -s repo-doctor/index.html
           test -s repo-doctor/app.js
           test -s repo-doctor/styles.css
@@ -168,10 +82,10 @@ jobs:
           node --check jwt-workbench/app.js
           node --check jwt-workbench/engine.mjs
           for dir in api-pulse csv-sentinel loglens; do
-            test -s "$dir/web/index.html"
-            test -s "$dir/web/app.js"
-            test -s "$dir/web/styles.css"
-            node --check "$dir/web/app.js"
+            test -s "${dir}/web/index.html"
+            test -s "${dir}/web/app.js"
+            test -s "${dir}/web/styles.css"
+            node --check "${dir}/web/app.js"
           done
           test -s rust-wasm/pkg/sanju_mini_lab_core.js
           test -s rust-wasm/pkg/sanju_mini_lab_core_bg.wasm
@@ -184,12 +98,15 @@ jobs:
                   super().__init__()
                   self.in_title = False
                   self.title = []
+
               def handle_starttag(self, tag, attrs):
                   if tag == "title":
                       self.in_title = True
+
               def handle_endtag(self, tag):
                   if tag == "title":
                       self.in_title = False
+
               def handle_data(self, data):
                   if self.in_title:
                       self.title.append(data)
@@ -198,15 +115,16 @@ jobs:
           parser = TitleParser()
           parser.feed(html)
           assert "Mini Project Lab" in "".join(parser.title)
+          assert "mars-astrobiology-360" not in html
           for name in ("API Pulse", "CSV Sentinel", "LogLens", "Repo Doctor", "API Workbench", "JWT Security Workbench"):
               assert name in html, f"Missing project card: {name}"
           for directory in ("repo-doctor", "api-workbench", "jwt-workbench"):
-              page = Path(directory) / "index.html"
-              assert page.is_file()
+              assert (Path(directory) / "index.html").is_file()
           for directory in ("api-pulse", "csv-sentinel", "loglens"):
               demo = Path(directory) / "web" / "index.html"
-              assert demo.is_file() and "Mini Project Lab" in demo.read_text(encoding="utf-8")
-          print("Six project pages and Rust/WASM artifacts validated.")
+              assert demo.is_file()
+              assert "Mini Project Lab" in demo.read_text(encoding="utf-8")
+          print("Remaining project pages and Rust/WASM artifacts validated.")
           PY
 
       - name: Configure Pages
@@ -216,21 +134,18 @@ jobs:
 
       - name: Prepare static site
         run: |
+          set -euo pipefail
           mkdir -p _site
           cp index.html _site/index.html
           mkdir -p _site/repo-doctor
           cp repo-doctor/index.html repo-doctor/app.js repo-doctor/styles.css _site/repo-doctor/
-          mkdir -p _site/mars-astrobiology-360
-          cp mars-astrobiology-360/index.html mars-astrobiology-360/mars-app.gz.b64 _site/mars-astrobiology-360/
-          mkdir -p _site/mars-astrobiology-360/assets
-          cp mars-astrobiology-360/assets/mars-viking-mdim21-color.jpg mars-astrobiology-360/assets/mola-meg016-height.webp mars-astrobiology-360/assets/jezero-ctx-20m-height-8bit.webp mars-astrobiology-360/assets/jezero-ctx-ortho-browse.jpg mars-astrobiology-360/assets/gale-ctx-1m-height-12bit.webp mars-astrobiology-360/assets/gale-ctx-25cm-ortho-sampled.jpg _site/mars-astrobiology-360/assets/
           mkdir -p _site/api-workbench
           cp api-workbench/index.html api-workbench/app.js api-workbench/engine.mjs api-workbench/styles.css _site/api-workbench/
           mkdir -p _site/jwt-workbench
           cp jwt-workbench/index.html jwt-workbench/app.js jwt-workbench/engine.mjs _site/jwt-workbench/
           for dir in api-pulse csv-sentinel loglens; do
-            mkdir -p "_site/$dir"
-            cp "$dir/web/index.html" "$dir/web/app.js" "$dir/web/styles.css" "_site/$dir/"
+            mkdir -p "_site/${dir}"
+            cp "${dir}/web/index.html" "${dir}/web/app.js" "${dir}/web/styles.css" "_site/${dir}/"
           done
           mkdir -p _site/assets/rust
           cp rust-wasm/pkg/sanju_mini_lab_core.js rust-wasm/pkg/sanju_mini_lab_core_bg.wasm _site/assets/rust/
@@ -240,9 +155,6 @@ jobs:
         with:
           name: github-pages-site
           path: _site
-
-      - name: Allow Pages artifact metadata to settle
-        run: sleep 15
 
       - name: Deploy Pages
         id: deployment
