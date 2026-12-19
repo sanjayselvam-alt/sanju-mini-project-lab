@@ -121,7 +121,8 @@ def main() -> None:
             or "requestAnimationFrame(animate)" not in duplicate_footer
         ):
             raise SystemExit("Malformed fragment is not at the end of the duplicated module footer; refusing to truncate")
-        module_source = valid_prefix.rstrip() + "\n"
+        # Keep the enclosing startup block's closing brace, which follows the malformed duplicate fragment.
+        module_source = valid_prefix.rstrip() + "\n}\n"
         print(f"Removed malformed duplicate module footer ({len(duplicate_footer)} characters).")
     elif "ut(toastTimer)" in module_source:
         raise SystemExit("Unexpected malformed toast fragment in Mars module; refusing to alter the app")
