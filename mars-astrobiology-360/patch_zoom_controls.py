@@ -170,22 +170,14 @@ def main() -> None:
         + "\ncanvas.dataset.marsMesh='created';"
         + module_source[mars_mesh_match.end():]
     )
-    render_match = re.search(r"renderer\.render\s*\(\s*scene\s*,\s*camera\s*\)", module_source)
-    if render_match:
-        module_source = (
-            module_source[:render_match.end()]
-            + ";canvas.dataset.rendered='true'"
-            + module_source[render_match.end():]
-        )
-    else:
-        animate_match = re.search(r"function\s+animate\s*\(\s*\)\s*\{", module_source)
-        if not animate_match:
-            raise SystemExit("Could not find the Mars animation loop")
-        module_source = (
-            module_source[:animate_match.end()]
-            + "canvas.dataset.rendered='true';"
-            + module_source[animate_match.end():]
-        )
+    renderer_wrapper = (
+        "\nconst originalMarsRender=renderer.render.bind(renderer);"
+        + "\nrenderer.render=function(scene,camera){canvas.dataset.rendered='true';return originalMarsRender(scene,camera)};"
+    )
+    renderer_marker = "canvas.dataset.rendererStatus='created';"
+    if renderer_marker not in module_source:
+        raise SystemExit("WebGL renderer instrumentation marker is missing")
+    module_source = module_source.replace(renderer_marker, renderer_marker + renderer_wrapper, 1)
 
     new_module_hash = csp_hash(module_source)
 
