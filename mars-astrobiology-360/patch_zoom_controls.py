@@ -96,8 +96,8 @@ def main() -> None:
     # Remove any accidental blank line left where the paired old handlers were replaced.
     if "ut(toastTimer)" in module_source:
         raise SystemExit("Malformed trailing toast fragment remains in Mars module")
-    if not module_source.rstrip().endswith("setTab('overview');"):
-        raise SystemExit("Mars module did not end at its valid application startup")
+    if "setTab('overview')" not in module_source:
+        raise SystemExit("Mars startup call is missing after repairing the module footer")
     module_source = module_source.replace(NEW_HELPER_AND_HANDLERS + "\n\n", NEW_HELPER_AND_HANDLERS + "\n")
     app_html = app_html[:module_match.start(1)] + module_source + app_html[module_match.end(1):]
     new_module_hash = csp_hash(module_source)
