@@ -22,7 +22,7 @@ const { chromium } = require("playwright");
       viewport: { width: 1440, height: 1000 },
       deviceScaleFactor: 1
     });
-    page.on("pageerror", error => pageErrors.push(error.message));
+    page.on("pageerror", error => pageErrors.push({message:error.message,stack:error.stack}));
     page.on("console", message => {
       if (message.type() === "error") consoleErrors.push(message.text());
     });
