@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parent
 ASSET = ROOT / "mars-app.gz.b64"
 LOADER = ROOT / "index.html"
 
-OLD_ZOOM_IN = "document.getElementById('zoom-in').addEventListener('click',()=>{camera.position.multiplyScalar(.86);controls.update()});"
-OLD_ZOOM_OUT = "document.getElementById('zoom-out').addEventListener('click',()=>{camera.position.multiplyScalar(1.16);controls.update()});"
+OLD_ZOOM_IN = "document.getElementById('zoom-in')?.addEventListener('click',()=>{camera.position.multiplyScalar(.86);controls.update()});"
+OLD_ZOOM_OUT = "document.getElementById('zoom-out')?.addEventListener('click',()=>{camera.position.multiplyScalar(1.16);controls.update()});"
 CORRUPT_MODULE_TAIL = "ut(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1900)}"
 QUIZ_REPAIR = r"""const quiz=[
  {q:'Which statement best describes ancient Mars?',opts:['There is no evidence of ancient water','Geology records rivers, lakes and water alteration','Oceans cover the surface today'],correct:1,why:'Channels, deltas, lake sediments and altered minerals provide strong evidence for ancient water.'},
@@ -76,8 +76,8 @@ NEW_HELPER_AND_HANDLERS = """function zoomRelativeToTarget(factor){
  camera.position.copy(controls.target).add(offset);
  controls.update();
 }
-document.getElementById('zoom-in').addEventListener('click',()=>zoomRelativeToTarget(0.82));
-document.getElementById('zoom-out').addEventListener('click',()=>zoomRelativeToTarget(1.22));"""
+document.getElementById('zoom-in')?.addEventListener('click',()=>zoomRelativeToTarget(0.82));
+document.getElementById('zoom-out')?.addEventListener('click',()=>zoomRelativeToTarget(1.22));"""
 
 def csp_hash(source: str) -> str:
     digest = hashlib.sha256(source.encode("utf-8")).digest()
