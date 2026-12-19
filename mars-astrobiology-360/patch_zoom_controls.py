@@ -21,6 +21,51 @@ LOADER = ROOT / "index.html"
 OLD_ZOOM_IN = "document.getElementById('zoom-in').addEventListener('click',()=>{camera.position.multiplyScalar(.86);controls.update()});"
 OLD_ZOOM_OUT = "document.getElementById('zoom-out').addEventListener('click',()=>{camera.position.multiplyScalar(1.16);controls.update()});"
 CORRUPT_MODULE_TAIL = "ut(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1900)}"
+QUIZ_REPAIR = r"""const quiz=[
+ {q:'Which statement best describes ancient Mars?',opts:['There is no evidence of ancient water','Geology records rivers, lakes and water alteration','Oceans cover the surface today'],correct:1,why:'Channels, deltas, lake sediments and altered minerals provide strong evidence for ancient water.'},
+ {q:'What is the status of ancient Martian microbial life?',opts:['Confirmed','Unconfirmed','Ruled out'],correct:1,why:'Potential biosignatures are under investigation, but no organism or definitive fossil has been confirmed.'},
+ {q:'What is the best-supported form of present-day water at many Martian locations?',opts:['Buried or polar ice','Open seas','Large surface rivers'],correct:0,why:'Water ice is confirmed regionally through surface and orbital observations.'},
+ {q:'Why should the blue candidate markers be treated cautiously?',opts:['They are confirmed NASA ice sites','Their depth units and source are unspecified','They are all rover landing sites'],correct:1,why:'The supplied coordinates and depths have not been verified against geospatial mission datasets.'},
+ {q:'Has present-day microbial life been detected on Mars?',opts:['Yes, definitively','No direct evidence has been confirmed','Only in the polar caps'],correct:1,why:'No living Martian organism or confirmed present-day biological activity has been detected.'},
+ {q:'What is the main material in the north polar layered deposits?',opts:['Mostly water ice and dust','Pure carbon dioxide ice only','Liquid water'],correct:0,why:'The north polar layered deposits are dominated by water ice with dust-rich layers; seasonal CO₂ frost also forms.'},
+ {q:'What has repeat HiRISE imaging shown at Nili Patera?',opts:['Dunes are fixed forever','Dunes and ripples migrate and change','A permanent liquid lake'],correct:1,why:'Repeat images show migrating dunes, changing ripples and avalanches on lee slopes.'}
+];
+let qIndex=0,score=0,answered=false;
+const overlay=document.getElementById('quiz-overlay'),quizBody=document.getElementById('quiz-body');
+function renderQuizResult(){
+ quizBody.innerHTML='<h3>Knowledge check complete</h3><p>You scored '+score+' / '+quiz.length+'</p><p>'+(score===quiz.length?'Excellent scientific reasoning.':score>=3?'Good progress. Review the evidence labels and try again.':'Review the module and try another round.')+'</p><button id="quiz-retry" type="button">Retake quiz</button>';
+ document.getElementById('quiz-retry').addEventListener('click',startQuiz);
+}
+function renderQuestion(){
+ answered=false;
+ const q=quiz[qIndex];
+ quizBody.innerHTML='<p>Question '+(qIndex+1)+' of '+quiz.length+' · Score '+score+'</p><h3>'+q.q+'</h3><div class="quiz-options">'+q.opts.map((o,i)=>'<button type="button" data-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+o+'</button>').join('')+'</div><p id="quiz-feedback" aria-live="polite"></p><button id="quiz-next" type="button" disabled>'+(qIndex===quiz.length-1?'See result':'Next question')+' →</button>';
+ const options=Array.from(quizBody.querySelectorAll('[data-answer]'));
+ options.forEach((option,index)=>option.addEventListener('click',()=>{
+  if(answered)return;
+  answered=true;
+  const correct=index===q.correct;
+  if(correct)score++;
+  options.forEach((item,i)=>{
+   item.disabled=true;
+   if(i===q.correct)item.style.borderColor='#65b88b';
+   else if(i===index)item.style.borderColor='#d77a75';
+  });
+  document.getElementById('quiz-feedback').textContent=(correct?'Correct. ':'Not quite. ')+q.why;
+  document.getElementById('quiz-next').disabled=false;
+ }));
+ document.getElementById('quiz-next').addEventListener('click',()=>{
+  if(!answered)return;
+  if(qIndex<quiz.length-1){qIndex++;renderQuestion();}
+  else renderQuizResult();
+ });
+}
+function startQuiz(){qIndex=0;score=0;renderQuestion();}
+document.getElementById('quiz-open').addEventListener('click',()=>{startQuiz();overlay.classList.add('open')});
+document.getElementById('quiz-close').addEventListener('click',()=>overlay.classList.remove('open'));
+overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')overlay.classList.remove('open')});
+"""
 
 NEW_HELPER_AND_HANDLERS = """function zoomRelativeToTarget(factor){
  const offset=camera.position.clone().sub(controls.target);
@@ -54,6 +99,14 @@ def main() -> None:
     module_match = require_script(app_html, "module")
     module_source = module_match.group(1)
     old_module_hash = csp_hash(module_source)
+
+    # Replace the previously truncated knowledge-check handler as one bounded
+    # section. Its broken template/condition prevented the ES module from parsing.
+    quiz_start = module_source.find("const quiz=[")
+    quiz_end = module_source.find("let toastTimer;function toast(msg){", quiz_start)
+    if quiz_start < 0 or quiz_end < 0:
+        raise SystemExit("Could not safely locate the damaged quiz block")
+    module_source = module_source[:quiz_start] + QUIZ_REPAIR + "\n" + module_source[quiz_end:]
 
     # The source had an unmatched fragment after the first valid app startup.
     # This made the ES module fail to parse, so Three.js never created the globe.
