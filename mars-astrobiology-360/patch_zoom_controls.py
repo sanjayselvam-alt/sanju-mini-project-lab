@@ -127,6 +127,15 @@ def main() -> None:
     elif "ut(toastTimer)" in module_source:
         raise SystemExit("Unexpected malformed toast fragment in Mars module; refusing to alter the app")
 
+    # The 3D scene is primary; optional panels may not be present on every
+    # viewport/layout. Do not let an absent optional DOM control abort startup.
+    module_source, optional_bindings = re.subn(
+        r"(document\.getElementById\(['\"][^'\"]+['\"]\))\.addEventListener",
+        r"\1?.addEventListener",
+        module_source,
+    )
+    print(f"Made {optional_bindings} optional DOM event bindings null-safe.")
+
     if OLD_ZOOM_IN in module_source and OLD_ZOOM_OUT in module_source:
         module_source = module_source.replace(
             OLD_ZOOM_IN + "\n" + OLD_ZOOM_OUT,
