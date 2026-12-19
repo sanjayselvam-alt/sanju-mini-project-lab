@@ -130,6 +130,10 @@ def main() -> None:
         if resize_start < 0 or animate_start < 0 or animate_call_end < 0:
             raise SystemExit("Could not recover the resize/animation loop from the duplicate footer")
         recovered_footer = duplicate_footer[resize_start:animate_call_end + len("animate();")]
+        print("DEBUG valid prefix tail:", repr(valid_prefix[-900:]))
+        print("DEBUG duplicate footer start:", repr(duplicate_footer[:1400]))
+        print("DEBUG duplicate footer end:", repr(duplicate_footer[-900:]))
+        print("DEBUG recovered footer:", repr(recovered_footer))
         if "renderer.render(scene,camera)" not in recovered_footer:
             raise SystemExit("Recovered animation loop does not call the Mars renderer")
         module_source = valid_prefix.rstrip() + "\n" + recovered_footer.rstrip() + "\n}\n"
