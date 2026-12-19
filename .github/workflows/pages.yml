@@ -68,11 +68,30 @@ jobs:
           test -s mars-astrobiology-360/index.html
           test -s mars-astrobiology-360/mars-app.gz.b64
           python - <<'PY'
-          import base64, gzip
+          import base64, gzip, hashlib, re
           from pathlib import Path
+
+          loader_path = Path("mars-astrobiology-360/index.html")
+          loader = loader_path.read_text(encoding="utf-8")
           payload = gzip.decompress(base64.b64decode(Path("mars-astrobiology-360/mars-app.gz.b64").read_text(encoding="ascii")))
-          assert b"Mars Astrobiology 360" in payload
-          print("Mars module payload decoded and validated.")
+          app_html = payload.decode("utf-8")
+          assert "Mars Astrobiology 360" in app_html
+          assert 'http-equiv="Content-Security-Policy"' in loader
+
+          def csp_hash(source):
+              digest = hashlib.sha256(source.encode("utf-8")).digest()
+              return "'sha256-" + base64.b64encode(digest).decode("ascii") + "'"
+
+          loader_script = re.search(r"<script>(.*?)</script>", loader, re.S)
+          assert loader_script, "Missing inline bootstrap script"
+          assert csp_hash(loader_script.group(1)) in loader, "Bootstrap CSP hash is stale"
+
+          for script_type in ("importmap", "module"):
+              match = re.search(r'<script type="' + script_type + r'">(.*?)</script>', app_html, re.S)
+              assert match, f"Missing application {script_type} script"
+              assert csp_hash(match.group(1)) in loader, f"Application {script_type} CSP hash is stale"
+
+          print("Mars module payload and all hash-based CSP script allowances validated.")
           PY
           test -s repo-doctor/index.html
           test -s repo-doctor/app.js
