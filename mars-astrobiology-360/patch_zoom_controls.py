@@ -154,28 +154,28 @@ def main() -> None:
         raise SystemExit("Mars startup call is missing after repairing the module footer")
     module_source = module_source.replace(NEW_HELPER_AND_HANDLERS + "\n\n", NEW_HELPER_AND_HANDLERS + "\n")
     app_html = app_html[:module_match.start(1)] + module_source + app_html[module_match.end(1):]
-    renderer_line = "const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, powerPreference:'high-performance'});"
-    if renderer_line not in module_source:
+    renderer_match = re.search(r"const renderer\s*=\s*new THREE\.WebGLRenderer\(\{canvas,[^;]+\}\);", module_source)
+    if not renderer_match:
         raise SystemExit("Could not find Three.js WebGL renderer constructor")
-    module_source = module_source.replace(
-        renderer_line,
-        renderer_line + "\ncanvas.dataset.rendererStatus='created';",
-        1,
+    module_source = (
+        module_source[:renderer_match.end()]
+        + "\ncanvas.dataset.rendererStatus='created';"
+        + module_source[renderer_match.end():]
     )
-    mesh_line = "const mars = new THREE.Mesh(marsGeometry,marsMaterial);marsGroup.add(mars);"
-    if mesh_line not in module_source:
-        raise SystemExit("Could not find the Mars globe mesh creation")
-    module_source = module_source.replace(
-        mesh_line,
-        mesh_line + "\ncanvas.dataset.marsMesh='created';",
-        1,
+    mars_mesh_match = re.search(r"const mars\s*=\s*new THREE\.Mesh\([^;]+\);", module_source)
+    if not mars_mesh_match:
+        raise SystemExit("Could not find Mars globe mesh construction")
+    module_source = (
+        module_source[:mars_mesh_match.end()]
+        + "\ncanvas.dataset.marsMesh='created';"
+        + module_source[mars_mesh_match.end():]
     )
-    animate_line = "function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();"
-    if animate_line not in module_source:
-        raise SystemExit("Could not find the Mars render loop")
+    render_call = "renderer.render(scene,camera)"
+    if render_call not in module_source:
+        raise SystemExit("Could not find the Mars render call")
     module_source = module_source.replace(
-        animate_line,
-        "function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);canvas.dataset.rendered='true'}animate();",
+        render_call,
+        render_call + ";canvas.dataset.rendered='true'",
         1,
     )
 
