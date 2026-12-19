@@ -69,6 +69,8 @@ jobs:
           test -s mars-astrobiology-360/mars-app.gz.b64
           test -s mars-astrobiology-360/assets/mars-viking-mdim21-color.jpg
           test -s mars-astrobiology-360/assets/mola-meg016-height.webp
+          test -s mars-astrobiology-360/assets/jezero-ctx-20m-height-8bit.webp
+          test -s mars-astrobiology-360/assets/jezero-ctx-ortho-browse.jpg
           python - <<'PY'
           import base64, gzip, hashlib, re
           from pathlib import Path
@@ -83,6 +85,12 @@ jobs:
           assert "makeMarsTexture" not in app_html, "Procedural surface code must not ship"
           assert "mars-viking-mdim21-color.jpg" in app_html
           assert "mola-meg016-height.webp" in app_html
+          assert "jezero-ctx-20m-height-8bit.webp" in app_html
+          assert "jezero-ctx-ortho-browse.jpg" in app_html
+          assert "GLOBAL + JEZERO DATA READY" in app_html
+          assert "panorama-overlay" in app_html
+          assert "North Polar Layered Deposits" in app_html
+          assert "Nili Patera dune field" in app_html
           assert 'http-equiv="Content-Security-Policy"' in loader
 
           def csp_hash(source):
@@ -175,7 +183,7 @@ jobs:
           mkdir -p _site/mars-astrobiology-360
           cp mars-astrobiology-360/index.html mars-astrobiology-360/mars-app.gz.b64 _site/mars-astrobiology-360/
           mkdir -p _site/mars-astrobiology-360/assets
-          cp mars-astrobiology-360/assets/mars-viking-mdim21-color.jpg mars-astrobiology-360/assets/mola-meg016-height.webp _site/mars-astrobiology-360/assets/
+          cp mars-astrobiology-360/assets/mars-viking-mdim21-color.jpg mars-astrobiology-360/assets/mola-meg016-height.webp mars-astrobiology-360/assets/jezero-ctx-20m-height-8bit.webp mars-astrobiology-360/assets/jezero-ctx-ortho-browse.jpg _site/mars-astrobiology-360/assets/
           mkdir -p _site/api-workbench
           cp api-workbench/index.html api-workbench/app.js api-workbench/engine.mjs api-workbench/styles.css _site/api-workbench/
           mkdir -p _site/jwt-workbench

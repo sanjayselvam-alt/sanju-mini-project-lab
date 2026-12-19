@@ -1,42 +1,66 @@
 # Mars Astrobiology 360°
 
-A standalone interactive 3D Mars research and learning module using NASA MOLA topography and the NASA Ames / USGS Viking MDIM 2.1 global color mosaic.
+An interactive planetary research explorer built around a WebGL Mars globe, NASA/USGS global datasets, and a higher-detail regional terrain model for Jezero Crater.
 
-## Live browser preview
+## Live experience
 
 https://sanjayselvam-alt.github.io/sanju-mini-project-lab/mars-astrobiology-360/
 
-The page is delivered as a gzip-compressed HTML payload and expanded by the small browser entry point. Current browsers with `DecompressionStream`, WebGL2 and an internet connection for the pinned Three.js CDN are recommended.
+Choose locations in the left catalogue to fly toward mountains, volcanic provinces, canyons, impact basins, dune fields, polar deposits and ice regions. Rotate, pan and zoom the globe; switch global terrain, regional CTX terrain, surface imagery and marker layers.
 
-## Planetary datasets
+The research console includes Overview, Geology, Climate, Water & Ice, Minerals, Missions, Landscapes and Data Atlas. There are 15 selectable locations. Jezero is the first locally packaged regional 3D terrain patch. Other locations show the global MOLA/Viking surface plus NASA image references and links to specialist orbital viewers.
 
-- **Elevation:** NASA Mars Global Surveyor (MGS) Mars Orbiter Laser Altimeter (MOLA) Mission Experiment Gridded Data Record (MEGDR), 16 pixels/degree product `MEGT90N000EB`. It stores signed 16-bit elevations in metres relative to the MOLA areoid. The app resamples the global grid to a 512 × 256 height field, preserving about 7.17 m of encoding quantization using a compact 12-bit lossless WebP texture.
-- **Surface imagery:** Viking MDIM 2.1 colorized global mosaic, originally assembled by NASA Ames using Viking color imagery over the USGS MDIM 2.1 base. The public map cache is mosaicked and downsampled to a 1024 × 512 JPEG for browser rendering.
-- **3D shape:** A 512 × 256 planetary mesh is displaced by the MOLA elevation values at 1:1 vertical scale, using Mars equatorial and polar reference radii. The model is global and intentionally not a rover-scale terrain reconstruction.
+## Multi-resolution planetary data
 
-The global MOLA product has gaps and interpolated cells; its nominal input grid spacing is about 3.7 km at the equator. The displayed mesh is further resampled to a 512 × 256 grid (about 42 km per equatorial vertex), and the cached Viking imagery is reduced for fast browser delivery. Do not use this global visualization for landing-site engineering, precision navigation or local slope analysis.
+- Global elevation: NASA MGS MOLA MEGDR at 16 pixels/degree, resampled into a compact 512 × 256 browser texture and mesh.
+- Global imagery: NASA Ames / USGS Viking MDIM 2.1 colourized mosaic, originally about 232 m/pixel at the equator, reduced to a 1024 × 512 browser texture.
+- Jezero regional elevation: USGS Mars 2020 CTX DEM with a 20 m/pixel source, resampled to a 512 × 582 browser height texture and mesh.
+- Jezero regional imagery: USGS CTX orthomosaic with an approximately 5 m/pixel source, shown as a reduced browse image.
+- Selected NASA orbital reference imagery for Olympus Mons, Nili Patera, north and south polar terrain, plus a Curiosity Bagnold dunes panorama.
 
-Source and attribution:
-- NASA PDS Geosciences Node, MOLA MEGDR products: https://pds-geosciences.wustl.edu/missions/mgs/megdr.html
-- USGS Astrogeology, Viking MDIM 2.1 Colorized Global Mosaic: https://astrogeology.usgs.gov/search/map/Mars/Viking/MDIM21/Mars_Viking_MDIM21_ClrMosaic_global_232m
-- Mosaic tile service attribution: USGS Astrogeology Science Center, NASA, JPL, Esri and Rice University.
+## In-depth ground and orbital views
 
-The three blue water-ice candidate markers remain user-supplied and unverified; they are not NASA-confirmed ice detections. Habitability, potential biosignatures and confirmed life are kept distinct.
+At selected sites, use the source links to open higher-resolution orbital products. The public Caltech Global CTX scene viewer and NASA Mars Trek provide broader map coverage than the local demonstration. The Bagnold site also opens a real Curiosity Navcam full-circle panorama as a horizontally draggable ground-level view.
 
-## Firebase Hosting deployment
+Mars does not have continuous ground-level Street View coverage like Earth. Ground panoramas exist only at particular rover landing sites. The in-project high-resolution 3D terrain patch currently covers Jezero; other locations use global terrain and linked mission imagery.
 
-This folder is configured to deploy to a **separate Hosting site** named `mars-astrobiology-360` inside Firebase project `sanju-projects-hub`. It does not target or replace the existing default site.
+## Important scientific limits
 
-From Google Cloud Shell or a local terminal with Firebase CLI authenticated:
+- The global MOLA grid includes interpolated cells; its original spacing is about 3.7 km at the equator and the display mesh is much coarser.
+- The Viking colour mosaic is historical global imagery and is not modern HiRISE or CTX resolution.
+- The Jezero CTX source DEM is 20 m/pixel, but the web mesh is resampled to 512 × 582 vertices and uses an 8-bit compact height texture.
+- The Jezero CTX PDS label gives elevations in metres but does not explicitly identify a separate vertical datum. For visual continuity, the displayed local patch is offset to match the global MOLA value at one Jezero anchor point. This is not a formal vertical datum conversion.
+- Other locations currently use global MOLA/Viking terrain and external higher-resolution viewers; they are not all equipped with local 3D mesh tiles in this project.
+- Seasonal polar frost is often CO₂. The south polar residual cap is CO₂-rich while the layered deposits also contain water ice. Brightness alone does not prove water ice.
+- The three blue candidate ice markers supplied earlier remain unverified placeholders.
+- Habitability, organic molecules, candidate biosignatures and confirmed life are distinct evidence categories. No Martian organism has been confirmed.
 
-```bash
-git clone https://github.com/sanjayselvam-alt/sanju-mini-project-lab.git
-cd sanju-mini-project-lab/mars-astrobiology-360
-firebase hosting:sites:create mars-astrobiology-360 --project sanju-projects-hub
-firebase target:apply hosting mars-360 mars-astrobiology-360 --project sanju-projects-hub
-firebase deploy --only hosting:mars-360 --project sanju-projects-hub
-```
+This is an educational visualization. Use the original mission products and their metadata for science, navigation or engineering analysis.
 
-If the site already exists, skip the `hosting:sites:create` command and run the target and deploy commands.
+## High-resolution public viewers
 
-Expected URL: `https://mars-astrobiology-360.web.app`
+- Caltech Global CTX 5 m 3D SceneView: https://murray-lab.caltech.edu/CTX/V01/SceneView/
+- NASA Mars Trek: https://trek.nasa.gov/marsbeta/
+- NASA HiRISE image catalogue: https://hirise.lpl.arizona.edu/
+- JMARS planetary GIS: https://jmars.mars.asu.edu/
+
+## Data attribution
+
+- NASA PDS Geosciences Node, MOLA MEGDR: https://pds-geosciences.wustl.edu/missions/mgs/megdr.html
+- USGS Astrogeology, Viking MDIM 2.1: https://astrogeology.usgs.gov/search/map/Mars/Viking/MDIM21/Mars_Viking_MDIM21_ClrMosaic_global_232m
+- USGS Jezero CTX DEM and orthomosaic: https://astrogeology.usgs.gov/search/map/mars_2020_science_investigation_ctx_dem_mosaic
+- NASA Curiosity Bagnold dunes panorama PIA21268: https://science.nasa.gov/photojournal/full-circle-vista-with-a-linear-shaped-martian-sand-dune/
+
+## Firebase Hosting
+
+This folder is configured for the separate Firebase Hosting site mars-astrobiology-360 in project sanju-projects-hub. It does not replace the default Hosting site.
+
+From an authenticated Firebase CLI terminal:
+
+    git clone https://github.com/sanjayselvam-alt/sanju-mini-project-lab.git
+    cd sanju-mini-project-lab/mars-astrobiology-360
+    firebase hosting:sites:create mars-astrobiology-360 --project sanju-projects-hub
+    firebase target:apply hosting mars-360 mars-astrobiology-360 --project sanju-projects-hub
+    firebase deploy --only hosting:mars-360 --project sanju-projects-hub
+
+Skip the hosting:sites:create command if the site already exists.
