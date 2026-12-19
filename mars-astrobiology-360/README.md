@@ -71,6 +71,8 @@ Skip hosting:sites:create if the site already exists.
 
 ## High-resolution close-up mode
 
+The on-globe **Zoom In / Zoom Out** controls now scale from the active OrbitControls target, so they remain centred on a selected surface location instead of moving the camera through Mars. Scroll-wheel and touch-pinch zoom continue to use OrbitControls.
+
 The **4K CTX detail** switch streams orbital image tiles around the currently selected location from the Caltech / NASA CTX global mosaic tile service. Desktop mode composes an 8 × 8 grid of 512 px tiles into a 4096 × 4096 texture; compact/mobile mode uses a 4 × 4 grid and a 2048 × 2048 texture. The app raises its WebGL render target to a maximum 4096-pixel edge while this mode is enabled. Tiles are requested only for the selected site, not for the entire planet.
 
 The service is capped at zoom level 11 and serves 512 px tiles; its displayed ground sampling is approximately 10 m/pixel near the equator at the highest service level, although the underlying CTX mosaic source is described as 5 m/pixel. This is a grayscale, image-only context layer: it does not add new elevation measurements. The Beta01 global mosaic is uncontrolled, so image-to-terrain registration offsets and seams can remain. The MOLA globe and the local Jezero / Gale elevation meshes remain the elevation sources.

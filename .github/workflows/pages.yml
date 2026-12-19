@@ -62,11 +62,17 @@ jobs:
       - name: Build optimized Rust WebAssembly core
         run: wasm-pack build rust-wasm --target web --release --out-dir pkg --out-name sanju_mini_lab_core --no-typescript
 
+      - name: Apply target-relative Mars zoom controls
+        run: |
+          python mars-astrobiology-360/patch_zoom_controls.py
+          python -m py_compile mars-astrobiology-360/patch_zoom_controls.py
+
       - name: Validate browser demos
         run: |
           test -s index.html
           test -s mars-astrobiology-360/index.html
           test -s mars-astrobiology-360/mars-app.gz.b64
+          test -s mars-astrobiology-360/patch_zoom_controls.py
           test -s mars-astrobiology-360/assets/mars-viking-mdim21-color.jpg
           test -s mars-astrobiology-360/assets/mola-meg016-height.webp
           test -s mars-astrobiology-360/assets/jezero-ctx-20m-height-8bit.webp
@@ -103,6 +109,9 @@ jobs:
           assert "CTX_DETAIL_TILE_URL" in app_html
           assert "astro.arcgis.com/arcgis/rest/services/OnMars/CTX/MapServer/tile/" in app_html
           assert "CTX HIGH-RES DETAIL" in app_html
+          assert "zoomRelativeToTarget" in app_html, "Target-relative zoom helper is missing"
+          assert "camera.position.multiplyScalar(.86)" not in app_html, "Old broken zoom-in handler remains"
+          assert "camera.position.multiplyScalar(1.16)" not in app_html, "Old broken zoom-out handler remains"
           assert "https://astro.arcgis.com" in loader
           assert 'http-equiv="Content-Security-Policy"' in loader
 
