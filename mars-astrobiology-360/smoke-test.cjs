@@ -64,15 +64,20 @@ const BASE_URL = "http://127.0.0.1:8765/mars-astrobiology-360/";
           throw new Error("page load failed with HTTP " + (response?.status() ?? "no response"));
         }
 
-        await page.waitForFunction(() => {
-          const canvas = document.querySelector("#mars-canvas");
-          return canvas?.dataset.rendererStatus === "created" &&
-            canvas?.dataset.marsMesh === "created" &&
-            canvas?.dataset.rendered === "true" &&
-            Number(canvas.dataset.frameCount) >= 3 &&
-            Number(canvas.dataset.drawCalls) > 0 &&
-            Number(canvas.dataset.triangles) > 0;
-        }, null, { timeout: 30000 });
+        let frameWaitError = "";
+        try {
+          await page.waitForFunction(() => {
+            const canvas = document.querySelector("#mars-canvas");
+            return canvas?.dataset.rendererStatus === "created" &&
+              canvas?.dataset.marsMesh === "created" &&
+              canvas?.dataset.rendered === "true" &&
+              Number(canvas.dataset.frameCount) >= 3 &&
+              Number(canvas.dataset.drawCalls) > 0 &&
+              Number(canvas.dataset.triangles) > 0;
+          }, null, { timeout: 30000 });
+        } catch (error) {
+          frameWaitError = error.message;
+        }
 
         const state = await page.evaluate(() => {
           const canvas = document.querySelector("#mars-canvas");
@@ -106,7 +111,14 @@ const BASE_URL = "http://127.0.0.1:8765/mars-astrobiology-360/";
             state.width < 100 || state.height < 100 ||
             state.cssWidth < 100 || state.cssHeight < 100 ||
             state.display === "none" || state.visibility === "hidden") {
-          throw new Error("render-state assertion failed: " + JSON.stringify(state));
+          throw new Error("render-state assertion failed: " + JSON.stringify({
+            state,
+            frameWaitError,
+            pageErrors,
+            criticalConsoleErrors,
+            failedRequests,
+            bodyText: await page.locator("body").innerText().catch(() => "")
+          }));
         }
         if (pageErrors.length || criticalConsoleErrors.length || failedRequests.length || badResponses.length) {
           throw new Error("browser errors: " + JSON.stringify({
