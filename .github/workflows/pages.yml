@@ -71,6 +71,8 @@ jobs:
           test -s mars-astrobiology-360/assets/mola-meg016-height.webp
           test -s mars-astrobiology-360/assets/jezero-ctx-20m-height-8bit.webp
           test -s mars-astrobiology-360/assets/jezero-ctx-ortho-browse.jpg
+          test -s mars-astrobiology-360/assets/gale-ctx-1m-height-12bit.webp
+          test -s mars-astrobiology-360/assets/gale-ctx-25cm-ortho-sampled.jpg
           python - <<'PY'
           import base64, gzip, hashlib, re
           from pathlib import Path
@@ -87,7 +89,13 @@ jobs:
           assert "mola-meg016-height.webp" in app_html
           assert "jezero-ctx-20m-height-8bit.webp" in app_html
           assert "jezero-ctx-ortho-browse.jpg" in app_html
-          assert "GLOBAL + JEZERO DATA READY" in app_html
+          assert "gale-ctx-1m-height-12bit.webp" in app_html
+          assert "gale-ctx-25cm-ortho-sampled.jpg" in app_html
+          assert "sampleGaleAt" in app_html
+          assert "GLOBAL + 2 REGIONS READY" in app_html
+          assert "1 m/pixel" in app_html
+          assert "25 cm/pixel" in app_html
+          assert "GLOBAL + 2 REGIONS READY" in app_html
           assert "panorama-overlay" in app_html
           assert "North Polar Layered Deposits" in app_html
           assert "Nili Patera dune field" in app_html
@@ -183,7 +191,7 @@ jobs:
           mkdir -p _site/mars-astrobiology-360
           cp mars-astrobiology-360/index.html mars-astrobiology-360/mars-app.gz.b64 _site/mars-astrobiology-360/
           mkdir -p _site/mars-astrobiology-360/assets
-          cp mars-astrobiology-360/assets/mars-viking-mdim21-color.jpg mars-astrobiology-360/assets/mola-meg016-height.webp mars-astrobiology-360/assets/jezero-ctx-20m-height-8bit.webp mars-astrobiology-360/assets/jezero-ctx-ortho-browse.jpg _site/mars-astrobiology-360/assets/
+          cp mars-astrobiology-360/assets/mars-viking-mdim21-color.jpg mars-astrobiology-360/assets/mola-meg016-height.webp mars-astrobiology-360/assets/jezero-ctx-20m-height-8bit.webp mars-astrobiology-360/assets/jezero-ctx-ortho-browse.jpg mars-astrobiology-360/assets/gale-ctx-1m-height-12bit.webp mars-astrobiology-360/assets/gale-ctx-25cm-ortho-sampled.jpg _site/mars-astrobiology-360/assets/
           mkdir -p _site/api-workbench
           cp api-workbench/index.html api-workbench/app.js api-workbench/engine.mjs api-workbench/styles.css _site/api-workbench/
           mkdir -p _site/jwt-workbench
