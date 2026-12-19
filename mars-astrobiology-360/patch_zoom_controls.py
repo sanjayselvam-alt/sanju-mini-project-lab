@@ -153,7 +153,6 @@ def main() -> None:
     if "setTab('overview')" not in module_source:
         raise SystemExit("Mars startup call is missing after repairing the module footer")
     module_source = module_source.replace(NEW_HELPER_AND_HANDLERS + "\n\n", NEW_HELPER_AND_HANDLERS + "\n")
-    app_html = app_html[:module_match.start(1)] + module_source + app_html[module_match.end(1):]
     renderer_match = re.search(r"const renderer\s*=\s*new THREE\.WebGLRenderer\(\{canvas,[^;]+\}\);", module_source)
     if not renderer_match:
         raise SystemExit("Could not find Three.js WebGL renderer constructor")
@@ -179,6 +178,7 @@ def main() -> None:
         raise SystemExit("WebGL renderer instrumentation marker is missing")
     module_source = module_source.replace(renderer_marker, renderer_marker + renderer_wrapper, 1)
 
+    app_html = app_html[:module_match.start(1)] + module_source + app_html[module_match.end(1):]
     new_module_hash = csp_hash(module_source)
 
     loader_html = LOADER.read_text(encoding="utf-8")
