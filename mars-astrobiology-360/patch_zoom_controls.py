@@ -200,6 +200,30 @@ def main() -> None:
     if updated_bootstrap == bootstrap_source and "mars-app.gz.b64?v=" not in bootstrap_source:
         raise SystemExit("Could not locate the module asset cache-version query")
 
+    # The loader is fetched asynchronously and replaces the page using document.write.
+    # Some browsers do not run module scripts in that rewritten document. Reinsert the
+    # exact hash-authorized module after the import map has been parsed.
+    module_bootstrap_repair = r"""
+        const marsModuleMatch=html.match(/<script type="module">([\s\S]*?)<\/script>/);
+        if(marsModuleMatch && !document.body.classList.contains('webgl-ready')){
+          const oldModule=document.querySelector('script[type="module"]');
+          if(oldModule)oldModule.remove();
+          const runnableModule=document.createElement('script');
+          runnableModule.type='module';
+          runnableModule.textContent=marsModuleMatch[1];
+          document.body.appendChild(runnableModule);
+        }
+"""
+    close_marker = "        document.close();"
+    if close_marker not in updated_bootstrap:
+        raise SystemExit("Could not locate loader document rewrite completion")
+    if "marsModuleMatch" not in updated_bootstrap:
+        updated_bootstrap = updated_bootstrap.replace(
+            close_marker,
+            close_marker + "\n" + module_bootstrap_repair,
+            1,
+        )
+
     loader_html = loader_html.replace(old_module_hash, new_module_hash, 1)
     loader_html = loader_html.replace(
         bootstrap_source,
