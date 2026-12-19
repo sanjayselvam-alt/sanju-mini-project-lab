@@ -125,21 +125,18 @@ def main() -> None:
         # The prior cleanup removed this block along with the corrupt fragment,
         # leaving a valid WebGL renderer with no requestAnimationFrame loop.
         resize_start = duplicate_footer.find("function resize()")
-        animate_start = duplicate_footer.find("function animate()", resize_start)
-        animate_call_end = duplicate_footer.find("animate();", animate_start)
-        if resize_start < 0 or animate_start < 0 or animate_call_end < 0:
-            raise SystemExit("Could not recover the resize/animation loop from the duplicate footer")
-        recovered_footer = duplicate_footer[resize_start:animate_call_end + len("animate();")]
-        print("DEBUG module start:", repr(module_source[:1400]))
-        print("DEBUG prefix tail:", repr(valid_prefix[-2600:]))
-        print("DEBUG current suffix after animation:", repr(duplicate_footer[animate_call_end + len("animate();"):]))
-        print("DEBUG duplicate footer start:", repr(duplicate_footer[:1400]))
-        print("DEBUG duplicate footer end:", repr(duplicate_footer[-900:]))
-        print("DEBUG recovered footer:", repr(recovered_footer))
-        if "renderer.render(scene,camera)" not in recovered_footer:
-            raise SystemExit("Recovered animation loop does not call the Mars renderer")
-        module_source = valid_prefix.rstrip() + "\n" + recovered_footer.rstrip() + "\n}\n"
-        print("Restored the resize handler and requestAnimationFrame render loop.")
+        if resize_start < 0:
+            raise SystemExit("Could not recover the resize handler from the duplicate footer")
+        # The prefix is truncated inside toast(): "clearTimeo...". Restore the exact
+        # remainder of that helper first, including its closing brace. Then keep the
+        # remaining module-level resize, animation, and initial-tab setup. Previously
+        # appending only a brace put all of those functions inside toast(), so the
+        # animation loop never ran during normal app startup.
+        recovered_footer = duplicate_footer[resize_start:]
+        if "function animate()" not in recovered_footer or "renderer.render(scene,camera)" not in recovered_footer or "animate();" not in recovered_footer:
+            raise SystemExit("The recovered module-level render loop is incomplete")
+        module_source = valid_prefix.rstrip() + CORRUPT_MODULE_TAIL + "\n" + recovered_footer.rstrip() + "\n"
+        print("Restored the complete toast helper and module-level resize/render startup.")
         print(f"Removed malformed duplicate module footer ({len(duplicate_footer)} characters).")
     elif "ut(toastTimer)" in module_source:
         raise SystemExit("Unexpected malformed toast fragment in Mars module; refusing to alter the app")
