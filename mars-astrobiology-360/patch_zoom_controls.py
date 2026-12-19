@@ -20,6 +20,8 @@ LOADER = ROOT / "index.html"
 
 OLD_ZOOM_IN = "document.getElementById('zoom-in').addEventListener('click',()=>{camera.position.multiplyScalar(.86);controls.update()});"
 OLD_ZOOM_OUT = "document.getElementById('zoom-out').addEventListener('click',()=>{camera.position.multiplyScalar(1.16);controls.update()});"
+CORRUPT_MODULE_TAIL = "ut(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1900)}"
+
 NEW_HELPER_AND_HANDLERS = """function zoomRelativeToTarget(factor){
  const offset=camera.position.clone().sub(controls.target);
  const currentDistance=offset.length();
@@ -53,6 +55,18 @@ def main() -> None:
     module_source = module_match.group(1)
     old_module_hash = csp_hash(module_source)
 
+    # The source had an unmatched fragment after the first valid app startup.
+    # This made the ES module fail to parse, so Three.js never created the globe.
+    # Keep the newer high-quality resize/animation loop and discard the duplicate tail.
+    if CORRUPT_MODULE_TAIL in module_source:
+        tail_index = module_source.index(CORRUPT_MODULE_TAIL)
+        valid_prefix = module_source[:tail_index]
+        if not valid_prefix.rstrip().endswith("setTab('overview');"):
+            raise SystemExit("Malformed module tail is not after expected app startup; refusing to truncate")
+        module_source = valid_prefix.rstrip() + "\n"
+    elif "ut(toastTimer)" in module_source:
+        raise SystemExit("Unexpected malformed toast fragment in Mars module; refusing to alter the app")
+
     if OLD_ZOOM_IN in module_source and OLD_ZOOM_OUT in module_source:
         module_source = module_source.replace(
             OLD_ZOOM_IN + "\n" + OLD_ZOOM_OUT,
@@ -74,6 +88,10 @@ def main() -> None:
         raise SystemExit("Could not safely identify the original Mars zoom handlers; refusing to alter the app")
 
     # Remove any accidental blank line left where the paired old handlers were replaced.
+    if "ut(toastTimer)" in module_source:
+        raise SystemExit("Malformed trailing toast fragment remains in Mars module")
+    if not module_source.rstrip().endswith("setTab('overview');"):
+        raise SystemExit("Mars module did not end at its valid application startup")
     module_source = module_source.replace(NEW_HELPER_AND_HANDLERS + "\n\n", NEW_HELPER_AND_HANDLERS + "\n")
     app_html = app_html[:module_match.start(1)] + module_source + app_html[module_match.end(1):]
     new_module_hash = csp_hash(module_source)
@@ -114,7 +132,7 @@ def main() -> None:
         raise SystemExit("Old camera-centred zoom handlers remain after patching")
     if "zoomRelativeToTarget(0.82)" not in app_html or "zoomRelativeToTarget(1.22)" not in app_html:
         raise SystemExit("Target-relative zoom handlers were not written")
-    print("Mars zoom controls now move relative to the active camera target; loader and module CSP hashes updated.")
+    print("Mars globe module syntax repaired, target-relative zoom controls applied, and CSP hashes refreshed.")
 
 if __name__ == "__main__":
     main()

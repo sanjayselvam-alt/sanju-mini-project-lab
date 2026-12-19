@@ -110,6 +110,7 @@ jobs:
           assert "astro.arcgis.com/arcgis/rest/services/OnMars/CTX/MapServer/tile/" in app_html
           assert "CTX HIGH-RES DETAIL" in app_html
           assert "zoomRelativeToTarget" in app_html, "Target-relative zoom helper is missing"
+          assert "ut(toastTimer)" not in app_html, "Malformed trailing JavaScript fragment remains"
           assert "camera.position.multiplyScalar(.86)" not in app_html, "Old broken zoom-in handler remains"
           assert "camera.position.multiplyScalar(1.16)" not in app_html, "Old broken zoom-out handler remains"
           assert "https://astro.arcgis.com" in loader
