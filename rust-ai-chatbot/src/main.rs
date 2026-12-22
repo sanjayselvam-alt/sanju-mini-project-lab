@@ -676,9 +676,19 @@ async fn call_model(
     messages: &[ChatMessage],
     hits: &[KnowledgeHit],
 ) -> Result<String, ApiError> {
+    // Keep the single system message under CHIMK's 8,000-character limit.
+    // Long Markdown sections must not turn a healthy bridge into a request rejection.
+    const MAX_RETRIEVED_CONTEXT_CHARS: usize = 4_000;
     let mut context = String::new();
+    let mut remaining = MAX_RETRIEVED_CONTEXT_CHARS;
     for hit in hits {
-        context.push_str(&format!("\n\n[Source: {}]\n{}", hit.title, hit.text));
+        if remaining == 0 {
+            break;
+        }
+        let passage = format!("\n\n[Source: {}]\n{}", hit.title, hit.text);
+        let limited: String = passage.chars().take(remaining).collect();
+        remaining = remaining.saturating_sub(limited.chars().count());
+        context.push_str(&limited);
     }
 
     let system = if context.is_empty() {
