@@ -799,23 +799,25 @@ async fn chat(
     };
     let sources = hits.iter().map(|hit| hit.title.clone()).collect();
 
-    let (answer, generation_status, generation_notice) =
-        if state.settings.mode == "demo" {
-            (
+    let (answer, generation_status, generation_notice) = if state.settings.mode == "demo" {
+        (
+            demo_reply(query, &hits, &retrieval),
+            "local_retrieval".to_string(),
+            None,
+        )
+    } else {
+        match call_model(&state, &payload.messages, &hits).await {
+            Ok(answer) => (answer, "generated".to_string(), None),
+            Err(_) => (
                 demo_reply(query, &hits, &retrieval),
-                "local_retrieval".to_string(),
-                None,
-            )
-        } else {
-            match call_model(&state, &payload.messages, &hits).await {
-                Ok(answer) => (answer, "generated".to_string(), None),
-                Err(_) => (
-                    demo_reply(query, &hits, &retrieval),
-                    "local_fallback".to_string(),
-                    Some("The hosted model is temporarily unavailable. This reply contains local retrieved notes only; it is not an AI-generated answer.".to_string()),
+                "local_fallback".to_string(),
+                Some(
+                    "The hosted model is temporarily unavailable. This reply contains local retrieved notes only; it is not an AI-generated answer."
+                        .to_string(),
                 ),
-            }
-        };
+            ),
+        }
+    };
 
     Ok(Json(ChatResponse {
         answer,
