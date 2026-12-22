@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="A verified launchpad for Sanju's live portfolio, hosted applications, browser demos and local engineering projects.">
+  <title>All Projects — Sanju Launchpad</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080d18;--panel:#101a2b;--line:#263750;--ink:#eef4ff;--muted:#a2b2ca;--cyan:#79e1dc;--blue:#9ac0ff;--green:#bfe995;--gold:#e8c58a}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 82% -8%,#1b3150 0,transparent 40%),var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+    a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(1120px,calc(100% - 32px));margin:auto}
+    header{border-bottom:1px solid #23364d;padding:18px 0}.nav{display:flex;justify-content:space-between;align-items:center;gap:14px}.brand{font-weight:850;letter-spacing:.14em;font-size:12px}.brand span{color:var(--cyan)}
+    .navlinks{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted)}
+    .hero{padding:58px 0 34px;max-width:860px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.19em;text-transform:uppercase}
+    h1{font-size:clamp(2.4rem,6vw,4.8rem);letter-spacing:-.055em;line-height:1.02;margin:16px 0}.lead{color:var(--muted);font-size:1.08rem;max-width:760px;margin:0}
+    .notice{border:1px solid #64543a;background:#251f16;color:#eddbb8;border-radius:14px;padding:16px 18px;margin:22px 0}.notice strong{color:#fff0d2}
+    .section{margin:42px 0}.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:16px}.section-head h2{font-size:1.45rem;letter-spacing:-.03em;margin:0}.section-head p{margin:0;color:var(--muted);font-size:.82rem}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .card{background:linear-gradient(145deg,#142239,#0d1727);border:1px solid var(--line);border-radius:17px;padding:19px;min-height:210px;display:flex;flex-direction:column}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.category{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);font-weight:850}
+    .state{font-size:10px;color:var(--green);border:1px solid #45644d;padding:3px 8px;border-radius:999px;white-space:nowrap}.state.limited{color:var(--gold);border-color:#77613d}.state.local{color:#bdc9da;border-color:#526177}
+    h3{font-size:1.12rem;letter-spacing:-.02em;margin:0 0 7px}.card p{color:var(--muted);font-size:.86rem;margin:0 0 14px}.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;font-size:.8rem;font-weight:750}.links a{padding:7px 10px;border-radius:9px;border:1px solid #405978;background:#132945}
+    .subgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.demo{border:1px solid var(--line);border-radius:12px;padding:13px;background:#0e192a}.demo strong{display:block;font-size:.92rem}.demo a{font-size:.78rem}
+    .footnote{color:var(--muted);font-size:.84rem;margin:14px 0}.footer{border-top:1px solid #24364b;padding:24px 0 36px;color:var(--muted);font-size:.78rem;margin-top:54px}
+    @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.subgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:580px){.grid,.subgrid{grid-template-columns:1fr}.hero{padding-top:42px}.section-head{display:block}.section-head p{margin-top:6px}.nav{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header><div class="wrap nav">
+    <div class="brand">SANJU <span>/</span> PROJECT LAUNCHPAD</div>
+    <div class="navlinks"><a href="./">Mini Project Lab</a><a href="https://sanju-projects-hub.web.app/">Main portfolio</a><a href="https://github.com/sanjayselvam-alt">GitHub profile</a></div>
+  </div></header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Verified public links · 22 December 2026</div>
+      <h1>All projects.<br><span style="color:var(--cyan)">One launchpad.</span></h1>
+      <p class="lead">Open the live sites, hosted applications and browser demos. Projects that are command-line, desktop-only or still source-only are clearly marked so a repository page is not mistaken for a deployed web app.</p>
+    </section>
+
+    <div class="notice"><strong>24/7 availability note:</strong> static portfolio and demo pages are publicly served. The CHIMK, Sanju AI, Bank Intelligence and FleetFlow backends use Render Free and can sleep after inactivity, causing a cold-start delay. The live links work, but those backends are not guaranteed always-on services yet.</div>
+
+    <section class="section">
+      <div class="section-head"><h2>Portfolio and project hubs</h2><p>Public static websites</p></div>
+      <div class="grid">
+        <article class="card"><div class="top"><span class="category">Portfolio</span><span class="state">Live</span></div><h3>Sanju Developer Portfolio</h3><p>Main public portfolio and selected engineering projects.</p><div class="links"><a href="https://sanju-projects-hub.web.app/">Open portfolio ↗</a></div></article>
+        <article class="card"><div class="top"><span class="category">Developer tools</span><span class="state">Live</span></div><h3>Mini Project Lab</h3><p>Six browser demos, Python utilities, Rust RAG chatbot source and the Windows companion guide.</p><div class="links"><a href="./">Open project lab ↗</a><a href="./all-projects.html">All project statuses ↗</a></div></article>
+        <article class="card"><div class="top"><span class="category">Data &amp; BI</span><span class="state limited">Preview only</span></div><h3>COVID-19 Global Dashboard</h3><p>A live static case-study page. The original interactive Looker Studio report and its dataset/share link are not in the repository.</p><div class="links"><a href="https://covid19-global-dashboard-preview.onrender.com/">Open preview ↗</a><a href="https://github.com/sanjayselvam-alt/-COVID-19-Global-Geographic-Analysis-Dashboard-in-Data-studio">Source repo ↗</a></div></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Hosted applications</h2><p>Open each project directly</p></div>
+      <div class="grid">
+        <article class="card"><div class="top"><span class="category">AI assistant</span><span class="state limited">Backend live · cold start</span></div><h3>Sanju AI · Rust</h3><p>Rust/Axum RAG chatbot with local BM25 retrieval and a protected CHIMK gateway. A real external model completion still needs authenticated end-to-end verification.</p><div class="links"><a href="https://sanju-rust-ai-chatbot.onrender.com/">Open Sanju AI ↗</a><a href="https://sanju-rust-ai-chatbot.onrender.com/api/health">Health check ↗</a></div></article>
+        <article class="card"><div class="top"><span class="category">AI platform</span><span class="state limited">API live · cold start</span></div><h3>CHIMK AI</h3><p>Protected model gateway used by Sanju AI. The API health endpoint is public; no separate public chat UI was certified in this audit.</p><div class="links"><a href="https://chimk-ai-live-xmte.onrender.com/health">API health ↗</a><a href="https://github.com/sanjayselvam-alt/chimk-ai-agent">Public source repo ↗</a></div></article>
+        <article class="card"><div class="top"><span class="category">Anatomy &amp; physiology</span><span class="state">Live page</span></div><h3>Human Body 360°</h3><p>Eleven organ systems, physiology learning activities and a schematic Three.js body model. WebGL and the 3D interactions still need a real-browser check.</p><div class="links"><a href="https://human-body-360.onrender.com/">Open Human Body 360 ↗</a><a href="https://github.com/sanjayselvam-alt/Human-Body-3D-Physiology-Explorer">Source repo ↗</a></div></article>
+        <article class="card"><div class="top"><span class="category">Clinical education</span><span class="state">Live page</span></div><h3>ANESTHESIA 360° v2.1</h3><p>Educational atlas covering airway, physiology, pharmacology, monitoring, regional anesthesia and perioperative care. Not clinical decision support.</p><div class="links"><a href="https://anesthesia-360.onrender.com/">Open ANESTHESIA 360 ↗</a><a href="https://github.com/sanjayselvam-alt/ANESTHESIA-360">Source repo ↗</a></div></article>
+        <article class="card"><div class="top"><span class="category">Data &amp; machine learning</span><span class="state limited">Password required</span></div><h3>Bank Intelligence 360°</h3><p>Protected Streamlit dashboard plus FastAPI analytics over historical UCI bank-marketing data. Educational research only.</p><div class="links"><a href="https://sanju-projects-hub.web.app/apps/bank-marketing-intelligence/">Firebase launcher ↗</a><a href="https://bank-intelligence-dashboard-k2de.onrender.com/">Open dashboard ↗</a><a href="https://bank-intelligence-api-k2de.onrender.com/health/db">DB health ↗</a></div></article>
+        <article class="card"><div class="top"><span class="category">Transport operations</span><span class="state limited">MVP · cold start</span></div><h3>FleetFlow X10</h3><p>Fleet workspace with vehicles, drivers, trips, invoices and document workflows. Use fictional records only; this is a development preview, not production hosting.</p><div class="links"><a href="https://fleetflow-x10-demo.onrender.com/fleetflow">Open FleetFlow ↗</a><a href="https://fleetflow-x10-api-8eht.onrender.com/ready">API readiness ↗</a></div></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Browser demos</h2><p>Accessible from GitHub Pages</p></div>
+      <div class="subgrid">
+        <article class="demo"><strong>API Pulse</strong><a href="./api-pulse/">Open browser demo ↗</a></article>
+        <article class="demo"><strong>CSV Sentinel</strong><a href="./csv-sentinel/">Open browser demo ↗</a></article>
+        <article class="demo"><strong>LogLens</strong><a href="./loglens/">Open browser demo ↗</a></article>
+        <article class="demo"><strong>Repo Doctor</strong><a href="./repo-doctor/">Open browser demo ↗</a></article>
+        <article class="demo"><strong>API Workbench</strong><a href="./api-workbench/">Open browser demo ↗</a></article>
+        <article class="demo"><strong>JWT Security Workbench</strong><a href="./jwt-workbench/">Open browser demo ↗</a></article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Local tools and source-only projects</h2><p>Not a hosted web page yet</p></div>
+      <div class="grid">
+        <article class="card"><div class="top"><span class="category">Python CLI</span><span class="state local">Local tool</span></div><h3>LeadFlow</h3><p>CSV lead follow-up queues, validation, overdue/future scheduling and reports. Runs locally with Python.</p><div class="links"><a href="https://github.com/sanjayselvam-alt/sanju-mini-project-lab/tree/main/leadflow-automator">Source and instructions ↗</a></div></article>
+        <article class="card"><div class="top"><span class="category">AI starter</span><span class="state local">Local service</span></div><h3>Local AI Chat</h3><p>Python chat starter for a local OpenAI-compatible model provider. Requires local Python setup and a server-side provider key.</p><div class="links"><a href="https://github.com/sanjayselvam-alt/sanju-mini-project-lab/tree/main/ai-chatbot-starter">Source and instructions ↗</a></div></article>
+        <article class="card"><div class="top"><span class="category">Windows productivity</span><span class="state local">Desktop MVP</span></div><h3>Sanju Windows Companion</h3><p>Local Windows assistant with explicit folder/app permissions, activity log and emergency pause. Remote PC control is not enabled.</p><div class="links"><a href="https://github.com/sanjayselvam-alt/sanju-mini-project-lab/tree/main/windows-companion">Source and instructions ↗</a></div></article>
+        <article class="card"><div class="top"><span class="category">Research &amp; retrieval</span><span class="state local">CLI projects</span></div><h3>RAG and AI research tools</h3><p>Advanced RAG Workbench, RAG Document Assistant, AI Research Paper Analyst, GraphRAG Knowledge Explorer and Multi-Format Knowledge Assistant run from source; they are not hosted web apps.</p><div class="links"><a href="https://github.com/sanjayselvam-alt/Sanju-s-GitHub-Developer-Portfolio">Portfolio source repository ↗</a></div></article>
+        <article class="card"><div class="top"><span class="category">Machine learning</span><span class="state local">CLI projects</span></div><h3>ML Model CLI and Iris Classifier</h3><p>Local training and evaluation examples. They need separate browser interfaces to become public interactive websites.</p><div class="links"><a href="https://github.com/sanjayselvam-alt/Sanju-s-GitHub-Developer-Portfolio">Portfolio source repository ↗</a></div></article>
+        <article class="card"><div class="top"><span class="category">Additional editions</span><span class="state local">Not separately hosted</span></div><h3>HUMAN BRAIN 360, SHIELD AV X10, ANESTHESIA Glass v2.2 and Rust ERP X10</h3><p>These are separate source/build tracks. They do not have separately verified public live URLs in this launchpad; Rust ERP still needs its Cargo test/build cycle.</p><div class="links"><a href="https://github.com/sanjayselvam-alt?tab=repositories">Check public repositories ↗</a></div></article>
+      </div>
+    </section>
+
+    <p class="footnote">Free-tier backend services can pause after inactivity. Static pages are designed to remain publicly viewable, but no hosting provider's service is an unconditional uptime guarantee. Clinical, banking and fleet applications are educational/development previews with the limitations described on their project pages.</p>
+  </main>
+  <footer><div class="wrap">© 2026 Sanju · Project Launchpad · Public pages and demos are separated from local-only source projects.</div></footer>
+</body>
+</html>
