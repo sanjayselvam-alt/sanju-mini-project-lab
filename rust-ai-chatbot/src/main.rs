@@ -705,9 +705,15 @@ async fn call_model(
         role: "system",
         content: &system,
     }];
-    provider_messages.extend(messages.iter().map(|message| ProviderMessage {
-        role: message.role.as_str(),
-        content: message.content.as_str(),
+    // CHIMK accepts at most 12 messages including the system message.
+    // Keep the latest 11 user/assistant messages so the gateway never rejects a
+    // normal Sanju conversation when the system context is prepended.
+    let recent_messages: Vec<&ChatMessage> = messages.iter().rev().take(11).collect();
+    provider_messages.extend(recent_messages.into_iter().rev().map(|message| {
+        ProviderMessage {
+            role: message.role.as_str(),
+            content: message.content.as_str(),
+        }
     }));
 
     let payload = ProviderRequest {
