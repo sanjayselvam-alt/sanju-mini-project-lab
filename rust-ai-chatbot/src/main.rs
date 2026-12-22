@@ -114,6 +114,8 @@ struct ChatResponse {
     mode: String,
     retrieval: String,
     sources: Vec<String>,
+    generation_status: String,
+    notice: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -772,20 +774,43 @@ async fn chat(
         .last()
         .expect("validated non-empty")
         .content;
-    let (hits, retrieval) = retrieve(&state, query).await?;
+    // Embedding services are optional. If semantic retrieval is unavailable,
+    // retain the local BM25 path rather than failing the complete chat request.
+    let (hits, retrieval, retrieval_notice) = match retrieve(&state, query).await {
+        Ok((hits, retrieval)) => (hits, retrieval, None),
+        Err(_) => (
+            retrieve_bm25(query, &state.chunks),
+            "bm25".to_string(),
+            Some("Semantic retrieval is temporarily unavailable; used local BM25 search instead.".to_string()),
+        ),
+    };
     let sources = hits.iter().map(|hit| hit.title.clone()).collect();
 
-    let answer = if state.settings.mode == "demo" {
-        demo_reply(query, &hits, &retrieval)
-    } else {
-        call_model(&state, &payload.messages, &hits).await?
-    };
+    let (answer, generation_status, generation_notice) =
+        if state.settings.mode == "demo" {
+            (
+                demo_reply(query, &hits, &retrieval),
+                "local_retrieval".to_string(),
+                None,
+            )
+        } else {
+            match call_model(&state, &payload.messages, &hits).await {
+                Ok(answer) => (answer, "generated".to_string(), None),
+                Err(_) => (
+                    demo_reply(query, &hits, &retrieval),
+                    "local_fallback".to_string(),
+                    Some("The hosted model is temporarily unavailable. This reply contains local retrieved notes only; it is not an AI-generated answer.".to_string()),
+                ),
+            }
+        };
 
     Ok(Json(ChatResponse {
         answer,
         mode: state.settings.mode.clone(),
         retrieval,
         sources,
+        generation_status,
+        notice: retrieval_notice.or(generation_notice),
     }))
 }
 
@@ -835,7 +860,10 @@ async fn run() -> Result<(), Box<dyn Error>> {
         load_settings().map_err(|message| io::Error::new(io::ErrorKind::InvalidInput, message))?;
 
     let address: SocketAddr = format!("{}:{}", settings.host, settings.port).parse()?;
-    let client = Client::builder().timeout(Duration::from_secs(45)).build()?;
+    let client = Client::builder()
+        .connect_timeout(Duration::from_secs(15))
+        .timeout(Duration::from_secs(180))
+        .build()?;
 
     let state = Arc::new(AppState {
         settings: settings.clone(),
@@ -1028,6 +1056,7 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         assert_eq!(body["mode"], "demo");
         assert_eq!(body["retrieval"], "bm25");
+        assert_eq!(body["generation_status"], "local_retrieval");
         assert!(body["answer"]
             .as_str()
             .unwrap()
@@ -1080,7 +1109,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn provider_failure_is_sanitized_before_returning_to_the_client() {
+    async fn provider_failure_returns_honest_local_bm25_fallback() {
         let (base_url, task) = spawn_mock_provider(true).await;
         let state = test_state(
             "openai_compatible",
@@ -1093,15 +1122,22 @@ mod tests {
         let response = app
             .oneshot(chat_request(
                 Some("private-chat-access-key-123456"),
-                "Explain Rust ownership.",
+                "Explain Rust ownership and Cargo.",
             ))
             .await
             .unwrap();
         let (status, body) = read_json(response).await;
         task.abort();
-        assert_eq!(status, StatusCode::BAD_GATEWAY);
-        let message = body["error"].as_str().unwrap();
-        assert!(message.contains("configured AI provider"));
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["generation_status"], "local_fallback");
+        assert!(body["notice"]
+            .as_str()
+            .unwrap()
+            .contains("not an AI-generated answer"));
+        assert!(body["answer"]
+            .as_str()
+            .unwrap()
+            .contains("local BM25 keyword search"));
         assert!(!body.to_string().contains("private upstream diagnostic"));
     }
 
