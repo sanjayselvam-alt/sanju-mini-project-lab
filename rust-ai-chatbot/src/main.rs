@@ -709,12 +709,15 @@ async fn call_model(
     // Keep the latest 11 user/assistant messages so the gateway never rejects a
     // normal Sanju conversation when the system context is prepended.
     let recent_messages: Vec<&ChatMessage> = messages.iter().rev().take(11).collect();
-    provider_messages.extend(recent_messages.into_iter().rev().map(|message| {
-        ProviderMessage {
-            role: message.role.as_str(),
-            content: message.content.as_str(),
-        }
-    }));
+    provider_messages.extend(
+        recent_messages
+            .into_iter()
+            .rev()
+            .map(|message| ProviderMessage {
+                role: message.role.as_str(),
+                content: message.content.as_str(),
+            }),
+    );
 
     let payload = ProviderRequest {
         model: &state.settings.model,
