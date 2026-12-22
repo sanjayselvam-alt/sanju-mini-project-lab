@@ -87,8 +87,18 @@
       const data = await response.json().catch(() => ({}));
       placeholder.remove();
       if (!response.ok) throw new Error(data.error || "The chat request failed.");
-      history.push({ role: "assistant", content: data.answer });
-      bubble("assistant", data.answer, data.sources || []);
+      if (data.generation_status === "local_fallback") {
+        $("mode").textContent = "Local fallback · BM25";
+        $("mode").classList.remove("model");
+        $("provider-title").textContent = "Local knowledge fallback";
+        $("provider-desc").textContent = "The hosted model is unavailable. Sanju AI is showing retrieved local notes instead of an AI-generated response.";
+      } else if (data.generation_status === "generated") {
+        $("mode").textContent = "CHIMK AI · LLM · " + (data.retrieval || "BM25");
+        $("mode").classList.add("model");
+      }
+      const answerText = data.notice ? data.notice + "\n\n" + data.answer : data.answer;
+      history.push({ role: "assistant", content: answerText });
+      bubble("assistant", answerText, data.sources || []);
       while (history.length > 12) history.shift();
     } catch (error) {
       placeholder.remove();
