@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "index.html"
+      - "all-projects.html"
       - "repo-doctor/**"
       - "api-workbench/**"
       - "jwt-workbench/**"
