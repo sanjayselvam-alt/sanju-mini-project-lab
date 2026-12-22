@@ -92,18 +92,35 @@ Set the following on the server. Choose model IDs supported by your provider; th
 
 To use lexical retrieval with a generative model, leave AI_EMBEDDING_MODEL blank. To use semantic retrieval with a generative model, configure both model IDs. The same provider base URL and credential are used for embeddings and chat completions.
 
-### Local Ollama example
+### Run Sanju AI through your local CHIMK + Ollama gateway
 
-A local Ollama server can be used when the chosen models expose the OpenAI-compatible endpoints. Example PowerShell:
+For the fully local setup, first start the [CHIMK Ollama stack](https://github.com/sanjayselvam-alt/chimk-ai-agent#free-local-ai-on-windows-ollama--qwen3-4b) on the same Windows PC and pull `qwen3:4b`. This makes the request path:
 
-    $env:CHAT_MODE="openai_compatible"
-    $env:AI_BASE_URL="http://127.0.0.1:11434/v1"
-    $env:AI_MODEL="llama3.2"
-    $env:AI_EMBEDDING_MODEL="nomic-embed-text"
-    $env:CHAT_ACCESS_KEY="use-a-random-secret-of-at-least-24-characters"
-    cargo run
+```text
+Sanju AI (localhost:8787)
+  → CHIMK gateway (localhost:8000)
+  → Ollama (private Docker network)
+  → Qwen3 4B running on this PC
+```
 
-Confirm the models are installed and the embedding endpoint is available in your Ollama version before enabling semantic mode.
+In a new PowerShell window, from `rust-ai-chatbot`, configure Sanju AI to call that local CHIMK gateway:
+
+```powershell
+$env:CHAT_MODE = "openai_compatible"
+$env:AI_BASE_URL = "http://127.0.0.1:8000/api/v1"
+$env:AI_MODEL = "ollama/qwen3:4b"
+$env:AI_EMBEDDING_MODEL = ""
+$env:AI_API_KEY = "copy the local CHIMK_SERVICE_API_KEY value from CHIMK .env"
+$env:CHAT_ACCESS_KEY = "set a separate random secret of at least 24 characters"
+$env:ALLOWED_ORIGINS = "http://127.0.0.1:8787,http://localhost:8787"
+cargo run --release
+```
+
+Open `http://127.0.0.1:8787` and enter the separate `CHAT_ACCESS_KEY` in the access-key field. Leave `AI_EMBEDDING_MODEL` blank to keep retrieval on local BM25; the answer generation still uses Qwen3 through CHIMK.
+
+A successful response reports `generation_status=generated`. `local_fallback` means Sanju could not reach the CHIMK/Ollama route and returned local notes instead. The CHIMK service key and Sanju chat access key are different secrets. Keep them in local environment variables only; never paste them into ChatGPT, the browser source, or GitHub.
+
+This setup uses no Pollinations, Gemini, OpenAI, or other hosted inference API. The first model/image downloads need internet, but prompts and model inference stay on the same PC after setup. The existing Render apps remain unchanged and cannot access this local model.
 
 ## Environment reference
 
