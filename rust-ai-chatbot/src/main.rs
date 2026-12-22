@@ -791,7 +791,10 @@ async fn chat(
         Err(_) => (
             retrieve_bm25(query, &state.chunks),
             "bm25".to_string(),
-            Some("Semantic retrieval is temporarily unavailable; used local BM25 search instead.".to_string()),
+            Some(
+                "Semantic retrieval is temporarily unavailable; used local BM25 search instead."
+                    .to_string(),
+            ),
         ),
     };
     let sources = hits.iter().map(|hit| hit.title.clone()).collect();
