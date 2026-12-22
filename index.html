@@ -231,11 +231,11 @@ python app.py
           <div class="card-top"><span class="number">09 / RUST · APPLIED AI</span><div class="symbol" aria-hidden="true">⌘</div></div>
           <div class="sub">Retrieval-augmented Rust chatbot</div>
           <h3>Sanju AI · Rust</h3>
-          <p class="desc">A deployed Rust/Axum RAG chatbot with local BM25 retrieval, optional semantic vector search and an OpenAI-compatible generative adapter. The public instance remains in no-provider demo mode until server credentials are configured.</p>
+          <p class="desc">A deployed Rust/Axum RAG chatbot with local BM25 retrieval and a configured bridge to the protected CHIMK gateway. Generative answers use a best-effort anonymous provider fallback; an authenticated end-to-end model response has not yet been certified.</p>
           <ul class="features">
             <li>Local BM25 search over bundled knowledge</li>
             <li>Optional embeddings and semantic vector retrieval</li>
-            <li>Optional LLM answers with server-side key protection</li>
+            <li>Optional CHIMK-gateway generation; external provider is best-effort</li>
           </ul>
           <pre><code>cd rust-ai-chatbot
 cargo test
