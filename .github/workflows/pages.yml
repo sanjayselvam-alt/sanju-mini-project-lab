@@ -65,6 +65,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s index.html
+          test -s all-projects.html
           test ! -e mars-astrobiology-360
           test -s repo-doctor/index.html
           test -s repo-doctor/app.js
@@ -115,6 +116,12 @@ jobs:
           parser = TitleParser()
           parser.feed(html)
           assert "Mini Project Lab" in "".join(parser.title)
+          launchpad = Path("all-projects.html").read_text(encoding="utf-8")
+          assert "All projects" in launchpad
+          assert "human-body-360.onrender.com" in launchpad
+          assert "anesthesia-360.onrender.com" in launchpad
+          assert "bank-intelligence-dashboard-k2de.onrender.com" in launchpad
+          assert "fleetflow-x10-demo.onrender.com" in launchpad
           assert "mars-astrobiology-360" not in html
           for name in ("API Pulse", "CSV Sentinel", "LogLens", "Repo Doctor", "API Workbench", "JWT Security Workbench"):
               assert name in html, f"Missing project card: {name}"
@@ -137,6 +144,7 @@ jobs:
           set -euo pipefail
           mkdir -p _site
           cp index.html _site/index.html
+          cp all-projects.html _site/all-projects.html
           mkdir -p _site/repo-doctor
           cp repo-doctor/index.html repo-doctor/app.js repo-doctor/styles.css _site/repo-doctor/
           mkdir -p _site/api-workbench
