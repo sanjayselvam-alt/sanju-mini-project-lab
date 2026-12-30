@@ -93,3 +93,43 @@ jobs:
           Path("/tmp/leadflow-crm.js").write_text("\\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/leadflow-crm.js
+  crm-backend-checks:
+    name: LeadFlow CRM backend tests and PostgreSQL migration
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: leadflow_crm
+          POSTGRES_USER: leadflow
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U leadflow -d leadflow_crm"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: leadflow-automator/crm_backend
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://leadflow:ci-only-password@localhost:5432/leadflow_crm
+      JWT_SECRET: ci-only-test-secret-that-is-never-used-outside-ci
+      JWT_ISSUER: leadflow-crm-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: leadflow-automator/crm_backend/requirements.txt
+      - name: Install backend dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run backend unit tests
+        run: pytest -q
+      - name: Compile backend sources
+        run: python -m compileall -q app alembic tests
+      - name: Apply initial PostgreSQL migration
+        run: alembic upgrade head
