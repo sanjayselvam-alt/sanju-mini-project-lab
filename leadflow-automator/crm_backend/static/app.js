@@ -188,7 +188,7 @@
 
   async function renderContacts(root){
     contacts=await request("/contacts?limit=200");
-    const rows=contacts.map(c=>'<tr><td>'+person(c.name,c.email)+'</td><td>'+esc(c.company_id?companyName(c.company_id):"—")+'</td><td>'+statusPill(c.status)+'</td><td>'+esc(c.lead_score)+'/100</td><td><button class="btn small" data-timeline="'+esc(c.id)+'">Timeline</button></td></tr>');
+    const rows=contacts.map(c=>'<tr><td>'+person(c.name,c.email)+'</td><td>'+esc(c.company_id?companyName(c.company_id):"—")+'</td><td>'+statusPill(c.status)+'</td><td>'+esc(c.lead_score)+'/100</td><td><button class="btn small" data-timeline="'+esc(c.id)+'">Timeline</button> <button class="btn small" data-log-activity="'+esc(c.id)+'">Log activity</button></td></tr>');
     root.innerHTML=pageHead("Contacts","Manage people, qualification and engagement.",'<button class="btn primary" data-add="contact">＋ Add contact</button>')
       +'<div class="toolbar"><input class="search" id="contactSearch" placeholder="Search contacts by name or email"></div><section class="panel" id="contactTable">'+table(["Contact","Company","Status","Lead score","Activity"],rows)+'</section>';
   }
@@ -295,11 +295,16 @@
         '<div class="field"><label>Contact</label><select name="contact_id">'+selectOptions(contacts,"Unassigned")+'</select></div>'+
         '<div class="field"><label>Deal</label><select name="deal_id">'+selectOptions(deals,"Unassigned")+'</select></div>'+
         '<div class="field"><label>Due date</label><input name="due_at" type="date"></div>',
+      activity:
+        '<input type="hidden" name="contact_id" value="'+esc(context.contactId||"")+'">'+
+        '<div class="field"><label>Activity type</label><select name="kind"><option>note</option><option>call</option><option>meeting</option><option>email</option></select></div>'+
+        '<div class="field"><label>Subject</label><input name="subject" required maxlength="200"></div>'+
+        '<div class="field full"><label>Details</label><textarea name="body" rows="4" maxlength="10000" placeholder="Add a note about this interaction"></textarea></div>',
       member:
         '<div class="field full"><label>Existing account email</label><input name="email" type="email" required></div>'+
         '<div class="field full"><label>Role</label><select name="role"><option value="sales">Sales</option><option value="manager">Manager</option><option value="viewer">Viewer</option></select></div>'
     };
-    const labels={company:"Add company",contact:"Add contact",deal:"Create deal",task:"Add task",member:"Add team member"};
+    const labels={company:"Add company",contact:"Add contact",deal:"Create deal",task:"Add task",activity:"Log activity",member:"Add team member"};
     showModal(labels[kind],"This record will be saved to the authenticated workspace database.",'<form id="recordForm"><div class="form-grid">'+fields[kind]+'</div><div class="form-error" id="formError"></div><div class="modal-actions"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Save</button></div></form>');
   }
 
@@ -308,7 +313,7 @@
     event.preventDefault();
     const kind=currentModalKind();
     const data=Object.fromEntries(new FormData(event.target).entries());
-    const path={company:"/companies",contact:"/contacts",deal:"/deals",task:"/tasks",member:"/team/members"}[kind];
+    const path={company:"/companies",contact:"/contacts",deal:"/deals",task:"/tasks",activity:"/activities",member:"/team/members"}[kind];
     try{
       if(kind==="deal"){
         data.amount=Number(data.amount||0);
@@ -325,6 +330,7 @@
         if(data.due_at)data.due_at=new Date(data.due_at+"T23:59:00").toISOString();else delete data.due_at;
       }
       if(kind==="company" && !data.website)delete data.website;
+      if(kind==="activity" && !data.body)delete data.body;
       await request(path,{method:"POST",body:JSON.stringify(data)});
       closeModal();
       await loadView(currentView);
@@ -337,6 +343,7 @@
     if(title==="Add contact")return "contact";
     if(title==="Create deal")return "deal";
     if(title==="Add task")return "task";
+    if(title==="Log activity")return "activity";
     if(title==="Add team member")return "member";
     return "";
   }
@@ -352,6 +359,8 @@
     if(jump){await loadView(jump.dataset.viewJump);return;}
     const timeline=event.target.closest("[data-timeline]");
     if(timeline){await openTimeline(timeline.dataset.timeline);return;}
+    const logActivity=event.target.closest("[data-log-activity]");
+    if(logActivity){await openForm("activity",{contactId:logActivity.dataset.logActivity});return;}
     const complete=event.target.closest("[data-complete]");
     if(complete){complete.disabled=true;try{await request("/tasks/"+complete.dataset.complete+"/complete",{method:"PATCH"});await loadView("tasks");}catch(error){alert(error.message);}return;}
     if(event.target.closest("[data-gmail-connect]")){
