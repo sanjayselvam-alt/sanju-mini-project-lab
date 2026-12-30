@@ -85,6 +85,14 @@ def test_workspace_crm_flow_and_tenant_isolation(client: TestClient):
         json={"contact_id": contact["id"], "kind": "call", "subject": "Discovery call"},
     )
     assert activity_response.status_code == 201, activity_response.text
+    refreshed_contact = client.get("/api/v1/contacts", headers=auth(token_a)).json()[0]
+    assert refreshed_contact["lead_score"] > contact["lead_score"]
+    timeline = client.get(
+        "/api/v1/contacts/" + contact["id"] + "/timeline",
+        headers=auth(token_a),
+    )
+    assert timeline.status_code == 200
+    assert any(event["subject"] == "Discovery call" for event in timeline.json())
 
     deal_response = client.post(
         "/api/v1/deals",
