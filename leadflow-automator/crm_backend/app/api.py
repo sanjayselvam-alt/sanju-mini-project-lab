@@ -1,30 +1,28 @@
 import re
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
 from uuid import UUID, uuid4
 
-import jwt
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.dependencies import CurrentContext, get_current_context, require_roles
+from app.config import settings
 from app.db import get_db
-from app.models import (
-    Activity, Company, Contact, Deal, Membership, Organization, Task, User,
-)
+from app.dependencies import CurrentContext, get_current_context, require_roles
+from app.models import Activity, Company, Contact, Deal, Membership, Organization, Task, User
 from app.schemas import (
     ActivityCreate, ActivityOut, CompanyCreate, CompanyOut, ContactCreate, ContactOut,
     DealCreate, DealOut, FinancialSummaryOut, ForecastOut, LoginIn, MeOut, MemberIn,
     MemberOut, RegisterIn, TaskCreate, TaskOut, TokenOut,
 )
-from app.security import DUMMY_PASSWORD_HASH, create_access_token, hash_password, verify_password\nfrom app.config import settings
+from app.security import DUMMY_PASSWORD_HASH, create_access_token, hash_password, verify_password
 from app.services.forecast import STAGE_PROBABILITY, build_forecast
 from app.services.scoring import score_lead
 
 router = APIRouter()
 WRITE_ROLES = ("admin", "manager", "sales")
+ENGAGEMENT_KINDS = ("note", "call", "meeting", "email")
 
 
 def _slug(value: str) -> str:
@@ -33,9 +31,7 @@ def _slug(value: str) -> str:
 
 
 def _record_or_404(db: Session, model, record_id: UUID, organization_id: UUID):
-    item = db.scalar(
-        select(model).where(model.id == record_id, model.organization_id == organization_id)
-    )
+    item = db.scalar(select(model).where(model.id == record_id, model.organization_id == organization_id))
     if item is None:
         raise HTTPException(status_code=404, detail="Record not found.")
     return item
@@ -44,9 +40,7 @@ def _record_or_404(db: Session, model, record_id: UUID, organization_id: UUID):
 def _validate_related(db: Session, model, record_id: UUID | None, organization_id: UUID, label: str):
     if record_id is None:
         return None
-    item = db.scalar(
-        select(model).where(model.id == record_id, model.organization_id == organization_id)
-    )
+    item = db.scalar(select(model).where(model.id == record_id, model.organization_id == organization_id))
     if item is None:
         raise HTTPException(status_code=404, detail=label + " not found in this workspace.")
     return item
@@ -58,6 +52,27 @@ def _commit(db: Session) -> None:
     except IntegrityError:
         db.rollback()
         raise HTTPException(status_code=409, detail="A record with those unique details already exists.")
+
+
+def _refresh_contact_score(db: Session, contact: Contact) -> None:
+    company = _validate_related(db, Company, contact.company_id, contact.organization_id, "Company")
+    recent_count = db.scalar(
+        select(func.count(Activity.id)).where(
+            Activity.organization_id == contact.organization_id,
+            Activity.contact_id == contact.id,
+            Activity.kind.in_(ENGAGEMENT_KINDS),
+            Activity.occurred_at >= datetime.now(timezone.utc) - timedelta(days=30),
+        )
+    ) or 0
+    result = score_lead(
+        has_company=company is not None,
+        industry=company.industry if company else None,
+        lead_source=contact.lead_source,
+        recent_activity_count=recent_count,
+        status=contact.status,
+    )
+    contact.lead_score = result.score
+    contact.score_reasons = result.reasons
 
 
 @router.post("/auth/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
@@ -84,8 +99,8 @@ def register(payload: RegisterIn, db: Session = Depends(get_db)):
 def login(payload: LoginIn, db: Session = Depends(get_db)):
     email = str(payload.email).lower()
     user = db.scalar(select(User).where(User.email == email))
-    password_hash = user.password_hash if user else DUMMY_PASSWORD_HASH
-    valid = verify_password(payload.password, password_hash)
+    stored_hash = user.password_hash if user else DUMMY_PASSWORD_HASH
+    valid = verify_password(payload.password, stored_hash)
     if not user or not valid or not user.is_active:
         raise HTTPException(status_code=401, detail="Invalid email or password.")
     memberships = list(
@@ -98,7 +113,11 @@ def login(payload: LoginIn, db: Session = Depends(get_db)):
     if membership is None:
         raise HTTPException(status_code=403, detail="No access to the selected workspace.")
     token = create_access_token(user.id, membership.organization_id, membership.role)
-    return TokenOut(access_token=token, expires_in=30 * 60, organization_id=membership.organization_id)
+    return TokenOut(
+        access_token=token,
+        expires_in=settings.access_token_minutes * 60,
+        organization_id=membership.organization_id,
+    )
 
 
 @router.get("/auth/me", response_model=MeOut)
@@ -136,7 +155,9 @@ def add_existing_member(
     context: CurrentContext = Depends(require_roles("admin")),
     db: Session = Depends(get_db),
 ):
-    user = db.scalar(select(User).where(User.email == str(payload.email).lower(), User.is_active.is_(True)))
+    user = db.scalar(
+        select(User).where(User.email == str(payload.email).lower(), User.is_active.is_(True))
+    )
     if not user:
         raise HTTPException(status_code=404, detail="Create the user's account before adding them to this workspace.")
     if db.scalar(select(Membership.id).where(
@@ -164,8 +185,7 @@ def list_companies(
     return list(db.scalars(
         select(Company)
         .where(Company.organization_id == context.organization.id)
-        .order_by(Company.name)
-        .offset(offset).limit(limit)
+        .order_by(Company.name).offset(offset).limit(limit)
     ))
 
 
@@ -213,12 +233,11 @@ def create_contact(
     db: Session = Depends(get_db),
 ):
     company = _validate_related(db, Company, payload.company_id, context.organization.id, "Company")
-    activity_count = 0
-    score = score_lead(
+    result = score_lead(
         has_company=company is not None,
         industry=company.industry if company else None,
         lead_source=payload.lead_source,
-        recent_activity_count=activity_count,
+        recent_activity_count=0,
         status=payload.status,
     )
     contact = Contact(
@@ -230,8 +249,8 @@ def create_contact(
         job_title=payload.job_title,
         status=payload.status,
         lead_source=payload.lead_source,
-        lead_score=score.score,
-        score_reasons=score.reasons,
+        lead_score=result.score,
+        score_reasons=result.reasons,
     )
     db.add(contact)
     db.flush()
@@ -257,8 +276,7 @@ def contact_timeline(
     return list(db.scalars(
         select(Activity)
         .where(Activity.organization_id == context.organization.id, Activity.contact_id == contact_id)
-        .order_by(Activity.occurred_at.desc())
-        .limit(200)
+        .order_by(Activity.occurred_at.desc()).limit(200)
     ))
 
 
@@ -282,6 +300,10 @@ def create_activity(
         body=payload.body,
     )
     db.add(activity)
+    db.flush()
+    if payload.contact_id is not None:
+        contact = _record_or_404(db, Contact, payload.contact_id, context.organization.id)
+        _refresh_contact_score(db, contact)
     _commit(db)
     return activity
 
@@ -308,6 +330,12 @@ def create_deal(
 ):
     _validate_related(db, Company, payload.company_id, context.organization.id, "Company")
     _validate_related(db, Contact, payload.contact_id, context.organization.id, "Contact")
+    chosen_currency = payload.currency.upper()
+    existing_currency = db.scalar(
+        select(Deal.currency).where(Deal.organization_id == context.organization.id).limit(1)
+    )
+    if existing_currency and existing_currency != chosen_currency:
+        raise HTTPException(status_code=409, detail="This workspace has one reporting currency. Convert the amount before creating a deal.")
     probability = payload.probability if payload.probability is not None else STAGE_PROBABILITY[payload.stage]
     deal = Deal(
         organization_id=context.organization.id,
@@ -404,8 +432,8 @@ def financial_summary(
 ):
     deals = list(db.scalars(select(Deal).where(Deal.organization_id == context.organization.id)))
     report = build_forecast(deals)
-    open_deals = sum(1 for d in deals if d.stage not in {"Won", "Lost"})
-    won_deals = sum(1 for d in deals if d.stage == "Won")
+    open_deals = sum(1 for deal in deals if deal.stage not in {"Won", "Lost"})
+    won_deals = sum(1 for deal in deals if deal.stage == "Won")
     return FinancialSummaryOut(
         currency=report["currency"],
         won_revenue=report["won_revenue"],
@@ -430,8 +458,8 @@ def lead_scoring_overview(
     ))
     return {
         "items": [
-            {"contact_id": str(c.id), "name": c.name, "score": c.lead_score, "reasons": c.score_reasons}
-            for c in contacts
+            {"contact_id": str(contact.id), "name": contact.name, "score": contact.lead_score, "reasons": contact.score_reasons}
+            for contact in contacts
         ],
         "methodology": "Explainable rules using company profile, recorded lead source, recent CRM engagement and sales qualification status. No sensitive personal or financial attributes are used.",
     }
