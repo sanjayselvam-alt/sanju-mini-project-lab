@@ -43,9 +43,13 @@ if (-not (Test-Path $backendPath)) {
 Set-Location $backendPath
 
 Write-Host "Checking Docker Desktop engine..."
-docker info *> $null
-if ($LASTEXITCODE -ne 0) {
-    throw "Docker engine is not running. Start Docker Desktop, wait until its engine is ready, then run this script again."
+# Run the native command through cmd.exe so Windows PowerShell does not turn
+# Docker's expected stderr on an unavailable daemon into a terminating error.
+& $env:ComSpec /d /s /c 'docker info >NUL 2>&1'
+$dockerInfoExitCode = $LASTEXITCODE
+if ($dockerInfoExitCode -ne 0) {
+    $dockerContext = (& $env:ComSpec /d /s /c 'docker context show 2>NUL').Trim()
+    throw "Docker Desktop engine is unavailable (context: $dockerContext). Open Docker Desktop, wait for the engine to show Running, then run this script again. If it remains unavailable, check Docker Desktop > Troubleshoot and WSL 2 status."
 }
 
 if (-not (Test-Path ".env")) {
