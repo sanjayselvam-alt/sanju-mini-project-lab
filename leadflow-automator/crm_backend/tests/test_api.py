@@ -157,3 +157,14 @@ def test_viewer_is_read_only_and_admin_can_add_existing_user(client: TestClient)
         json={"name": "Should Be Blocked"},
     )
     assert write_response.status_code == 403
+
+
+def test_server_serves_authenticated_workspace_shell(client: TestClient):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "LeadFlow CRM" in response.text
+    assert "authForm" in response.text
+    assert response.headers["x-frame-options"] == "DENY"
+    script = client.get("/app.js")
+    assert script.status_code == 200
+    assert "leadflow_access_token" in script.text
