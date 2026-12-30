@@ -578,6 +578,10 @@ def update_deal(
     deal = _record_or_404(db, Deal, deal_id, context.organization.id)
     previous_stage = deal.stage
     values = payload.model_dump(exclude_unset=True)
+    if "company_id" in values:
+        _validate_related(db, Company, values["company_id"], context.organization.id, "Company")
+    if "contact_id" in values:
+        _validate_related(db, Contact, values["contact_id"], context.organization.id, "Contact")
     if not values:
         raise HTTPException(status_code=422, detail="Provide at least one field to update.")
     for field, value in values.items():
