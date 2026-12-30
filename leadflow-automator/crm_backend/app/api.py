@@ -19,7 +19,7 @@ from app.schemas import (
     DealCreate, DealOut, FinancialSummaryOut, ForecastOut, LoginIn, MeOut, MemberIn,
     MemberOut, RegisterIn, TaskCreate, TaskOut, TokenOut,
 )
-from app.security import DUMMY_PASSWORD_HASH, create_access_token, hash_password, verify_password
+from app.security import DUMMY_PASSWORD_HASH, create_access_token, hash_password, verify_password\nfrom app.config import settings
 from app.services.forecast import STAGE_PROBABILITY, build_forecast
 from app.services.scoring import score_lead
 
@@ -75,7 +75,7 @@ def register(payload: RegisterIn, db: Session = Depends(get_db)):
     token = create_access_token(user.id, organization.id, membership.role)
     return TokenOut(
         access_token=token,
-        expires_in=30 * 60,
+        expires_in=settings.access_token_minutes * 60,
         organization_id=organization.id,
     )
 
@@ -315,7 +315,7 @@ def create_deal(
         contact_id=payload.contact_id,
         name=payload.name.strip(),
         amount=payload.amount,
-        currency=payload.currency.upper(),
+        currency=chosen_currency,
         stage=payload.stage,
         probability=probability,
         expected_close_date=payload.expected_close_date,
