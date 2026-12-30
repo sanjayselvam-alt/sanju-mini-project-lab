@@ -54,6 +54,7 @@ if (-not (Test-Path ".env")) {
     $envContent = @"
 APP_ENV=development
 POSTGRES_PASSWORD=$postgresPassword
+DATABASE_URL=postgresql+psycopg://leadflow:$postgresPassword@localhost:5433/leadflow_crm
 JWT_SECRET=$jwtSecret
 JWT_ISSUER=leadflow-crm
 ACCESS_TOKEN_MINUTES=30
