@@ -63,6 +63,12 @@ def test_workspace_crm_flow_and_tenant_isolation(client: TestClient):
     )
     assert company_response.status_code == 201, company_response.text
     company_id = company_response.json()["id"]
+    company_update = client.patch(
+        "/api/v1/companies/" + company_id,
+        headers=auth(token_a),
+        json={"phone": "+91 90000 10000"},
+    )
+    assert company_update.status_code == 200, company_update.text
 
     contact_response = client.post(
         "/api/v1/contacts",
@@ -78,6 +84,13 @@ def test_workspace_crm_flow_and_tenant_isolation(client: TestClient):
     assert contact_response.status_code == 201, contact_response.text
     contact = contact_response.json()
     assert contact["lead_score"] > 0
+    contact_update = client.patch(
+        "/api/v1/contacts/" + contact["id"],
+        headers=auth(token_a),
+        json={"job_title": "Sales Director"},
+    )
+    assert contact_update.status_code == 200, contact_update.text
+    assert contact_update.json()["job_title"] == "Sales Director"
 
     activity_response = client.post(
         "/api/v1/activities",
