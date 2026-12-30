@@ -128,7 +128,7 @@ jobs:
       - name: Install backend dependencies
         run: python -m pip install -r requirements.txt
       - name: Run backend unit tests
-        run: pytest -q
+        run: PYTHONPATH=. pytest -q
       - name: Compile backend sources
         run: python -m compileall -q app alembic tests
       - name: Check CRM browser JavaScript syntax
