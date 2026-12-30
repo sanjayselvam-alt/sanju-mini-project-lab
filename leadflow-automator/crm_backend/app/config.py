@@ -1,6 +1,7 @@
 from functools import lru_cache
 
-from pydantic import Field\nfrom pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -26,7 +27,12 @@ class Settings(BaseSettings):
         if len(self.jwt_secret) < 32:
             raise RuntimeError("JWT_SECRET must contain at least 32 characters.")
         if self.app_env.lower() == "production":
-            if self.jwt_secret.startswith("development-only") or "local-dev" in self.jwt_secret or "change-this" in self.jwt_secret or "replace-with" in self.jwt_secret:
+            if (
+                self.jwt_secret.startswith("development-only")
+                or "local-dev" in self.jwt_secret
+                or "change-this" in self.jwt_secret
+                or "replace-with" in self.jwt_secret
+            ):
                 raise RuntimeError("A unique JWT_SECRET is required in production.")
             if "*" in self.allowed_origins:
                 raise RuntimeError("Wildcard CORS origins are forbidden in production.")
