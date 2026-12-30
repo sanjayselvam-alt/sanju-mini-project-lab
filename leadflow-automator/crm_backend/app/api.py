@@ -13,7 +13,7 @@ from app.dependencies import CurrentContext, get_current_context, require_roles
 from app.models import Activity, Company, Contact, Deal, Membership, Organization, Task, User
 from app.schemas import (
     ActivityCreate, ActivityOut, CompanyCreate, CompanyOut, ContactCreate, ContactOut,
-    DealCreate, DealOut, FinancialSummaryOut, ForecastOut, LoginIn, MeOut, MemberIn,
+    CompanyUpdate, ContactUpdate, DealCreate, DealOut, DealUpdate, FinancialSummaryOut, ForecastOut, LoginIn, MeOut, MemberIn,
     MemberOut, RegisterIn, TaskCreate, TaskOut, TokenOut,
 )
 from app.security import DUMMY_PASSWORD_HASH, create_access_token, hash_password, verify_password
