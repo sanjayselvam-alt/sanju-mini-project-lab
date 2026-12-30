@@ -1,6 +1,6 @@
 # LeadFlow CRM API
 
-A multi-tenant CRM backend for the LeadFlow project. The UI prototype remains at `../crm.html`; this backend is an independent FastAPI service and is not connected to that prototype yet.
+A multi-tenant CRM application for the LeadFlow project. The current server-backed browser workspace lives in `static/` and is served by FastAPI at `/`. The earlier `../crm.html` file remains a standalone localStorage-only prototype and is not the database-backed interface.
 
 ## Stack
 
@@ -23,7 +23,7 @@ docker compose up --build -d
 docker compose ps
 ```
 
-The API listens on http://localhost:8000. PostgreSQL is exposed on localhost:5433 for local tools; the API connects to the database service over the private Compose network. Swagger docs are at http://localhost:8000/docs. Liveness and database readiness endpoints are `/health/live` and `/health/ready`.
+The app and API are served together at http://localhost:8000. The sign-in/register screen is the entry point; after login the same-origin SPA calls the API. PostgreSQL is exposed on localhost:5433 for local tools; the API connects to the database service over the private Compose network. Swagger docs are at http://localhost:8000/docs in development. Liveness and database readiness endpoints are `/health/live` and `/health/ready`.
 
 The Compose file is development-only and uses a local fallback password when no `.env` overrides it. Do not expose it to the internet or reuse its credentials. Change `JWT_SECRET` and `POSTGRES_PASSWORD` before sharing a development environment.
 
@@ -87,6 +87,10 @@ Lead scoring is an explainable 0–100 heuristic based on linked company informa
 Forecasting multiplies each open deal by its configured probability (defaults: New 10%, Qualified 30%, Proposal 65%). Won revenue is reported separately; lost deals are excluded. This is a planning estimate, not guaranteed revenue. To avoid mathematically invalid rollups, a workspace accepts one deal reporting currency.
 
 The financial summary aggregates only deal values stored in this CRM workspace. It does not connect to the separate Bank Marketing Intelligence database, import bank-customer records, or treat historical campaign data as personal financial information. Any future finance adapter must be read-only and aggregate-only.
+
+## Browser workspace
+
+The current UI includes Overview, Contacts, Companies, Deals, Tasks, Team, Gmail and Financials. It supports registration/login, contact/company/deal/task creation, deal-stage updates, customer activity timelines, team membership, Gmail metadata viewing and CRM-only forecasting. It stores the bearer access token in `sessionStorage` for this pre-production SPA prototype. A security-reviewed production rollout must replace this with a backend-for-frontend using Secure, HttpOnly, SameSite cookies and CSRF protection, or another audited token-storage design.
 
 ## Tests and migrations
 
