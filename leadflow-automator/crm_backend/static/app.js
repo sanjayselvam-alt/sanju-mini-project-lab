@@ -75,6 +75,8 @@
     $("#userRole").textContent=currentUser.role;
     $("#userAvatar").textContent=initials(currentUser.full_name);
     $("#topAvatar").textContent=initials(currentUser.full_name);
+    const auditNav=$('.nav button[data-view="audit"]');
+    if(auditNav)auditNav.classList.toggle("hidden",!["admin","manager"].includes(currentUser.role));
     await loadView("dashboard");
   }
 
@@ -226,8 +228,9 @@
 
   async function renderTeam(root){
     members=await request("/team/members");
-    const rows=members.map(m=>'<div class="member-row">'+person(m.full_name,m.email)+'<span style="margin-left:auto;display:flex;gap:7px;align-items:center"><select data-member-role="'+esc(m.user_id)+'" aria-label="Member role"><option value="admin" '+(m.role==="admin"?"selected":"")+'>Admin</option><option value="manager" '+(m.role==="manager"?"selected":"")+'>Manager</option><option value="sales" '+(m.role==="sales"?"selected":"")+'>Sales</option><option value="viewer" '+(m.role==="viewer"?"selected":"")+'>Viewer</option></select><button class="btn small" data-member-save="'+esc(m.user_id)+'">Save role</button><button class="btn small" data-member-remove="'+esc(m.user_id)+'">Remove</button></span></div>').join("");
-    root.innerHTML=pageHead("Team","Workspace membership and role-based access.",'<button class="btn primary" data-add="member">＋ Add existing user</button>')
+    const memberControls=currentUser.role==="admin";
+    const rows=members.map(m=>'<div class="member-row">'+person(m.full_name,m.email)+'<span style="margin-left:auto;display:flex;gap:7px;align-items:center">'+(memberControls?'<select data-member-role="'+esc(m.user_id)+'" aria-label="Member role"><option value="admin" '+(m.role==="admin"?"selected":"")+'>Admin</option><option value="manager" '+(m.role==="manager"?"selected":"")+'>Manager</option><option value="sales" '+(m.role==="sales"?"selected":"")+'>Sales</option><option value="viewer" '+(m.role==="viewer"?"selected":"")+'>Viewer</option></select><button class="btn small" data-member-save="'+esc(m.user_id)+'">Save role</button><button class="btn small" data-member-remove="'+esc(m.user_id)+'">Remove</button>':statusPill(m.role))+'</span></div>').join("");
+    root.innerHTML=pageHead("Team","Workspace membership and role-based access.",memberControls?'<button class="btn primary" data-add="member">＋ Add existing user</button>':"")
       +'<section class="panel"><div class="notice">Only an admin can add a user, and the user must already have an account in this CRM installation. Viewer access is read-only.</div>'+(rows||empty("No members found."))+'</section>';
   }
 
@@ -345,6 +348,7 @@
 
   async function openForm(kind, context={}){
     if(["contact","deal","task","activity"].includes(kind))await loadCore();
+    if(kind==="task" && !members.length)members=await request("/team/members");
     const fields={
       company:
         '<div class="field"><label>Name</label><input name="name" required maxlength="180"></div>'+
@@ -372,6 +376,7 @@
         '<div class="field full"><label>Task title</label><input name="title" required maxlength="200"></div>'+
         '<div class="field"><label>Contact</label><select name="contact_id">'+selectOptions(contacts,"Unassigned")+'</select></div>'+
         '<div class="field"><label>Deal</label><select name="deal_id">'+selectOptions(deals,"Unassigned")+'</select></div>'+
+        '<div class="field"><label>Assignee</label><select name="assigned_user_id">'+selectOptions(members.map(m=>({id:m.user_id,name:m.full_name})),"Current user")+'</select></div>'+
         '<div class="field"><label>Due date</label><input name="due_at" type="date"></div>',
       activity:
         '<input type="hidden" name="contact_id" value="'+esc(context.contactId||"")+'">'+
@@ -405,7 +410,7 @@
         if(!data.expected_close_date)delete data.expected_close_date;
       }
       if(kind==="contact"){
-        if(data.email==="")delete data.email;
+        if(data.email===""){if(editKind)data.email=null;else delete data.email;}
         if(!data.company_id)data.company_id=null;
       }
       if(kind==="task"){
@@ -415,11 +420,12 @@
         if(data.due_at)data.due_at=new Date(data.due_at+"T23:59:00").toISOString();else data.due_at=null;
         if(data.completed!==undefined)data.completed=data.completed==="true";
       }
-      if(kind==="company" && !data.website)delete data.website;
+      if(kind==="company" && !data.website){if(editKind)data.website=null;else delete data.website;}
       if(kind==="activity" && !data.body)delete data.body;
       if(kind==="deal" && editKind){
         if(!data.company_id)data.company_id=null;
         if(!data.contact_id)data.contact_id=null;
+        if(!data.expected_close_date)data.expected_close_date=null;
       }
       await request(path,{method:editKind?"PATCH":"POST",body:JSON.stringify(data)});
       closeModal();
@@ -458,8 +464,9 @@
     const archive=event.target.closest("[data-archive]");
     if(archive){
       const labels={company:"company",contact:"contact",deal:"deal",task:"task"};
+      const paths={company:"companies",contact:"contacts",deal:"deals",task:"tasks"};
       if(!window.confirm("Archive this "+labels[archive.dataset.archive]+"? It will be hidden from active views but not hard-deleted."))return;
-      try{await request("/"+archive.dataset.archive+"s/"+archive.dataset.id,{method:"DELETE"});await loadView(currentView);}
+      try{await request("/"+paths[archive.dataset.archive]+"/"+archive.dataset.id,{method:"DELETE"});await loadView(currentView);}
       catch(error){alert(error.message);}
       return;
     }
