@@ -188,7 +188,7 @@
 
   async function renderContacts(root){
     contacts=await request("/contacts?limit=200");
-    const rows=contacts.map(c=>'<tr><td>'+person(c.name,c.email)+'</td><td>'+esc(c.company_id?companyName(c.company_id):"—")+'</td><td>'+statusPill(c.status)+'</td><td>'+esc(c.lead_score)+'/100</td><td><button class="btn small" data-timeline="'+esc(c.id)+'">Timeline</button> <button class="btn small" data-log-activity="'+esc(c.id)+'">Log activity</button></td></tr>');
+    const rows=contacts.map(c=>'<tr><td>'+person(c.name,c.email)+'</td><td>'+esc(c.company_id?companyName(c.company_id):"—")+'</td><td>'+statusPill(c.status)+'</td><td>'+esc(c.lead_score)+'/100</td><td><button class="btn small" data-edit-contact="'+esc(c.id)+'">Edit</button> <button class="btn small" data-timeline="'+esc(c.id)+'">Timeline</button> <button class="btn small" data-log-activity="'+esc(c.id)+'">Log activity</button></td></tr>');
     root.innerHTML=pageHead("Contacts","Manage people, qualification and engagement.",'<button class="btn primary" data-add="contact">＋ Add contact</button>')
       +'<div class="toolbar"><input class="search" id="contactSearch" placeholder="Search contacts by name or email"></div><section class="panel" id="contactTable">'+table(["Contact","Company","Status","Lead score","Activity"],rows)+'</section>';
   }
@@ -196,9 +196,9 @@
 
   async function renderCompanies(root){
     companies=await request("/companies?limit=200");
-    const rows=companies.map(c=>'<tr><td><b>'+esc(c.name)+'</b></td><td>'+esc(c.industry||"—")+'</td><td>'+esc(c.domain||"—")+'</td><td>'+esc(c.website||"—")+'</td></tr>');
+    const rows=companies.map(c=>'<tr><td><b>'+esc(c.name)+'</b></td><td>'+esc(c.industry||"—")+'</td><td>'+esc(c.domain||"—")+'</td><td>'+esc(c.website||"—")+'</td><td><button class="btn small" data-edit-company="'+esc(c.id)+'">Edit</button></td></tr>');
     root.innerHTML=pageHead("Companies","Organize accounts and associate contacts with businesses.",'<button class="btn primary" data-add="company">＋ Add company</button>')
-      +'<section class="panel">'+table(["Company","Industry","Domain","Website"],rows)+'</section>';
+      +'<section class="panel">'+table(["Company","Industry","Domain","Website","Actions"],rows)+'</section>';
   }
 
   async function renderDeals(root){
@@ -247,6 +247,36 @@
       +table(["Month","Deals","Open amount","Weighted amount"],rows)
       +'<div class="notice">'+esc(summary.methodology)+'</div></section>'
       +'<p class="muted" style="font-size:11px">This is not a bank feed, accounting ledger, audited revenue statement or financial advice. No Bank Marketing Intelligence data is connected.</p>';
+  }
+
+  async function openEditForm(kind, recordId){
+    await loadCore();
+    const record=(kind==="company"?companies:contacts).find(item=>item.id===recordId);
+    if(!record)throw new Error("Record not found in the current workspace.");
+    let fields="";
+    if(kind==="company"){
+      fields='<div class="field"><label>Name</label><input name="name" required maxlength="180" value="'+esc(record.name)+'"></div>'+
+        '<div class="field"><label>Industry</label><input name="industry" maxlength="120" value="'+esc(record.industry||"")+'"></div>'+
+        '<div class="field"><label>Domain</label><input name="domain" maxlength="180" value="'+esc(record.domain||"")+'"></div>'+
+        '<div class="field"><label>Website</label><input name="website" type="url" value="'+esc(record.website||"")+'"></div>'+
+        '<div class="field full"><label>Phone</label><input name="phone" value="'+esc(record.phone||"")+'"></div>';
+    }else{
+      fields='<div class="field"><label>Full name</label><input name="name" required maxlength="160" value="'+esc(record.name)+'"></div>'+
+        '<div class="field"><label>Email</label><input name="email" type="email" value="'+esc(record.email||"")+'"></div>'+
+        '<div class="field"><label>Company</label><select name="company_id">'+selectOptions(companies,"No company")+'</select></div>'+
+        '<div class="field"><label>Phone</label><input name="phone" value="'+esc(record.phone||"")+'"></div>'+
+        '<div class="field"><label>Job title</label><input name="job_title" value="'+esc(record.job_title||"")+'"></div>'+
+        '<div class="field"><label>Status</label><select name="status"><option>New</option><option>Qualified</option><option>Customer</option><option>Disqualified</option></select></div>'+
+        '<div class="field full"><label>Lead source</label><select name="lead_source"><option value="">Not specified</option><option>Inbound</option><option>Referral</option><option>Website</option><option>Event</option><option>Outbound</option><option>Partner</option></select></div>';
+    }
+    const title=kind==="company"?"Edit company":"Edit contact";
+    showModal(title,"Update this record in the current workspace.",'<form id="recordForm" data-edit-kind="'+kind+'" data-record-id="'+esc(recordId)+'"><div class="form-grid">'+fields+'</div><div class="form-error" id="formError"></div><div class="modal-actions"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Save changes</button></div></form>');
+    const form=$("#recordForm");
+    if(kind==="contact"){
+      form.elements.company_id.value=record.company_id||"";
+      form.elements.status.value=record.status;
+      form.elements.lead_source.value=record.lead_source||"";
+    }
   }
 
   async function openTimeline(contactId){
@@ -311,9 +341,12 @@
   async function handleModalSubmit(event){
     if(event.target.id!=="recordForm")return;
     event.preventDefault();
-    const kind=currentModalKind();
+    const editKind=event.target.dataset.editKind||"";
+    const editId=event.target.dataset.recordId||"";
+    const kind=editKind||currentModalKind();
     const data=Object.fromEntries(new FormData(event.target).entries());
-    const path={company:"/companies",contact:"/contacts",deal:"/deals",task:"/tasks",activity:"/activities",member:"/team/members"}[kind];
+    const basePath={company:"/companies",contact:"/contacts",deal:"/deals",task:"/tasks",activity:"/activities",member:"/team/members"}[kind];
+    const path=basePath+(editKind?"/"+editId:"");
     try{
       if(kind==="deal"){
         data.amount=Number(data.amount||0);
@@ -323,7 +356,10 @@
         if(!data.contact_id)delete data.contact_id;
         if(!data.expected_close_date)delete data.expected_close_date;
       }
-      if(kind==="contact" && !data.company_id)delete data.company_id;
+      if(kind==="contact"){
+        if(data.email==="")delete data.email;
+        if(!data.company_id)data.company_id=null;
+      }
       if(kind==="task"){
         if(!data.contact_id)delete data.contact_id;
         if(!data.deal_id)delete data.deal_id;
@@ -331,7 +367,7 @@
       }
       if(kind==="company" && !data.website)delete data.website;
       if(kind==="activity" && !data.body)delete data.body;
-      await request(path,{method:"POST",body:JSON.stringify(data)});
+      await request(path,{method:editKind?"PATCH":"POST",body:JSON.stringify(data)});
       closeModal();
       await loadView(currentView);
     }catch(error){$("#formError").textContent=error.message;}
@@ -339,8 +375,8 @@
 
   function currentModalKind(){
     const title=$("#modalRoot .modal h2")?.textContent||"";
-    if(title==="Add company")return "company";
-    if(title==="Add contact")return "contact";
+    if(title==="Add company"||title==="Edit company")return "company";
+    if(title==="Add contact"||title==="Edit contact")return "contact";
     if(title==="Create deal")return "deal";
     if(title==="Add task")return "task";
     if(title==="Log activity")return "activity";
@@ -357,6 +393,10 @@
     if(add){await openForm(add.dataset.add);return;}
     const jump=event.target.closest("[data-view-jump]");
     if(jump){await loadView(jump.dataset.viewJump);return;}
+    const editContact=event.target.closest("[data-edit-contact]");
+    if(editContact){await openEditForm("contact",editContact.dataset.editContact);return;}
+    const editCompany=event.target.closest("[data-edit-company]");
+    if(editCompany){await openEditForm("company",editCompany.dataset.editCompany);return;}
     const timeline=event.target.closest("[data-timeline]");
     if(timeline){await openTimeline(timeline.dataset.timeline);return;}
     const logActivity=event.target.closest("[data-log-activity]");
