@@ -130,7 +130,7 @@ def test_workspace_crm_flow_and_tenant_isolation(client: TestClient):
 
 
 def test_viewer_is_read_only_and_admin_can_add_existing_user(client: TestClient):
-    admin_token, _ = register(client, "Workspace One", "admin@example.com")
+    admin_token, admin_org_id = register(client, "Workspace One", "admin@example.com")
     viewer_token, _ = register(client, "Workspace Two", "viewer@example.com")
 
     add_response = client.post(
@@ -140,7 +140,7 @@ def test_viewer_is_read_only_and_admin_can_add_existing_user(client: TestClient)
     )
     assert add_response.status_code == 201, add_response.text
 
-    read_response = client.get("/api/v1/companies", headers=auth(viewer_token))
+    viewer_login = client.post("/api/v1/auth/login", json={\n        "email": "viewer@example.com",\n        "password": "long-test-password-2026",\n        "organization_id": admin_org_id,\n    })\n    assert viewer_login.status_code == 200, viewer_login.text\n    viewer_workspace_token = viewer_login.json()["access_token"]\n\n    read_response = client.get("/api/v1/companies", headers=auth(viewer_workspace_token))
     assert read_response.status_code == 200
 
     write_response = client.post(
