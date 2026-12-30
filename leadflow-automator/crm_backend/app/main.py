@@ -61,5 +61,5 @@ def readiness():
         raise HTTPException(status_code=503, detail="Database is not ready.")
 
 
-static_dir = Path(__file__).parent / "static"
+static_dir = Path(__file__).resolve().parent.parent / "static"
 app.mount("/", StaticFiles(directory=str(static_dir), html=True), name="crm-ui")
