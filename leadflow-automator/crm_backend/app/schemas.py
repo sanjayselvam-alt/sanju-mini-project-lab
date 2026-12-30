@@ -44,11 +44,16 @@ class MemberIn(BaseModel):
     role: Literal["manager", "sales", "viewer"] = "sales"
 
 
+class MemberRoleUpdate(BaseModel):
+    role: Literal["admin", "manager", "sales", "viewer"]
+
+
 class MemberOut(BaseModel):
     user_id: UUID
     email: EmailStr
     full_name: str
     role: str
+    joined_at: datetime | None = None
 
 
 class CompanyCreate(BaseModel):
@@ -74,6 +79,7 @@ class CompanyOut(ORMModel):
     industry: str | None
     website: str | None
     phone: str | None
+    archived_at: datetime | None = None
     created_at: datetime
 
 
@@ -108,6 +114,7 @@ class ContactOut(ORMModel):
     lead_source: str | None
     lead_score: int
     score_reasons: list[str]
+    archived_at: datetime | None = None
     created_at: datetime
 
 
@@ -124,6 +131,8 @@ class DealCreate(BaseModel):
 
 class DealUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=180)
+    company_id: UUID | None = None
+    contact_id: UUID | None = None
     amount: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=2)
     stage: Literal["New", "Qualified", "Proposal", "Won", "Lost"] | None = None
     probability: int | None = Field(default=None, ge=0, le=100)
@@ -140,6 +149,7 @@ class DealOut(ORMModel):
     stage: str
     probability: int
     expected_close_date: date | None
+    archived_at: datetime | None = None
     created_at: datetime
 
 
@@ -170,6 +180,15 @@ class TaskCreate(BaseModel):
     due_at: datetime | None = None
 
 
+class TaskUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    contact_id: UUID | None = None
+    deal_id: UUID | None = None
+    assigned_user_id: UUID | None = None
+    due_at: datetime | None = None
+    completed: bool | None = None
+
+
 class TaskOut(ORMModel):
     id: UUID
     title: str
@@ -178,6 +197,17 @@ class TaskOut(ORMModel):
     assigned_user_id: UUID | None
     due_at: datetime | None
     completed_at: datetime | None
+    archived_at: datetime | None = None
+    created_at: datetime
+
+
+class AuditEventOut(ORMModel):
+    id: UUID
+    actor_user_id: UUID | None
+    action: str
+    entity_type: str
+    entity_id: str
+    details: dict
     created_at: datetime
 
 

@@ -118,6 +118,7 @@ jobs:
       DATABASE_URL: postgresql+psycopg://leadflow:ci-only-password@localhost:5432/leadflow_crm
       JWT_SECRET: ci-only-test-secret-that-is-never-used-outside-ci
       JWT_ISSUER: leadflow-crm-ci
+      POSTGRES_PASSWORD: ci-only-password
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -133,5 +134,28 @@ jobs:
         run: python -m compileall -q app alembic tests
       - name: Check CRM browser JavaScript syntax
         run: node --check static/app.js
-      - name: Apply initial PostgreSQL migration
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+      - name: Apply PostgreSQL migrations
         run: alembic upgrade head
+
+  crm-windows-setup-script:
+    name: LeadFlow CRM Windows setup script syntax
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse the CRM PowerShell setup script
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            "leadflow-automator/crm_backend/start-crm.ps1",
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          Write-Host "CRM setup script parsed successfully."
