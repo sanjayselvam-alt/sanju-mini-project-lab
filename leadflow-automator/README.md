@@ -1,6 +1,6 @@
 # LeadFlow — Python Workflow Automator
 
-A local-first Python CLI that turns a lead-export CSV into four operational queues: due follow-ups, scheduled follow-ups, closed leads, and records needing review.
+A local-first Python CLI plus a separate FastAPI/PostgreSQL CRM workspace. The CLI turns a lead-export CSV into due, scheduled, closed and review queues; the CRM backend provides tenant-scoped contacts, companies, deals, tasks, timelines, scoring and forecasting.
 
 ## What it automates
 
@@ -10,7 +10,7 @@ A local-first Python CLI that turns a lead-export CSV into four operational queu
 - Routes incomplete or malformed records to a review queue with a reason.
 - Exports four CSV files and a machine-readable `summary.json` report.
 
-**Safety boundary:** The Python CLI remains an offline report generator. The separate CRM workspace is a browser-only prototype; it does not send emails, contact customers, or transmit records. Browser storage is not a secure production database. Use fictional demo data only until a secured backend and authentication are implemented.
+**Safety boundary:** The Python CLI remains an offline report generator. The newer CRM runs as a separate FastAPI/PostgreSQL service with organization-scoped APIs and login. It is still pre-production: email verification, password recovery, session hardening, rate limiting, audit/retention controls, external security review and production backup/restore acceptance remain outstanding. Use fictional demo data only until those controls are completed.
 
 ## Requirements
 
