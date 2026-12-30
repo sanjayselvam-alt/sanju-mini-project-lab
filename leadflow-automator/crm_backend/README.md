@@ -13,19 +13,29 @@ A multi-tenant CRM application for the LeadFlow project. The current server-back
 - Stage-weighted sales forecast and CRM-only financial aggregates.
 - Optional Google OAuth integration restricted to Gmail read-only metadata.
 
-## Run locally with Docker
+## Run locally on Windows 11
 
-From this directory:
+The PowerShell error saying the repository folder does not exist means it has not been cloned at that path yet. Start from any PowerShell directory and clone the CRM feature branch into a known location:
 
-```powershell
-Copy-Item .env.example .env
-docker compose up --build -d
-docker compose ps
-```
+~~~powershell
+$repoHome = Join-Path $env:USERPROFILE "Documents\GitHub"
+New-Item -ItemType Directory -Force -Path $repoHome | Out-Null
+$repoPath = Join-Path $repoHome "sanju-mini-project-lab"
 
-The app and API are served together at http://localhost:8000. The sign-in/register screen is the entry point; after login the same-origin SPA calls the API. PostgreSQL is exposed on localhost:5433 for local tools; the API connects to the database service over the private Compose network. Swagger docs are at http://localhost:8000/docs in development. Liveness and database readiness endpoints are `/health/live` and `/health/ready`.
+git clone --branch feat/hubspot-inspired-crm --single-branch https://github.com/sanjayselvam-alt/sanju-mini-project-lab.git $repoPath
 
-The Compose file is development-only and uses a local fallback password when no `.env` overrides it. Do not expose it to the internet or reuse its credentials. Change `JWT_SECRET` and `POSTGRES_PASSWORD` before sharing a development environment.
+Set-Location (Join-Path $repoPath "leadflow-automator\crm_backend")
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\start-crm.ps1
+~~~
+
+The setup script creates a local .env with cryptographically random PostgreSQL/JWT secrets when none exists, checks that Docker Desktop is running, validates Compose, builds the containers, applies Alembic migrations, checks the API readiness endpoint and opens the app.
+
+Do not copy .env.example directly to .env. It is only a placeholder template. Do not commit or share the generated .env.
+
+The app and API are served together at http://localhost:8000. Swagger docs are at http://localhost:8000/docs in development. PostgreSQL is exposed on localhost:5433 for local tools; the API connects to the database over the private Compose network. Liveness and database readiness endpoints are /health/live and /health/ready.
+
+To stop local services, run docker compose down from the crm_backend directory. This keeps the named database volume. Do not use docker compose down -v unless you intentionally want to delete the local CRM database volume.
 
 ## First account
 
@@ -51,14 +61,16 @@ A user account is global to this installation and workspace membership determine
 | Area | Routes |
 |---|---|
 | Identity | `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me` |
-| Team | `GET/POST /api/v1/team/members` |
-| Companies | `GET/POST /api/v1/companies` |
-| Contacts | `GET/POST /api/v1/contacts`, `GET /api/v1/contacts/{id}/timeline` |
+| Team | GET/POST /api/v1/team/members, PATCH/DELETE /api/v1/team/members/{user_id} |
+| Companies | GET/POST /api/v1/companies, PATCH/DELETE /api/v1/companies/{id} |
+| Contacts | GET/POST /api/v1/contacts, PATCH/DELETE /api/v1/contacts/{id}, GET /api/v1/contacts/{id}/timeline |
 | Activities | `POST /api/v1/activities` |
-| Deals | `GET/POST /api/v1/deals` |
-| Tasks | `GET/POST /api/v1/tasks`, `PATCH /api/v1/tasks/{id}/complete` |
+| Deals | GET/POST /api/v1/deals, PATCH/DELETE /api/v1/deals/{id} |
+| Tasks | GET/POST /api/v1/tasks, PATCH /api/v1/tasks/{id}, PATCH /api/v1/tasks/{id}/complete, DELETE /api/v1/tasks/{id} |
 | Sales | `GET /api/v1/analytics/forecast`, `GET /api/v1/analytics/lead-scoring` |
-| Financials | `GET /api/v1/analytics/financial` |
+| Dashboard | GET /api/v1/analytics/dashboard |
+| Audit | GET /api/v1/audit/events |
+| Financials | GET /api/v1/analytics/financial |
 | Gmail | `GET /api/v1/integrations/gmail/status`, `GET /api/v1/integrations/gmail/connect`, `GET /api/v1/integrations/gmail/messages` |
 
 All CRM queries are scoped to the organization claim in the access token and the user's current membership. Cross-workspace foreign keys are rejected. Viewers can read; sales, managers and admins can create CRM records; only admins can add existing users to the workspace.
