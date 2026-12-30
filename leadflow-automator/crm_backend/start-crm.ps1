@@ -3,15 +3,21 @@ $ErrorActionPreference = "Stop"
 
 function New-CryptoHex([int]$ByteCount) {
     $bytes = New-Object byte[] $ByteCount
-    [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
-    return [Convert]::ToHexString($bytes).ToLowerInvariant()
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try {
+        $rng.GetBytes($bytes)
+    }
+    finally {
+        $rng.Dispose()
+    }
+    return ([BitConverter]::ToString($bytes)).Replace("-", "").ToLowerInvariant()
 }
 
 Write-Host "== LeadFlow CRM local setup ==" -ForegroundColor Cyan
-Write-Host "This sets up the feature branch in Documents\GitHub and does not change main."
+Write-Host "This updates the merged CRM on main in Documents\GitHub."
 
 $repoUrl = "https://github.com/sanjayselvam-alt/sanju-mini-project-lab.git"
-$branch = "feat/hubspot-inspired-crm"
+$branch = "main"
 $parent = Join-Path $env:USERPROFILE "Documents\GitHub"
 $repoPath = Join-Path $parent "sanju-mini-project-lab"
 $backendPath = Join-Path $repoPath "leadflow-automator\crm_backend"
@@ -19,20 +25,30 @@ $backendPath = Join-Path $repoPath "leadflow-automator\crm_backend"
 New-Item -ItemType Directory -Force -Path $parent | Out-Null
 
 if (Test-Path (Join-Path $repoPath ".git")) {
-    Write-Host "Existing repository found. Updating only the CRM feature branch..."
+    Write-Host "Existing repository found. Updating the merged main branch..."
     Set-Location $repoPath
-    git fetch origin $branch
+    git fetch origin "refs/heads/main:refs/remotes/origin/main"
     if ($LASTEXITCODE -ne 0) { throw "Git fetch failed. Check your internet and GitHub access." }
-    git switch $branch
-    if ($LASTEXITCODE -ne 0) { throw "Could not switch to $branch. Check for local changes." }
-    git pull --ff-only origin $branch
-    if ($LASTEXITCODE -ne 0) { throw "Fast-forward update failed. Local changes were not overwritten." }
+
+    $localMain = git branch --list main
+    if ($LASTEXITCODE -ne 0) { throw "Could not inspect local Git branches." }
+
+    if ($localMain) {
+        git switch main
+        if ($LASTEXITCODE -ne 0) { throw "Could not switch to main. Commit or stash local changes, then retry." }
+        git pull --ff-only origin main
+        if ($LASTEXITCODE -ne 0) { throw "Fast-forward update failed. Local changes were not overwritten." }
+    }
+    else {
+        git switch --track -c main origin/main
+        if ($LASTEXITCODE -ne 0) { throw "Could not create the local main branch from origin/main." }
+    }
 }
 elseif (Test-Path $repoPath) {
     throw "The destination exists but is not a Git repository: $repoPath. Rename that folder or choose another destination."
 }
 else {
-    Write-Host "Cloning the CRM feature branch..."
+    Write-Host "Cloning the merged main branch..."
     git clone --branch $branch --single-branch $repoUrl $repoPath
     if ($LASTEXITCODE -ne 0) { throw "Git clone failed. Install Git and verify GitHub access." }
 }
