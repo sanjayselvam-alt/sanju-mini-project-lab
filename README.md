@@ -145,3 +145,4 @@ Third-party dependencies, external references, datasets, media, assets, and
 separately identified contributions are not relicensed by this notice. They
 remain subject to their own copyright, license, attribution, and notice terms.
 
+> Third-party attribution and license boundaries: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
