@@ -230,7 +230,7 @@
   }
 
   async function renderGmail(root){
-    const status=await request("/integrations/gmail/gmail/status");
+    const status=await request("/integrations/gmail/status");
     root.innerHTML=pageHead("Gmail integration","Optional read-only mailbox metadata. LeadFlow never sends email.",'<button class="btn primary" data-gmail-connect>Connect Gmail</button>')
       +'<section class="panel"><div class="panel-head"><div><h2>Connection status</h2><small>Google OAuth · gmail.readonly scope</small></div>'+statusPill(status.connected?"Connected":"Not connected")+'</div>'
       +'<p class="muted">'+(status.connected?"Connected mailbox: "+esc(status.email):"Connect a Google account after configuring OAuth client credentials and the token-encryption key on the API server.")+'</p>'
@@ -355,14 +355,14 @@
     const complete=event.target.closest("[data-complete]");
     if(complete){complete.disabled=true;try{await request("/tasks/"+complete.dataset.complete+"/complete",{method:"PATCH"});await loadView("tasks");}catch(error){alert(error.message);}return;}
     if(event.target.closest("[data-gmail-connect]")){
-      try{const result=await request("/integrations/gmail/gmail/connect");window.open(result.authorization_url,"_blank","noopener,noreferrer");}
+      try{const result=await request("/integrations/gmail/connect");window.open(result.authorization_url,"_blank","noopener,noreferrer");}
       catch(error){alert(error.message);}
       return;
     }
     if(event.target.closest("[data-gmail-refresh]")){
       const area=$("#gmailMessages");
       try{
-        const result=await request("/integrations/gmail/gmail/messages?limit=20");
+        const result=await request("/integrations/gmail/messages?limit=20");
         area.innerHTML=result.messages.map(m=>'<div class="email-row"><div class="task-main"><b>'+esc(m.subject)+'</b><small>'+esc(m.from)+' · '+esc(m.date)+'</small><small>'+esc(m.snippet)+'</small></div></div>').join("")||empty("No messages returned.");
       }catch(error){area.innerHTML=empty(error.message);}
       return;
