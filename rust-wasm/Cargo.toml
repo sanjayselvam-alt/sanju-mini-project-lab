@@ -3,7 +3,7 @@ name = "sanju-mini-lab-core"
 version = "1.0.0"
 edition = "2021"
 description = "Local-first Rust core for Sanju Mini Project Lab browser tools"
-license = "MIT"
+license = "MIT OR Apache-2.0"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
