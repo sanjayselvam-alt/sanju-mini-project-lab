@@ -265,8 +265,8 @@
     return '<option value="">'+esc(placeholder)+'</option>'+items.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.name)+'</option>').join("");
   }
 
-  async function openForm(kind){
-    if(["contact","deal","task"].includes(kind))await loadCore();
+  async function openForm(kind, context={}){
+    if(["contact","deal","task","activity"].includes(kind))await loadCore();
     const fields={
       company:
         '<div class="field"><label>Name</label><input name="name" required maxlength="180"></div>'+
