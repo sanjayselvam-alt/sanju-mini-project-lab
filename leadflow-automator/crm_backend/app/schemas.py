@@ -131,6 +131,8 @@ class DealCreate(BaseModel):
 
 class DealUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=180)
+    company_id: UUID | None = None
+    contact_id: UUID | None = None
     amount: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=2)
     stage: Literal["New", "Qualified", "Proposal", "Won", "Lost"] | None = None
     probability: int | None = Field(default=None, ge=0, le=100)
