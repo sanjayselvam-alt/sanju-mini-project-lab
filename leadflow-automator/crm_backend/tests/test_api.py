@@ -1,0 +1,151 @@
+from collections.abc import Generator
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.db import Base, get_db
+from app import models  # noqa: F401
+from app.main import app
+
+
+@pytest.fixture()
+def client() -> Generator[TestClient, None, None]:
+    engine = create_engine(
+        "sqlite+pysqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(bind=engine)
+    TestingSessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+    def override_get_db():
+        db = TestingSessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
+    Base.metadata.drop_all(bind=engine)
+    engine.dispose()
+
+
+def register(client: TestClient, organization: str, email: str) -> tuple[str, str]:
+    response = client.post("/api/v1/auth/register", json={
+        "organization_name": organization,
+        "full_name": "CRM Admin",
+        "email": email,
+        "password": "long-test-password-2026",
+    })
+    assert response.status_code == 201, response.text
+    data = response.json()
+    return data["access_token"], data["organization_id"]
+
+
+def auth(token: str) -> dict[str, str]:
+    return {"Authorization": "Bearer " + token}
+
+
+def test_workspace_crm_flow_and_tenant_isolation(client: TestClient):
+    token_a, _ = register(client, "Alpha Workspace", "alpha@example.com")
+    token_b, _ = register(client, "Beta Workspace", "beta@example.com")
+
+    company_response = client.post(
+        "/api/v1/companies",
+        headers=auth(token_a),
+        json={"name": "Northstar Systems", "industry": "Software", "domain": "northstar.example"},
+    )
+    assert company_response.status_code == 201, company_response.text
+    company_id = company_response.json()["id"]
+
+    contact_response = client.post(
+        "/api/v1/contacts",
+        headers=auth(token_a),
+        json={
+            "name": "Aarav Mehta",
+            "email": "aarav@example.com",
+            "company_id": company_id,
+            "status": "Qualified",
+            "lead_source": "referral",
+        },
+    )
+    assert contact_response.status_code == 201, contact_response.text
+    contact = contact_response.json()
+    assert contact["lead_score"] > 0
+
+    activity_response = client.post(
+        "/api/v1/activities",
+        headers=auth(token_a),
+        json={"contact_id": contact["id"], "kind": "call", "subject": "Discovery call"},
+    )
+    assert activity_response.status_code == 201, activity_response.text
+
+    deal_response = client.post(
+        "/api/v1/deals",
+        headers=auth(token_a),
+        json={
+            "name": "Annual subscription",
+            "company_id": company_id,
+            "contact_id": contact["id"],
+            "amount": "10000.00",
+            "stage": "Proposal",
+        },
+    )
+    assert deal_response.status_code == 201, deal_response.text
+    deal_id = deal_response.json()["id"]
+
+    stage_response = client.patch(
+        "/api/v1/deals/" + deal_id,
+        headers=auth(token_a),
+        json={"stage": "Won"},
+    )
+    assert stage_response.status_code == 200, stage_response.text
+    assert stage_response.json()["probability"] == 100
+
+    task_response = client.post(
+        "/api/v1/tasks",
+        headers=auth(token_a),
+        json={"title": "Send onboarding plan", "contact_id": contact["id"]},
+    )
+    assert task_response.status_code == 201, task_response.text
+
+    financial = client.get("/api/v1/analytics/financial", headers=auth(token_a))
+    assert financial.status_code == 200
+    assert financial.json()["won_revenue"] == "10000.00"
+
+    # Beta must not see Alpha's rows or attach Alpha's company to a Beta contact.
+    assert client.get("/api/v1/contacts", headers=auth(token_b)).json() == []
+    cross_tenant = client.post(
+        "/api/v1/contacts",
+        headers=auth(token_b),
+        json={"name": "Out of tenant", "company_id": company_id},
+    )
+    assert cross_tenant.status_code == 404
+
+
+def test_viewer_is_read_only_and_admin_can_add_existing_user(client: TestClient):
+    admin_token, _ = register(client, "Workspace One", "admin@example.com")
+    viewer_token, _ = register(client, "Workspace Two", "viewer@example.com")
+
+    add_response = client.post(
+        "/api/v1/team/members",
+        headers=auth(admin_token),
+        json={"email": "viewer@example.com", "role": "viewer"},
+    )
+    assert add_response.status_code == 201, add_response.text
+
+    read_response = client.get("/api/v1/companies", headers=auth(viewer_token))
+    assert read_response.status_code == 200
+
+    write_response = client.post(
+        "/api/v1/companies",
+        headers=auth(viewer_token),
+        json={"name": "Should Be Blocked"},
+    )
+    assert write_response.status_code == 403
