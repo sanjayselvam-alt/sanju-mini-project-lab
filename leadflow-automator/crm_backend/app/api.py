@@ -80,7 +80,11 @@ def _commit(db: Session) -> None:
 
 
 def _refresh_contact_score(db: Session, contact: Contact) -> None:
-    company = _validate_related(db, Company, contact.company_id, contact.organization_id, "Company")
+    company = db.scalar(select(Company).where(
+        Company.id == contact.company_id,
+        Company.organization_id == contact.organization_id,
+        Company.archived_at.is_(None),
+    )) if contact.company_id else None
     recent_count = db.scalar(
         select(func.count(Activity.id)).where(
             Activity.organization_id == contact.organization_id,
