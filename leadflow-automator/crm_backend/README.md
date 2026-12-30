@@ -15,14 +15,14 @@ A multi-tenant CRM application for the LeadFlow project. The current server-back
 
 ## Run locally on Windows 11
 
-The PowerShell error saying the repository folder does not exist means it has not been cloned at that path yet. Start from any PowerShell directory and clone the CRM feature branch into a known location:
+The PowerShell error saying the repository folder does not exist means it has not been cloned at that path yet. Start from any PowerShell directory and clone the merged main branch into a known location:
 
 ~~~powershell
 $repoHome = Join-Path $env:USERPROFILE "Documents\GitHub"
 New-Item -ItemType Directory -Force -Path $repoHome | Out-Null
 $repoPath = Join-Path $repoHome "sanju-mini-project-lab"
 
-git clone --branch feat/hubspot-inspired-crm --single-branch https://github.com/sanjayselvam-alt/sanju-mini-project-lab.git $repoPath
+git clone --branch main --single-branch https://github.com/sanjayselvam-alt/sanju-mini-project-lab.git $repoPath
 
 Set-Location (Join-Path $repoPath "leadflow-automator\crm_backend")
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
