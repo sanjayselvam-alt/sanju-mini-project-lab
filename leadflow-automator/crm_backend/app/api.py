@@ -208,6 +208,21 @@ def create_company(
     return company
 
 
+
+@router.patch("/companies/{company_id}", response_model=CompanyOut)
+def update_company(
+    company_id: UUID,
+    payload: CompanyUpdate,
+    context: CurrentContext = Depends(require_roles(*WRITE_ROLES)),
+    db: Session = Depends(get_db),
+):
+    company = _record_or_404(db, Company, company_id, context.organization.id)
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(company, field, str(value) if field == "website" and value else value)
+    _commit(db)
+    return company
+
+
 @router.get("/contacts", response_model=list[ContactOut])
 def list_contacts(
     q: str | None = None,
@@ -262,6 +277,37 @@ def create_contact(
         subject="Contact created",
         body="Initial contact record created.",
     ))
+    _commit(db)
+    return contact
+
+
+
+@router.patch("/contacts/{contact_id}", response_model=ContactOut)
+def update_contact(
+    contact_id: UUID,
+    payload: ContactUpdate,
+    context: CurrentContext = Depends(require_roles(*WRITE_ROLES)),
+    db: Session = Depends(get_db),
+):
+    contact = _record_or_404(db, Contact, contact_id, context.organization.id)
+    old_status = contact.status
+    values = payload.model_dump(exclude_unset=True)
+    if "company_id" in values:
+        _validate_related(db, Company, values["company_id"], context.organization.id, "Company")
+    for field, value in values.items():
+        if field == "email":
+            value = str(value).lower() if value else None
+        setattr(contact, field, value)
+    if old_status != contact.status:
+        db.add(Activity(
+            organization_id=context.organization.id,
+            contact_id=contact.id,
+            actor_user_id=context.user.id,
+            kind="status_change",
+            subject="Contact status changed",
+            body=old_status + " -> " + contact.status,
+        ))
+    _refresh_contact_score(db, contact)
     _commit(db)
     return contact
 
@@ -359,6 +405,38 @@ def create_deal(
         subject="Deal created",
         body="Stage: " + payload.stage,
     ))
+    _commit(db)
+    return deal
+
+
+
+@router.patch("/deals/{deal_id}", response_model=DealOut)
+def update_deal(
+    deal_id: UUID,
+    payload: DealUpdate,
+    context: CurrentContext = Depends(require_roles(*WRITE_ROLES)),
+    db: Session = Depends(get_db),
+):
+    deal = _record_or_404(db, Deal, deal_id, context.organization.id)
+    previous_stage = deal.stage
+    values = payload.model_dump(exclude_unset=True)
+    for field, value in values.items():
+        if field != "probability":
+            setattr(deal, field, value)
+    if "probability" in values:
+        deal.probability = values["probability"] if values["probability"] is not None else STAGE_PROBABILITY[deal.stage]
+    elif "stage" in values:
+        deal.probability = STAGE_PROBABILITY[deal.stage]
+    if previous_stage != deal.stage:
+        db.add(Activity(
+            organization_id=context.organization.id,
+            contact_id=deal.contact_id,
+            deal_id=deal.id,
+            actor_user_id=context.user.id,
+            kind="status_change",
+            subject="Deal stage changed",
+            body=previous_stage + " -> " + deal.stage,
+        ))
     _commit(db)
     return deal
 
