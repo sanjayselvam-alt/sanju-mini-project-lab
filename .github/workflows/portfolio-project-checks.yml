@@ -71,3 +71,25 @@ jobs:
         run: cargo clippy --all-targets -- -D warnings
       - name: Build optimized binary
         run: cargo build --release
+
+  crm-ui-checks:
+    name: LeadFlow CRM browser UI checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate CRM HTML and JavaScript syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("leadflow-automator/crm.html")
+          html = path.read_text(encoding="utf-8")
+          assert "<title>LeadFlow CRM" in html
+          assert 'data-view="contacts"' in html
+          assert 'data-view="deals"' in html
+          assert 'data-view="tasks"' in html
+          scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+          assert scripts, "CRM JavaScript block is missing"
+          Path("/tmp/leadflow-crm.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/leadflow-crm.js
