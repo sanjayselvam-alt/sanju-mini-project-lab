@@ -27,21 +27,29 @@ New-Item -ItemType Directory -Force -Path $parent | Out-Null
 if (Test-Path (Join-Path $repoPath ".git")) {
     Write-Host "Existing repository found. Updating the merged main branch..."
     Set-Location $repoPath
-    git fetch origin "refs/heads/main:refs/remotes/origin/main"
+    # A single-branch clone may not create refs/remotes/origin/main even
+    # when main is fetched explicitly. Use FETCH_HEAD, which git fetch sets
+    # reliably, rather than assuming the remote-tracking ref exists.
+    git fetch --no-tags origin main
     if ($LASTEXITCODE -ne 0) { throw "Git fetch failed. Check your internet and GitHub access." }
 
-    $localMain = git branch --list main
-    if ($LASTEXITCODE -ne 0) { throw "Could not inspect local Git branches." }
+    $fetchedMain = git rev-parse --verify "FETCH_HEAD^{commit}"
+    if ($LASTEXITCODE -ne 0 -or -not $fetchedMain) {
+        throw "Could not resolve the fetched main commit."
+    }
 
-    if ($localMain) {
+    git show-ref --verify --quiet refs/heads/main
+    $hasLocalMain = ($LASTEXITCODE -eq 0)
+
+    if ($hasLocalMain) {
         git switch main
         if ($LASTEXITCODE -ne 0) { throw "Could not switch to main. Commit or stash local changes, then retry." }
-        git pull --ff-only origin main
+        git merge --ff-only $fetchedMain
         if ($LASTEXITCODE -ne 0) { throw "Fast-forward update failed. Local changes were not overwritten." }
     }
     else {
-        git switch --track -c main origin/main
-        if ($LASTEXITCODE -ne 0) { throw "Could not create the local main branch from origin/main." }
+        git switch -c main $fetchedMain
+        if ($LASTEXITCODE -ne 0) { throw "Could not create the local main branch from the fetched commit." }
     }
 }
 elseif (Test-Path $repoPath) {
