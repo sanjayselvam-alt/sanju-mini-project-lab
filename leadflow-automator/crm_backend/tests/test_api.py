@@ -189,3 +189,87 @@ def test_server_serves_authenticated_workspace_shell(client: TestClient):
     script = client.get("/app.js")
     assert script.status_code == 200
     assert "leadflow_access_token" in script.text
+
+def test_archive_and_audit_lifecycle(client: TestClient):
+    token, _ = register(client, "Audit Workspace", "audit-admin@example.com")
+    company = client.post(
+        "/api/v1/companies",
+        headers=auth(token),
+        json={"name": "Archive Candidate"},
+    )
+    assert company.status_code == 201, company.text
+    company_id = company.json()["id"]
+
+    archive = client.delete("/api/v1/companies/" + company_id, headers=auth(token))
+    assert archive.status_code == 204
+    assert client.get("/api/v1/companies", headers=auth(token)).json() == []
+    archived = client.get(
+        "/api/v1/companies?include_archived=true",
+        headers=auth(token),
+    )
+    assert archived.status_code == 200
+    assert archived.json()[0]["archived_at"] is not None
+
+    events = client.get("/api/v1/audit/events", headers=auth(token))
+    assert events.status_code == 200
+    assert any(
+        item["action"] == "created" and item["entity_type"] == "company"
+        for item in events.json()
+    )
+    assert any(
+        item["action"] == "archived" and item["entity_type"] == "company"
+        for item in events.json()
+    )
+
+
+def test_task_update_reopen_archive_and_role_guard(client: TestClient):
+    admin_token, org_id = register(client, "Task Workspace", "task-admin@example.com")
+    task = client.post(
+        "/api/v1/tasks",
+        headers=auth(admin_token),
+        json={"title": "Prepare customer proposal"},
+    )
+    assert task.status_code == 201, task.text
+    task_id = task.json()["id"]
+
+    completed = client.patch(
+        "/api/v1/tasks/" + task_id,
+        headers=auth(admin_token),
+        json={"completed": True, "title": "Prepare final customer proposal"},
+    )
+    assert completed.status_code == 200
+    assert completed.json()["completed_at"] is not None
+
+    reopened = client.patch(
+        "/api/v1/tasks/" + task_id,
+        headers=auth(admin_token),
+        json={"completed": False},
+    )
+    assert reopened.status_code == 200
+    assert reopened.json()["completed_at"] is None
+
+    viewer_token, _ = register(client, "Viewer Task Workspace", "task-viewer@example.com")
+    add_viewer = client.post(
+        "/api/v1/team/members",
+        headers=auth(admin_token),
+        json={"email": "task-viewer@example.com", "role": "viewer"},
+    )
+    assert add_viewer.status_code == 201
+    viewer_access = client.post("/api/v1/auth/login", json={
+        "email": "task-viewer@example.com",
+        "password": "long-test-password-2026",
+        "organization_id": org_id,
+    })
+    assert viewer_access.status_code == 200
+    viewer_workspace_token = viewer_access.json()["access_token"]
+
+    blocked = client.patch(
+        "/api/v1/tasks/" + task_id,
+        headers=auth(viewer_workspace_token),
+        json={"title": "Unauthorized edit"},
+    )
+    assert blocked.status_code == 403
+
+    archive = client.delete("/api/v1/tasks/" + task_id, headers=auth(admin_token))
+    assert archive.status_code == 204
+    assert client.get("/api/v1/tasks?include_completed=true", headers=auth(admin_token)).json() == []
