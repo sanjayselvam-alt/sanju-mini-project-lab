@@ -60,7 +60,7 @@
 (function(){
 'use strict';
 const KEY='leadflow.crm.v1';
-const stages=['New','Qualified','Proposal','Won'];
+const stages=['New','Qualified','Proposal','Won','Lost'];
 const demo={
  contacts:[
   {id:'c1',name:'Aarav Mehta',email:'aarav@example.test',company:'Northstar Labs',phone:'+91 90000 10001',status:'Qualified',created:'2026-12-21'},
@@ -140,7 +140,7 @@ document.addEventListener('click',e=>{
  const edit=e.target.closest('[data-edit-contact]');if(edit){const c=state.contacts.find(x=>x.id===edit.dataset.editContact);if(c)openModal('contact',c);}
  const del=e.target.closest('[data-delete-contact]');if(del&&confirm('Delete this contact? Linked deal and task records will remain but become unassigned.')){state.contacts=state.contacts.filter(c=>c.id!==del.dataset.deleteContact);save();render();}
  const dt=e.target.closest('[data-delete-task]');if(dt){state.tasks=state.tasks.filter(t=>t.id!==dt.dataset.deleteTask);save();render();}
- if(e.target.id==='exportBtn'||e.target.id==='contactExport')csvDownload('leadflow-contacts.csv',state.contacts,['id','name','email','company','phone','status','created']);
+ if(e.target.id==='contactExport')csvDownload('leadflow-contacts.csv',state.contacts,['id','name','email','company','phone','status','created']);
 });
 document.addEventListener('input',e=>{if(e.target.id==='contactSearch')renderContacts();});
 document.addEventListener('change',e=>{
