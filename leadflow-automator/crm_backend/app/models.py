@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from uuid import UUID, uuid4
 
@@ -87,7 +87,7 @@ class Deal(Base, TimestampMixin):
     currency: Mapped[str] = mapped_column(String(3), default="INR", nullable=False)
     stage: Mapped[str] = mapped_column(String(24), default="New", nullable=False)
     probability: Mapped[int] = mapped_column(Integer, nullable=False, default=10)
-    expected_close_date: Mapped[datetime.date | None] = mapped_column(Date)
+    expected_close_date: Mapped[date | None] = mapped_column(Date)
 
 
 class Activity(Base):
