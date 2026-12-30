@@ -8,7 +8,7 @@ from google.auth.transport.requests import Request as GoogleRequest
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import Flow
 from googleapiclient.discovery import build
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -117,17 +117,22 @@ def gmail_callback(
     if not _oauth_ready():
         raise HTTPException(status_code=503, detail="Gmail OAuth is not configured.")
     state_hash = hashlib.sha256(state.encode()).hexdigest()
-    oauth_state = db.scalar(select(OAuthState).where(OAuthState.state_hash == state_hash))
     now = datetime.now(timezone.utc)
-    if (
-        oauth_state is None
-        or oauth_state.consumed_at is not None
-        or oauth_state.expires_at < now
-    ):
-        raise HTTPException(status_code=400, detail="OAuth state is invalid, expired or already used.")
-    # Consume state before exchanging the code so it cannot be replayed concurrently.
-    oauth_state.consumed_at = now
+    # Consume state with one conditional update so concurrent callbacks cannot
+    # both pass validation before either request commits.
+    oauth_state = db.scalar(
+        update(OAuthState)
+        .where(
+            OAuthState.state_hash == state_hash,
+            OAuthState.consumed_at.is_(None),
+            OAuthState.expires_at > now,
+        )
+        .values(consumed_at=now)
+        .returning(OAuthState)
+    )
     db.commit()
+    if oauth_state is None:
+        raise HTTPException(status_code=400, detail="OAuth state is invalid, expired or already used.")
 
     try:
         flow = _flow(state=state)
