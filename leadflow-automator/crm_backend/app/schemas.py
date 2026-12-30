@@ -59,6 +59,14 @@ class CompanyCreate(BaseModel):
     phone: str | None = Field(default=None, max_length=40)
 
 
+class CompanyUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=180)
+    domain: str | None = Field(default=None, max_length=180)
+    industry: str | None = Field(default=None, max_length=120)
+    website: HttpUrl | None = None
+    phone: str | None = Field(default=None, max_length=40)
+
+
 class CompanyOut(ORMModel):
     id: UUID
     name: str
@@ -76,6 +84,16 @@ class ContactCreate(BaseModel):
     job_title: str | None = Field(default=None, max_length=120)
     company_id: UUID | None = None
     status: Literal["New", "Qualified", "Customer", "Disqualified"] = "New"
+    lead_source: str | None = Field(default=None, max_length=80)
+
+
+class ContactUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=160)
+    email: EmailStr | None = None
+    phone: str | None = Field(default=None, max_length=40)
+    job_title: str | None = Field(default=None, max_length=120)
+    company_id: UUID | None = None
+    status: Literal["New", "Qualified", "Customer", "Disqualified"] | None = None
     lead_source: str | None = Field(default=None, max_length=80)
 
 
@@ -100,6 +118,14 @@ class DealCreate(BaseModel):
     amount: Decimal = Field(default=Decimal("0"), ge=0, max_digits=14, decimal_places=2)
     currency: str = Field(default="INR", min_length=3, max_length=3)
     stage: Literal["New", "Qualified", "Proposal", "Won", "Lost"] = "New"
+    probability: int | None = Field(default=None, ge=0, le=100)
+    expected_close_date: date | None = None
+
+
+class DealUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=180)
+    amount: Decimal | None = Field(default=None, ge=0, max_digits=14, decimal_places=2)
+    stage: Literal["New", "Qualified", "Proposal", "Won", "Lost"] | None = None
     probability: int | None = Field(default=None, ge=0, le=100)
     expected_close_date: date | None = None
 
