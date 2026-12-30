@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a2d">
+<title>LeadFlow CRM — Sanju</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#17243a;--muted:#718096;--line:#e7edf5;--nav:#111d33;--blue:#3867f4;--cyan:#16b8b0;--purple:#8264ef;--green:#139b70;--amber:#d88b19;--red:#d64d62;--shadow:0 12px 32px rgba(28,46,82,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh;display:grid;grid-template-columns:245px 1fr}.sidebar{background:var(--nav);color:#dce5f5;padding:24px 16px;display:flex;flex-direction:column;gap:24px}.brand{display:flex;align-items:center;gap:11px;padding:0 9px}.brand-mark{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#4c7cff,#19c7b6);display:grid;place-items:center;color:white;font-weight:900;font-size:18px}.brand strong{font-size:17px;letter-spacing:.2px}.brand small{display:block;color:#8fa2c1;font-size:11px}.nav-label{padding:0 12px;color:#7890b4;font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#b7c5dc;text-align:left;padding:11px 12px;border-radius:10px;display:flex;gap:12px;align-items:center}.nav button:hover,.nav button.active{background:#243657;color:white}.nav .ico{width:19px;text-align:center;font-size:16px}.side-foot{margin-top:auto;border-top:1px solid #2a3b59;padding:16px 10px;color:#91a3bf;font-size:11px}.main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;gap:16px}.crumb{color:var(--muted);font-size:12px}.top-title{font-size:18px;font-weight:800}.top-actions{display:flex;align-items:center;gap:10px}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e6edff;color:#3159d8;font-weight:800}.content{padding:28px 32px;max-width:1500px;margin:auto}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:23px}.page-head h1{font-size:25px;letter-spacing:-.6px;margin:0 0 5px}.sub{color:var(--muted)}.btn{border:1px solid var(--line);background:white;color:var(--ink);border-radius:9px;padding:9px 13px;font-weight:700;display:inline-flex;align-items:center;gap:7px}.btn:hover{border-color:#b9c9e5}.btn.primary{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 5px 12px #3867f42c}.btn.small{padding:6px 9px;font-size:12px}.btn.ghost{background:transparent}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:20px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.metric{padding:18px}.metric-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:700}.metric-icon{width:32px;height:32px;border-radius:10px;background:#edf2ff;color:var(--blue);display:grid;place-items:center}.metric strong{display:block;font-size:27px;letter-spacing:-1px;margin:10px 0 2px}.metric small{color:var(--muted)}.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}.panel{padding:19px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panel h2{font-size:15px;margin:0}.panel-head small{color:var(--muted)}.bar-list{display:grid;gap:14px}.bar-row{display:grid;grid-template-columns:100px 1fr 34px;align-items:center;gap:10px;font-size:12px}.track{height:8px;background:#edf1f7;border-radius:99px;overflow:hidden}.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#4e79ff,#16b9b0)}.activity{display:grid;gap:15px}.activity-item{display:flex;gap:11px;align-items:flex-start}.dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);margin-top:6px;box-shadow:0 0 0 4px #e8f8f6}.activity-item p{margin:0;font-size:12px}.activity-item small{color:var(--muted)}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:15px}.search{position:relative;flex:1;min-width:190px}.search input{width:100%;padding:10px 12px 10px 35px;border:1px solid var(--line);border-radius:9px;background:white;outline:none}.search span{position:absolute;left:12px;top:9px;color:#8b99ad}.select{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:white;color:var(--ink)}.table-wrap{overflow:auto}.data{width:100%;border-collapse:collapse;white-space:nowrap}.data th{text-align:left;color:#8491a5;font-size:10px;letter-spacing:.8px;text-transform:uppercase;padding:11px 12px;border-bottom:1px solid var(--line)}.data td{padding:13px 12px;border-bottom:1px solid #eff2f7;font-size:12px}.data tr:last-child td{border-bottom:0}.person{display:flex;align-items:center;gap:9px}.initial{width:30px;height:30px;border-radius:9px;background:#edf1ff;color:#385ed0;display:grid;place-items:center;font-weight:800}.person b{display:block;font-size:12px}.person small{color:var(--muted)}.pill{display:inline-flex;padding:4px 8px;border-radius:99px;font-size:10px;font-weight:800;background:#eef2f8;color:#617087}.pill.qualified,.pill.won,.pill.done{background:#e6f7f0;color:#13805b}.pill.new,.pill.open{background:#eaf0ff;color:#315ed4}.pill.proposal{background:#f0ebff;color:#7755d9}.pill.lost,.pill.overdue{background:#fff0f1;color:#c74458}.pill.follow{background:#fff5e5;color:#ad7417}.pipeline{display:grid;grid-template-columns:repeat(4,minmax(190px,1fr));gap:12px;overflow:auto;padding-bottom:6px}.stage{background:#f8faff;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:250px}.stage-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:800;font-size:12px}.stage-total{color:var(--muted);font-weight:600}.deal{background:white;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:9px;box-shadow:0 3px 10px #1c2e5208}.deal b{font-size:12px}.deal small{display:block;color:var(--muted);margin:4px 0 10px}.deal-foot{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:12px}.deal select{max-width:100%;width:100%;margin-top:10px;border:1px solid var(--line);border-radius:7px;padding:6px;font-size:11px}.task-list{display:grid;gap:10px}.task{display:flex;gap:11px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px}.task input{accent-color:var(--blue);width:16px;height:16px}.task-main{flex:1;min-width:0}.task-main b{display:block;font-size:12px}.task-main small{color:var(--muted)}.empty{text-align:center;color:var(--muted);padding:36px 12px}.hidden{display:none!important}.modal-backdrop{position:fixed;inset:0;background:#0d1930a8;display:grid;place-items:center;padding:18px;z-index:10}.modal{width:min(500px,100%);background:white;border-radius:16px;padding:22px;box-shadow:0 25px 80px #0a173655}.modal h2{margin:0 0 5px}.modal p{color:var(--muted);font-size:12px;margin:0 0 18px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:11px;font-weight:800;color:#596980}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;outline:none;background:white}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.notice{padding:12px;border-radius:9px;background:#f0f5ff;color:#52688d;font-size:11px;margin-top:14px}.footer-note{color:#8a97a9;font-size:10px;margin-top:22px;text-align:center}
+@media(max-width:1050px){.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.shell{grid-template-columns:205px 1fr}.content{padding:23px}}
+@media(max-width:700px){.shell{grid-template-columns:1fr}.sidebar{padding:12px;gap:10px}.brand{padding:4px}.nav-label,.side-foot{display:none}.nav{grid-template-columns:repeat(4,1fr)}.nav button{justify-content:center;padding:9px 5px;font-size:10px;flex-direction:column;gap:3px}.topbar{height:62px;padding:0 16px}.content{padding:18px 14px}.page-head{align-items:center}.page-head h1{font-size:21px}.cards{gap:9px}.metric{padding:13px}.metric strong{font-size:22px}.top-actions .btn{display:none}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">L</div><div><strong>LeadFlow CRM</strong><small>Sales workspace</small></div></div>
+  <div class="nav-label">Workspace</div>
+  <nav class="nav" aria-label="Main navigation">
+    <button class="active" data-view="dashboard"><span class="ico">▦</span>Overview</button>
+    <button data-view="contacts"><span class="ico">♙</span>Contacts</button>
+    <button data-view="deals"><span class="ico">◈</span>Deals</button>
+    <button data-view="tasks"><span class="ico">✓</span>Tasks</button>
+  </nav>
+  <div class="side-foot">LOCAL-FIRST CRM<br>Data stays in this browser profile.<br><br>Sanju · LeadFlow project</div>
+</aside>
+<main class="main">
+  <header class="topbar"><div><div class="crumb">Workspace / <span id="crumb">Overview</span></div><div class="top-title" id="topTitle">Sales overview</div></div><div class="top-actions"><button class="btn" id="exportBtn">⇩ Export CSV</button><div class="avatar">S</div></div></header>
+  <div class="content">
+    <section id="dashboardView">
+      <div class="page-head"><div><h1>Good work starts with clarity.</h1><div class="sub">Your sales activity at a glance.</div></div><button class="btn primary" data-add="deal">＋ Create deal</button></div>
+      <div class="cards" id="metrics"></div>
+      <div class="grid2">
+        <div class="panel"><div class="panel-head"><div><h2>Pipeline snapshot</h2><small>Open deal value by stage</small></div><button class="btn small" data-go="deals">View pipeline →</button></div><div class="bar-list" id="pipelineBars"></div></div>
+        <div class="panel"><div class="panel-head"><div><h2>Next actions</h2><small>Tasks that need attention</small></div><button class="btn small" data-go="tasks">All tasks →</button></div><div class="activity" id="nextActions"></div></div>
+      </div>
+      <div class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Recently added contacts</h2><small>Your latest relationships</small></div><button class="btn small" data-go="contacts">All contacts →</button></div><div class="table-wrap" id="recentContacts"></div></div>
+    </section>
+    <section id="contactsView" class="hidden">
+      <div class="page-head"><div><h1>Contacts</h1><div class="sub">Keep every relationship organized.</div></div><button class="btn primary" data-add="contact">＋ Add contact</button></div>
+      <div class="toolbar"><div class="search"><span>⌕</span><input id="contactSearch" placeholder="Search name, email or company…"></div><select class="select" id="contactFilter"><option value="all">All contacts</option><option value="New">New</option><option value="Qualified">Qualified</option><option value="Customer">Customer</option></select><button class="btn" id="contactExport">Export contacts</button></div>
+      <div class="panel"><div class="table-wrap" id="contactsTable"></div></div>
+    </section>
+    <section id="dealsView" class="hidden">
+      <div class="page-head"><div><h1>Deals pipeline</h1><div class="sub">Move opportunities forward and keep forecast visibility.</div></div><button class="btn primary" data-add="deal">＋ Create deal</button></div>
+      <div class="cards" id="dealMetrics"></div><div class="pipeline" id="dealPipeline"></div>
+    </section>
+    <section id="tasksView" class="hidden">
+      <div class="page-head"><div><h1>Tasks & follow-ups</h1><div class="sub">A simple action list for consistent customer follow-through.</div></div><button class="btn primary" data-add="task">＋ Add task</button></div>
+      <div class="toolbar"><select class="select" id="taskFilter"><option value="open">Open tasks</option><option value="all">All tasks</option><option value="done">Completed</option></select></div>
+      <div class="panel"><div class="task-list" id="taskList"></div></div>
+    </section>
+    <div class="footer-note">LeadFlow CRM · Inspired by modern CRM workflows; independent implementation, not affiliated with HubSpot. Demo records are fictional.</div>
+  </div>
+</main>
+</div>
+<div id="modalRoot"></div>
+<script>
+(function(){
+'use strict';
+const KEY='leadflow.crm.v1';
+const stages=['New','Qualified','Proposal','Won','Lost'];
+const demo={
+ contacts:[
+  {id:'c1',name:'Aarav Mehta',email:'aarav@example.test',company:'Northstar Labs',phone:'+91 90000 10001',status:'Qualified',created:'2026-12-21'},
+  {id:'c2',name:'Maya Iyer',email:'maya@example.test',company:'BrightPath Studio',phone:'+91 90000 10002',status:'New',created:'2026-12-22'},
+  {id:'c3',name:'Rohan Das',email:'rohan@example.test',company:'Vertex Systems',phone:'+91 90000 10003',status:'Customer',created:'2026-12-23'},
+  {id:'c4',name:'Nisha Rao',email:'nisha@example.test',company:'Northstar Labs',phone:'+91 90000 10004',status:'Qualified',created:'2026-12-24'}
+ ],
+ deals:[
+  {id:'d1',name:'Northstar annual plan',company:'Northstar Labs',contactId:'c1',amount:185000,stage:'Proposal',closeDate:'2027-01-20'},
+  {id:'d2',name:'BrightPath onboarding',company:'BrightPath Studio',contactId:'c2',amount:72000,stage:'Qualified',closeDate:'2027-01-12'},
+  {id:'d3',name:'Vertex expansion',company:'Vertex Systems',contactId:'c3',amount:240000,stage:'Won',closeDate:'2026-12-28'},
+  {id:'d4',name:'Northstar support',company:'Northstar Labs',contactId:'c4',amount:46000,stage:'New',closeDate:'2027-02-04'}
+ ],
+ tasks:[
+  {id:'t1',title:'Follow up on annual plan proposal',contactId:'c1',due:'2026-12-31',done:false},
+  {id:'t2',title:'Send onboarding checklist',contactId:'c2',due:'2027-01-02',done:false},
+  {id:'t3',title:'Confirm renewal requirements',contactId:'c3',due:'2026-12-29',done:true}
+ ]
+};
+let state=load();
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.contacts)&&Array.isArray(v.deals)&&Array.isArray(v.tasks))return v;}catch(e){}return structuredClone(demo);}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function id(prefix){return prefix+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function money(v){return new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Number(v)||0);}
+function contactName(cid){return state.contacts.find(c=>c.id===cid)?.name||'Unassigned';}
+function today(){return new Date().toISOString().slice(0,10);}
+function go(view){document.querySelectorAll('[id$="View"]').forEach(x=>x.classList.add('hidden'));document.getElementById(view+'View').classList.remove('hidden');document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const label={dashboard:'Overview',contacts:'Contacts',deals:'Deals',tasks:'Tasks'}[view];document.getElementById('crumb').textContent=label;document.getElementById('topTitle').textContent=view==='dashboard'?'Sales overview':label;render();}
+function metric(label,value,note,icon){return '<div class="card metric"><div class="metric-top"><span>'+label+'</span><span class="metric-icon">'+icon+'</span></div><strong>'+value+'</strong><small>'+note+'</small></div>';}
+function table(rows){if(!rows.length)return '<div class="empty">No records yet. Add your first record to get started.</div>';return '<table class="data"><thead><tr><th>Contact</th><th>Company</th><th>Status</th><th>Phone</th><th>Added</th></tr></thead><tbody>'+rows.map(c=>'<tr><td><div class="person"><span class="initial">'+esc(c.name.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase())+'</span><span><b>'+esc(c.name)+'</b><small>'+esc(c.email)+'</small></span></div></td><td>'+esc(c.company||'—')+'</td><td><span class="pill '+(c.status==='Customer'?'won':c.status==='Qualified'?'qualified':'new')+'">'+esc(c.status)+'</span></td><td>'+esc(c.phone||'—')+'</td><td>'+esc(c.created||'—')+'</td></tr>').join('')+'</tbody></table>';}
+function renderDashboard(){
+ const open=state.deals.filter(d=>!['Won','Lost'].includes(d.stage)),won=state.deals.filter(d=>d.stage==='Won');
+ const openValue=open.reduce((a,d)=>a+Number(d.amount||0),0),wonValue=won.reduce((a,d)=>a+Number(d.amount||0),0);
+ document.getElementById('metrics').innerHTML=metric('Total contacts',state.contacts.length,'People in your workspace','♙')+metric('Open deals',open.length,'Active opportunities','◈')+metric('Open pipeline',money(openValue),'Potential deal value','↗')+metric('Won revenue',money(wonValue),'Recorded closed-won value','✓');
+ const max=Math.max(1,...stages.map(s=>state.deals.filter(d=>d.stage===s).reduce((a,d)=>a+Number(d.amount||0),0)));
+ document.getElementById('pipelineBars').innerHTML=stages.map(s=>{const val=state.deals.filter(d=>d.stage===s).reduce((a,d)=>a+Number(d.amount||0),0);return '<div class="bar-row"><b>'+s+'</b><div class="track"><div class="fill" style="width:'+(val/max*100)+'%"></div></div><span>'+state.deals.filter(d=>d.stage===s).length+'</span></div>';}).join('');
+ const tasks=state.tasks.filter(t=>!t.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4);
+ document.getElementById('nextActions').innerHTML=tasks.length?tasks.map(t=>'<div class="activity-item"><span class="dot"></span><div><p><b>'+esc(t.title)+'</b></p><small>'+esc(contactName(t.contactId))+' · Due '+esc(t.due)+'</small></div></div>').join(''):'<div class="empty">You are all caught up.</div>';
+ document.getElementById('recentContacts').innerHTML=table([...state.contacts].slice(-4).reverse());
+}
+function renderContacts(){
+ const q=(document.getElementById('contactSearch')?.value||'').toLowerCase(),f=document.getElementById('contactFilter')?.value||'all';
+ const rows=state.contacts.filter(c=>(f==='all'||c.status===f)&&[c.name,c.email,c.company,c.phone].join(' ').toLowerCase().includes(q));
+ const html=rows.length?'<table class="data"><thead><tr><th>Contact</th><th>Company</th><th>Status</th><th>Phone</th><th>Actions</th></tr></thead><tbody>'+rows.map(c=>'<tr><td><div class="person"><span class="initial">'+esc(c.name.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase())+'</span><span><b>'+esc(c.name)+'</b><small>'+esc(c.email)+'</small></span></div></td><td>'+esc(c.company||'—')+'</td><td><span class="pill '+(c.status==='Customer'?'won':c.status==='Qualified'?'qualified':'new')+'">'+esc(c.status)+'</span></td><td>'+esc(c.phone||'—')+'</td><td><button class="btn small" data-edit-contact="'+c.id+'">Edit</button> <button class="btn small" data-delete-contact="'+c.id+'">Delete</button></td></tr>').join('')+'</tbody></table>':'<div class="empty">No matching contacts. Try another search or add a contact.</div>';
+ document.getElementById('contactsTable').innerHTML=html;
+}
+function renderDeals(){
+ const open=state.deals.filter(d=>!['Won','Lost'].includes(d.stage)),won=state.deals.filter(d=>d.stage==='Won');
+ document.getElementById('dealMetrics').innerHTML=metric('Open deals',open.length,'Active opportunities','◈')+metric('Pipeline value',money(open.reduce((a,d)=>a+Number(d.amount||0),0)),'Excludes won and lost','↗')+metric('Won value',money(won.reduce((a,d)=>a+Number(d.amount||0),0)),'Closed-won deals','✓')+metric('Win count',won.length,'Recorded wins','★');
+ document.getElementById('dealPipeline').innerHTML=stages.map(stage=>{const ds=state.deals.filter(d=>d.stage===stage);return '<div class="stage" data-stage="'+stage+'"><div class="stage-head"><span>'+stage+'</span><span class="stage-total">'+ds.length+' · '+money(ds.reduce((a,d)=>a+Number(d.amount||0),0))+'</span></div>'+ds.map(d=>'<article class="deal" draggable="true" data-drag="'+d.id+'"><b>'+esc(d.name)+'</b><small>'+esc(d.company||'No company')+' · '+esc(contactName(d.contactId))+'</small><div class="deal-foot"><span>'+money(d.amount)+'</span><span>↗</span></div><small>Expected close: '+esc(d.closeDate||'—')+'</small><select aria-label="Move deal stage" data-stage-select="'+d.id+'">'+stages.map(s=>'<option '+(s===d.stage?'selected':'')+'>'+s+'</option>').join('')+'<option>Lost</option></select></article>').join('')+'<button class="btn small" data-add="deal">＋ Add deal</button></div>';}).join('');
+}
+function renderTasks(){
+ const f=document.getElementById('taskFilter')?.value||'open';
+ const tasks=state.tasks.filter(t=>f==='all'||(f==='done'?t.done:!t.done)).sort((a,b)=>a.due.localeCompare(b.due));
+ document.getElementById('taskList').innerHTML=tasks.length?tasks.map(t=>'<div class="task"><input type="checkbox" data-task="'+t.id+'" '+(t.done?'checked':'')+' aria-label="Complete task"><div class="task-main"><b style="'+(t.done?'text-decoration:line-through;color:#8995a6':'')+'">'+esc(t.title)+'</b><small>'+esc(contactName(t.contactId))+' · Due '+esc(t.due)+'</small></div><span class="pill '+(!t.done&&t.due<today()?'overdue':t.done?'done':'open')+'">'+(t.done?'Done':t.due<today()?'Overdue':'Open')+'</span><button class="btn small" data-delete-task="'+t.id+'">×</button></div>').join(''):'<div class="empty">No tasks in this view.</div>';
+}
+function render(){renderDashboard();renderContacts();renderDeals();renderTasks();}
+function field(label,name,type='text',required=true,extra=''){return '<div class="field"><label for="f-'+name+'">'+label+'</label><input id="f-'+name+'" name="'+name+'" type="'+type+'" '+(required?'required':'')+' '+extra+'></div>';}
+function openModal(kind,record){
+ const edit=!!record, title=edit?'Edit '+kind:'Add '+kind;
+ let fields='';
+ if(kind==='contact')fields=field('Full name','name')+field('Email','email','email')+field('Company','company', 'text',false)+field('Phone','phone','tel',false)+'<div class="field"><label>Status</label><select name="status"><option>New</option><option>Qualified</option><option>Customer</option></select></div>';
+ if(kind==='deal')fields=field('Deal name','name')+field('Company','company')+field('Amount (INR)','amount','number',true,'min="0" step="1"')+'<div class="field"><label>Primary contact</label><select name="contactId"><option value="">Unassigned</option>'+state.contacts.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select></div><div class="field"><label>Stage</label><select name="stage">'+stages.map(s=>'<option>'+s+'</option>').join('')+'<option>Lost</option></select></div>'+field('Expected close','closeDate','date',false);
+ if(kind==='task')fields=field('Task title','title')+'<div class="field"><label>Contact</label><select name="contactId"><option value="">Unassigned</option>'+state.contacts.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('')+'</select></div>'+field('Due date','due','date');
+ document.getElementById('modalRoot').innerHTML='<div class="modal-backdrop" id="backdrop"><form class="modal" id="recordForm"><h2>'+title+'</h2><p>Changes are saved in this browser only.</p><div class="form-grid">'+fields+'</div><div class="notice">Demo workspace: do not enter real sensitive customer or financial information. Browser storage is not a secure production database.</div><div class="modal-actions"><button type="button" class="btn" id="cancelModal">Cancel</button><button class="btn primary" type="submit">Save '+kind+'</button></div></form></div>';
+ const form=document.getElementById('recordForm');
+ if(edit)Object.entries(record).forEach(([k,v])=>{const el=form.elements[k];if(el)el.value=v;});
+ document.getElementById('cancelModal').onclick=()=>document.getElementById('modalRoot').innerHTML='';
+ document.getElementById('backdrop').onclick=e=>{if(e.target.id==='backdrop')document.getElementById('modalRoot').innerHTML='';};
+ form.onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries());if(kind==='deal')data.amount=Number(data.amount);if(edit){Object.assign(record,data);}else{data.id=id(kind[0]);if(kind==='contact')data.created=today();if(kind==='task')data.done=false;state[{contact:'contacts',deal:'deals',task:'tasks'}[kind]].push(data);}save();document.getElementById('modalRoot').innerHTML='';render();};
+}
+function csvDownload(filename,rows,fields){const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv=[fields.join(','),...rows.map(r=>fields.map(k=>quote(r[k])).join(','))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=filename;a.click();URL.revokeObjectURL(a.href);}
+document.addEventListener('click',e=>{
+ const nav=e.target.closest('[data-view]');if(nav)go(nav.dataset.view);
+ const jump=e.target.closest('[data-go]');if(jump)go(jump.dataset.go);
+ const add=e.target.closest('[data-add]');if(add)openModal(add.dataset.add);
+ const edit=e.target.closest('[data-edit-contact]');if(edit){const c=state.contacts.find(x=>x.id===edit.dataset.editContact);if(c)openModal('contact',c);}
+ const del=e.target.closest('[data-delete-contact]');if(del&&confirm('Delete this contact? Linked deal and task records will remain but become unassigned.')){state.contacts=state.contacts.filter(c=>c.id!==del.dataset.deleteContact);save();render();}
+ const dt=e.target.closest('[data-delete-task]');if(dt){state.tasks=state.tasks.filter(t=>t.id!==dt.dataset.deleteTask);save();render();}
+ if(e.target.id==='contactExport')csvDownload('leadflow-contacts.csv',state.contacts,['id','name','email','company','phone','status','created']);
+});
+document.addEventListener('input',e=>{if(e.target.id==='contactSearch')renderContacts();});
+document.addEventListener('change',e=>{
+ if(e.target.id==='contactFilter')renderContacts();
+ if(e.target.id==='taskFilter')renderTasks();
+ if(e.target.dataset.task){const t=state.tasks.find(x=>x.id===e.target.dataset.task);if(t){t.done=e.target.checked;save();renderTasks();}}
+ if(e.target.dataset.stageSelect){const d=state.deals.find(x=>x.id===e.target.dataset.stageSelect);if(d){d.stage=e.target.value;save();renderDeals();renderDashboard();}}
+});
+let dragged=null;
+document.addEventListener('dragstart',e=>{const card=e.target.closest('[data-drag]');if(card){dragged=card.dataset.drag;e.dataTransfer.setData('text/plain',dragged);}});
+document.addEventListener('dragover',e=>{if(e.target.closest('[data-stage]'))e.preventDefault();});
+document.addEventListener('drop',e=>{const col=e.target.closest('[data-stage]');if(!col)return;e.preventDefault();const did=e.dataTransfer.getData('text/plain')||dragged;const d=state.deals.find(x=>x.id===did);if(d){d.stage=col.dataset.stage;save();renderDeals();renderDashboard();}});
+document.getElementById('exportBtn').addEventListener('click',()=>csvDownload('leadflow-contacts.csv',state.contacts,['id','name','email','company','phone','status','created']));
+save();render();
+})();
+</script>
+</body>
+</html>

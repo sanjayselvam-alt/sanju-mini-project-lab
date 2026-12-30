@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101a2d">
+  <meta name="description" content="LeadFlow CRM workspace">
+  <title>LeadFlow CRM</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="authShell" class="auth-shell">
+    <section class="auth-card">
+      <div class="brand"><div class="brand-mark">L</div><div><strong>LeadFlow CRM</strong><small>Sales workspace</small></div></div>
+      <p class="eyebrow">CUSTOMER RELATIONSHIP MANAGEMENT</p>
+      <h1 id="authTitle">Welcome back</h1>
+      <p class="muted" id="authSubtitle">Sign in to your workspace to continue.</p>
+      <form id="authForm">
+        <div id="organizationField" class="field hidden"><label for="organizationName">Workspace name</label><input id="organizationName" name="organization_name" autocomplete="organization" placeholder="Acme Sales" required></div>
+        <div id="fullNameField" class="field hidden"><label for="fullName">Your name</label><input id="fullName" name="full_name" autocomplete="name" placeholder="Your full name" required></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" placeholder="you@company.com" required></div>
+        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="12" autocomplete="current-password" placeholder="At least 12 characters" required></div>
+        <button class="btn primary full" type="submit" id="authSubmit">Sign in</button>
+      </form>
+      <p class="auth-switch"><span id="authSwitchText">New to LeadFlow?</span> <button class="link-button" id="authSwitch" type="button">Create workspace</button></p>
+      <div class="security-note">Use fictional/demo data until your deployment's security, backups and privacy controls have been reviewed.</div>
+      <div id="authMessage" class="message" role="status"></div>
+    </section>
+  </div>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">L</div><div><strong>LeadFlow CRM</strong><small id="workspaceName">Sales workspace</small></div></div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav">
+        <button data-view="dashboard" class="active"><span>▦</span> Overview</button>
+        <button data-view="contacts"><span>♙</span> Contacts</button>
+        <button data-view="companies"><span>▣</span> Companies</button>
+        <button data-view="deals"><span>◈</span> Deals</button>
+        <button data-view="tasks"><span>✓</span> Tasks</button>
+        <button data-view="team"><span>♧</span> Team</button>
+        <button data-view="gmail"><span>✉</span> Gmail</button>
+        <button data-view="financial"><span>₹</span> Financials</button>
+      </nav>
+      <div class="side-bottom">
+        <div class="user-card"><div class="avatar" id="userAvatar">S</div><div><b id="userName">Member</b><small id="userRole">Sales</small></div></div>
+        <button class="signout" id="signout">↪ Sign out</button>
+        <small class="side-caption">LEADFLOW · PRIVATE WORKSPACE</small>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div><div class="crumb">Workspace / <span id="crumb">Overview</span></div><h2 id="topTitle">Sales overview</h2></div><div class="top-actions"><span class="connection"><i></i> API connected</span><div class="avatar" id="topAvatar">S</div></div></header>
+      <section class="content">
+        <div id="viewRoot"></div>
+        <div class="footer-note">Independent CRM implementation · Gmail read-only · Financials use CRM deal aggregates only.</div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modalRoot"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
