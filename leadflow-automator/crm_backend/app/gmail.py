@@ -22,17 +22,17 @@ TOKEN_URI = "https://oauth2.googleapis.com/token"
 
 
 def _oauth_ready() -> bool:
+    secure_redirect = settings.google_redirect_uri.startswith("https://")
+    local_development_redirect = (
+        settings.app_env.lower() != "production"
+        and settings.google_redirect_uri.startswith("http://localhost")
+    )
     return bool(
         settings.google_client_id
         and settings.google_client_secret
-        and settings.google_redirect_uri.startswith("https://")
-        or (
-            settings.app_env.lower() != "production"
-            and settings.google_client_id
-            and settings.google_client_secret
-            and settings.google_redirect_uri.startswith("http://localhost")
-        )
-    ) and bool(settings.gmail_token_encryption_key)
+        and (secure_redirect or local_development_redirect)
+        and settings.gmail_token_encryption_key
+    )
 
 
 def _fernet() -> Fernet:
