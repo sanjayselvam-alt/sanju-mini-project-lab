@@ -10,7 +10,7 @@ A local-first Python CLI that turns a lead-export CSV into four operational queu
 - Routes incomplete or malformed records to a review queue with a reason.
 - Exports four CSV files and a machine-readable `summary.json` report.
 
-**Safety boundary:** LeadFlow is an offline report generator. It does not send emails, contact customers, access a CRM, or transmit input data. Review output files before importing them into another system.
+**Safety boundary:** The Python CLI remains an offline report generator. The separate CRM workspace is a browser-only prototype; it does not send emails, contact customers, or transmit records. Browser storage is not a secure production database. Use fictional demo data only until a secured backend and authentication are implemented.
 
 ## Requirements
 
@@ -39,7 +39,7 @@ python -m unittest discover -s tests -v
 
 With the included sample file and `--as-of 2026-12-18`, the summary is deterministic: one lead is due, one is scheduled, one is closed, and two require review.
 
-## Engineering notes
+## CRM workspace (feature branch)\n\nA HubSpot-inspired, independently implemented CRM prototype is being developed in [`crm.html`](crm.html) on the `feat/hubspot-inspired-crm` branch. It adds a dashboard, contact records, deal stages, follow-up tasks, search, and CSV export. Open `crm.html` directly in a modern browser. Records are stored in browser localStorage for this prototype. It is not affiliated with HubSpot and is not production-ready. Review `CRM_GUIDE.md` for limitations and the next hardening steps.\n\n## Engineering notes
 
 - Standard-library-only implementation (`csv`, `argparse`, `datetime`, `json`, `pathlib`).
 - Input files are read-only; the tool writes reports to a separate output directory.
