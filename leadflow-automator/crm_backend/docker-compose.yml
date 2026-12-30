@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: leadflow_crm
       POSTGRES_USER: leadflow
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Create a local .env file before starting the CRM}
     ports:
       - "5433:5432"
     volumes:
@@ -19,8 +19,8 @@ services:
     build: .
     environment:
       APP_ENV: development
-      DATABASE_URL: postgresql+psycopg://leadflow:${POSTGRES_PASSWORD:-local-dev-only}@db:5432/leadflow_crm
-      JWT_SECRET: ${JWT_SECRET:-local-dev-only-change-this-before-sharing-0123456789}
+      DATABASE_URL: postgresql+psycopg://leadflow:${POSTGRES_PASSWORD:?Create a local .env file before starting the CRM}@db:5432/leadflow_crm
+      JWT_SECRET: ${JWT_SECRET:?Create a local .env file before starting the CRM}
       JWT_ISSUER: leadflow-crm
       ACCESS_TOKEN_MINUTES: 30
       CORS_ORIGINS: http://localhost:8000,http://127.0.0.1:8000
