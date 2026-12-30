@@ -1,12 +1,15 @@
-Dual License
+Dual-Licensing Notice
 
-Original work in this repository is made available under either of the following
-licenses, at your option:
+Unless otherwise noted, original work authored for this repository by Sanjay Selvam
+(Sanju) is offered under either of the following licenses, at your option:
 
-- MIT License (see LICENSE-MIT)
-- Apache License, Version 2.0 (see LICENSE-APACHE)
+- MIT License: see LICENSE-MIT.
+- Apache License, Version 2.0: see LICENSE-APACHE.
 
 SPDX-License-Identifier: MIT OR Apache-2.0
 
-Third-party components, dependencies, assets, and contributions may be subject to
-their own license terms. See their respective notices and license files.
+This notice and the two license files apply only to original work that the
+repository owner is authorized to license. Third-party code, dependencies,
+datasets, media, generated assets, upstream material, and separately identified
+contributions retain their own copyright, license, attribution, and notice
+requirements. See their respective files and package metadata.
