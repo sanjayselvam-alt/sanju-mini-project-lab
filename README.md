@@ -129,3 +129,19 @@ GitHub: https://github.com/sanjayselvam-alt
 ## Live AI provider integration status
 
 Sanju AI's Render service is configured for the CHIMK gateway and the `pollinations/openai-fast` route. Its public `GET /api/config` response verifies provider mode, access-key gating and local BM25 retrieval. CHIMK's health endpoint verifies API availability. These checks do not prove a live upstream completion; the anonymous service is shared and may be rate-limited. See [the bridge runbook](rust-ai-chatbot/CHIMK_PROVIDER.md) for privacy and availability caveats.
+
+## Licensing
+
+Unless otherwise noted, original code and documentation authored by Sanjay Selvam
+(Sanju) in this repository are made available under either of these licenses,
+at your option:
+
+- [MIT License](LICENSE-MIT)
+- [Apache License, Version 2.0](LICENSE-APACHE)
+
+**SPDX license expression:** `MIT OR Apache-2.0`
+
+Third-party dependencies, external references, datasets, media, assets, and
+separately identified contributions are not relicensed by this notice. They
+remain subject to their own copyright, license, attribution, and notice terms.
+
