@@ -93,6 +93,50 @@ Every Python CLI project includes unit tests. Run tests from its project folder:
 
 GitHub Actions runs the test suites for LeadFlow, Local AI Chat, API Pulse, CSV Sentinel, and LogLens on pushes and pull requests. The Rust workflow also runs formatting checks, unit and HTTP-level API tests (including a local mock provider), Clippy with warnings denied, and an optimized release build.
 
+### Test examples
+
+Run a single project's full suite from its folder, for example API Pulse:
+
+```bash
+cd api-pulse
+python -m unittest discover -s tests -v
+```
+
+The same pattern works for the other Python projects — replace `api-pulse` with `csv-sentinel`, `loglens`, `leadflow-automator`, `ai-chatbot-starter` or `windows-companion`. For the Rust project, run:
+
+```bash
+cd rust-ai-chatbot
+cargo test
+```
+
+To run one test while you work, filter by test name. This real API Pulse test checks that a mocked `200` response is reported with its status and latency, and that the summary counts it as one healthy endpoint:
+
+```bash
+cd api-pulse
+python -m unittest discover -s tests -k test_successful_endpoint_reports_status_and_latency -v
+```
+
+Example output:
+
+```text
+test_successful_endpoint_reports_status_and_latency (test_api_pulse.ApiPulseTests) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+```
+
+Other cases covered by the API Pulse suite include:
+
+- a `503` response is reported as unhealthy;
+- redirects are not followed, so a `302` is reported as-is;
+- unsafe URLs are rejected, including non-HTTP schemes and URLs containing embedded credentials;
+- invalid timeouts and health-check intervals are rejected;
+- the CLI emits JSON and uses exit code `0` for healthy endpoints and `1` when a check fails.
+
+API Pulse tests mock the network, so they need no live endpoint or credentials. When adding a test, name it after the behaviour it verifies (for example `test_rejects_embedded_credentials`), keep external services mocked, and run the affected project's suite before committing.
+
 ## Deployment
 
 The Mini Project Lab catalogue and six browser tools are deployed as static sites on GitHub Pages and Firebase Hosting. Their analysis and validation engines are written in Rust and compiled to WebAssembly; the browser performs local file processing and CORS-governed API requests. The separate Rust chatbot backend is an Axum service deployed on Render; static hosting does not run that server. Sanju AI is configured to call the protected CHIMK gateway, which now includes Pollinations' no-key anonymous `openai-fast` fallback. It does not need a Google API key, but an actual upstream model completion still needs verification and may be rate-limited.
