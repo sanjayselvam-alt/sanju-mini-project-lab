@@ -190,3 +190,8 @@ separately identified contributions are not relicensed by this notice. They
 remain subject to their own copyright, license, attribution, and notice terms.
 
 > Third-party attribution and license boundaries: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Live verification
+
+Last verified live on 2 January 2027: the Mini Project Lab, ANESTHESIA-360, Human-Body-3D-Physiology-Explorer, portfolio and CHIMK API each passed 10 consecutive live load checks.
+
